@@ -7,7 +7,10 @@ import org.eclipse.paho.client.mqttv3.MqttMessage;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.CommandLineRunner;
+import org.springframework.boot.context.event.ApplicationReadyEvent;
 import org.springframework.boot.context.event.ApplicationStartedEvent;
+import org.springframework.boot.context.event.ApplicationStartingEvent;
 import org.springframework.context.ApplicationListener;
 import org.springframework.stereotype.Service;
 
@@ -27,7 +30,7 @@ import java.util.concurrent.TimeUnit;
  * @Date: 2022年10月13日 16:22
  **/
 @Service
-public class DeviceDataListenerService implements ApplicationListener<ApplicationStartedEvent> {
+public class DeviceDataListenerService implements CommandLineRunner {
     //定义LOG的输出
     private final static Logger logger = LoggerFactory.getLogger(DeviceDataListenerService.class);
 
@@ -74,8 +77,31 @@ public class DeviceDataListenerService implements ApplicationListener<Applicatio
      * @author cgd
      * @date 2023/5/6 3:57 PM
      */
+//    @Override
+//    public void onApplicationEvent(ApplicationStartedEvent applicationStartedEvent) {
+//        while (true) {
+//            List<DeviceMessage> list = new ArrayList<>();
+//            try {
+//                Queues.drain(blockingQueue, list, 2000, 10, TimeUnit.SECONDS);
+//            } catch (InterruptedException e) {
+//                logger.error("读取缓存队列消息异常：{}", e.getMessage());
+//                throw new RuntimeException(e);
+//            }
+//
+//            try {
+//                if (list.size() != 0) {
+//                    deviceIotdbDataService.batchSaveDeviceDataToIotdb(list);
+//                    logger.info("批量从队列读取到的数据量是：{}，队列剩余数据是:{}", list.size(), blockingQueue.size());
+//                }
+//            } catch (Exception e) {
+//                logger.error("缓存队列批量消费异常：{}", e.getMessage());
+////                iotdbConfig.getSessionPool().close();
+//            }
+//        }
+//    }
+
     @Override
-    public void onApplicationEvent(ApplicationStartedEvent applicationStartedEvent) {
+    public void run(String... args) throws Exception {
         while (true) {
             List<DeviceMessage> list = new ArrayList<>();
             try {
@@ -91,11 +117,9 @@ public class DeviceDataListenerService implements ApplicationListener<Applicatio
                     logger.info("批量从队列读取到的数据量是：{}，队列剩余数据是:{}", list.size(), blockingQueue.size());
                 }
             } catch (Exception e) {
-                logger.error("缓存队列批量消费异常：{}", e.getMessage());
+                logger.error("缓存队列批量消费异常：{}", e);
 //                iotdbConfig.getSessionPool().close();
             }
         }
     }
-
-
 }
