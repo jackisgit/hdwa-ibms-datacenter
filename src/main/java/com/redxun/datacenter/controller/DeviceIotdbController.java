@@ -1,0 +1,54 @@
+
+package com.redxun.datacenter.controller;
+
+import com.redxun.common.annotation.ClassDefine;
+import com.redxun.common.annotation.MethodDefine;
+import com.redxun.common.annotation.ParamDefine;
+import com.redxun.common.base.entity.JsonResult;
+import com.redxun.common.constant.HttpMethodConstants;
+import com.redxun.common.utils.ExceptionUtil;
+import com.redxun.datacenter.dto.ProjectDeviceDto;
+import com.redxun.datacenter.dto.ProjectPointDto;
+import com.redxun.datacenter.service.DeviceIotdbDataService;
+import io.swagger.annotations.Api;
+import io.swagger.annotations.ApiOperation;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import javax.validation.Valid;
+import java.util.List;
+
+@Slf4j
+@RestController
+@RequestMapping("/datacenter/device")
+@Api(tags = "设备采集值查询")
+@ClassDefine(title = "设备采集值查询", alias = "DeviceController", path = "/datacenter/device", packages = "datacenter", packageName = "子系统名称")
+public class DeviceIotdbController {
+
+    @Autowired
+    private DeviceIotdbDataService deviceIotdbDataService;
+
+    @MethodDefine(title = "查询设备点位的实时数据", path = "/findPointValueList", method = HttpMethodConstants.POST,
+            params = {@ParamDefine(title = "查询条件", varName = "projectDeviceDto")})
+    @ApiOperation(value = "查询设备点位的实时数据", notes = "查询设备点位的实时数据")
+    @PostMapping(value = "/findPointValueList")
+    public JsonResult findDevicePointList(@Valid @RequestBody ProjectDeviceDto projectDeviceDto) {
+        JsonResult jsonResult = JsonResult.getSuccessResult("返回数据成功!");
+        try {
+            List<ProjectPointDto> list = deviceIotdbDataService.findDevicePointList(projectDeviceDto);
+            jsonResult.setData(list);
+        } catch (Exception ex) {
+            jsonResult.setSuccess(false);
+            log.error(ExceptionUtil.getExceptionMessage(ex));
+            jsonResult.setMessage(ExceptionUtil.getExceptionMessage(ex));
+        }
+        return jsonResult;
+    }
+
+
+}
+

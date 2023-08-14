@@ -27,7 +27,7 @@ mybatis:
   mapper-locations: classpath:/mapper/**/*Mapper.xml
 
 xxl-job:
-  enabled: ${job.demo:false}
+  enabled: ${job.datacenter:false}
   mode: nacos
   admin:
     admin-addresses: ${job.center:localhost:7878}
