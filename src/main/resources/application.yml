@@ -1,16 +1,16 @@
 defaultDs:
   string:
-    url: ${config.datasource.url}
-    username: ${config.datasource.username}
-    password: ${config.datasource.password}
-    driverClassName: ${config.datasource.driver}
-    connection-init-sqls: ${config.datasource.connection}
-    validationQuery: ${config.datasource.vaildQuery}
+    url: ${datacenter.datasource.url}
+    username: ${datacenter.datasource.username}
+    password: ${datacenter.datasource.password}
+    driverClassName: ${datacenter.datasource.driver}
+    connection-init-sqls: ${datacenter.datasource.connection}
+    validationQuery: ${datacenter.datasource.vaildQuery}
     filters: stat
   int:
-    initialSize: ${config.datasource.minSize}
-    minIdle: ${config.datasource.minSize}
-    maxActive: ${config.datasource.maxSize}
+    initialSize: ${datacenter.datasource.minSize}
+    minIdle: ${datacenter.datasource.minSize}
+    maxActive: ${datacenter.datasource.maxSize}
     maxPoolPreparedStatementPerConnectionSize: 20
   long:
     maxWait: 60000
@@ -18,7 +18,7 @@ defaultDs:
     minEvictableIdleTimeMillis: 300000
   boolean:
     testWhileIdle: true
-    testOnBorrow: ${config.datasource.testOnBorrow}
+    testOnBorrow: ${datacenter.datasource.testOnBorrow}
     testOnReturn: false
     poolPreparedStatements: true
 
@@ -53,8 +53,8 @@ redxun:
   #聚合文档
   swagger:
     enabled: true
-    title: 机电通用配置服务
-    description: 机电通用配置服务接口文档
+    title: 机电数据收集服务
+    description: 机电数据收集服务接口文档
     version: 1.0
     base-package: com.redxun.datacenter.controller
   cache-manager:
@@ -113,3 +113,23 @@ spring:
           developer: ray
     stream:
       default-binder: kafka
+  kafka:
+    enable: true
+    bootstrapServers: ${kafka.bootstrapServers}
+    producer:
+      # 发生错误后，消息重发的次数。
+      retries: 2
+      #当有多个消息需要被发送到同一个分区时，生产者会把它们放在同一个批次里。该参数指定了一个批次可以使用的内存大小，按照字节数计算。
+      batch-size: 65536
+      # 设置生产者内存缓冲区的大小。
+      buffer-memory: 33554432
+      # acks=0 ： 生产者在成功写入消息之前不会等待任何来自服务器的响应。
+      # acks=1 ： 只要集群的首领节点收到消息，生产者就会收到一个来自服务器成功响应。
+      # acks=all ：只有当所有参与复制的节点全部收到消息时，生产者才会收到一个来自服务器的成功响应。
+      #      properties:
+      #        max.request.size: 50000000
+      #        security.protocol: SSL
+      #        ssl.endpoint.identification.algorithm:
+      linger-ms: 500
+      topics: ${kafka.topics}
+      acks: 0

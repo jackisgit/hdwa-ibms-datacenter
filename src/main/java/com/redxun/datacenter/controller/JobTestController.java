@@ -1,0 +1,47 @@
+
+package com.redxun.datacenter.controller;
+
+import com.redxun.common.annotation.ClassDefine;
+import com.redxun.common.annotation.MethodDefine;
+import com.redxun.common.base.entity.JsonResult;
+import com.redxun.common.constant.HttpMethodConstants;
+import com.redxun.common.utils.ExceptionUtil;
+import com.redxun.datacenter.dto.ProjectDeviceDto;
+import com.redxun.datacenter.service.sync.IotDataPushJobSyncKt;
+import io.swagger.annotations.Api;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import javax.validation.Valid;
+
+@Slf4j
+@RestController
+@RequestMapping("/datacenter/job")
+@Api(tags = "job测试类")
+@ClassDefine(title = "job测试类", alias = "JobTestController", path = "/datacenter/job", packages = "datacenter", packageName = "子系统名称")
+public class JobTestController {
+
+    @Autowired
+    private IotDataPushJobSyncKt iotDataPushJobSyncKt;
+
+    @MethodDefine(title = "查询设备点位的实时数据", path = "/test", method = HttpMethodConstants.GET)
+    @GetMapping(value = "/test")
+    public JsonResult test(@Valid @RequestBody ProjectDeviceDto projectDeviceDto) {
+        JsonResult jsonResult = JsonResult.getSuccessResult("返回数据成功!");
+        try {
+            iotDataPushJobSyncKt.execute();
+        } catch (Exception ex) {
+            jsonResult.setSuccess(false);
+            log.error(ExceptionUtil.getExceptionMessage(ex));
+            jsonResult.setMessage(ExceptionUtil.getExceptionMessage(ex));
+        }
+        return jsonResult;
+    }
+
+
+}
+

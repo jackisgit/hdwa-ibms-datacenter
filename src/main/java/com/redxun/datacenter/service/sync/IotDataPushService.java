@@ -1,12 +1,12 @@
-//package com.redxun.datacenter.service.sync;
-//
-//import cn.hutool.core.collection.CollectionUtil;
-//import cn.hutool.json.JSONUtil;
-//import com.alibaba.fastjson.JSON;
-//import com.alibaba.fastjson.JSONArray;
-//import com.alibaba.fastjson.JSONObject;
-//import com.alibaba.fastjson.parser.Feature;
-//import com.fasterxml.jackson.databind.ObjectMapper;
+package com.redxun.datacenter.service.sync;
+
+import cn.hutool.core.collection.CollectionUtil;
+import cn.hutool.json.JSONUtil;
+import com.alibaba.fastjson.JSON;
+import com.alibaba.fastjson.JSONArray;
+import com.alibaba.fastjson.JSONObject;
+import com.alibaba.fastjson.parser.Feature;
+import com.fasterxml.jackson.databind.ObjectMapper;
 //import com.persagy.config.KafkaProducer;
 //import com.persagy.dmp.common.PageResult;
 //import com.persagy.dmp.dto.ObjectInfoDTO;
@@ -14,47 +14,48 @@
 //import com.persagy.dmp.service.WdprojRelPersagyprojService;
 //import com.persagy.entity.BigDataDevice;
 //import com.persagy.service.DevicePointRelationService;
-//import com.persagy.util.ConvertUtil;
-//import com.persagy.util.IotDBUtil;
-//import lombok.extern.slf4j.Slf4j;
-//import org.apache.commons.lang3.StringUtils;
-//import org.springframework.beans.factory.annotation.Autowired;
-//import org.springframework.data.redis.core.RedisTemplate;
-//import org.springframework.stereotype.Service;
-//import org.springframework.util.CollectionUtils;
-//
-//import javax.annotation.Resource;
-//import java.util.*;
-//import java.util.concurrent.ThreadPoolExecutor;
-//import java.util.stream.Collectors;
-//
-//@Slf4j
-//@Service
-//public class IotDataPushService {
-//
-//    @Autowired
-//    KafkaProducer kafkaProducer;
-//
-//    @Autowired
-//    private DevicePointRelationService devicePointRelationService;
-//
-//    @Autowired
-//    RedisTemplate redisTemplate;
-//
-//    @Autowired
-//    private IotDBUtil iotDBUtil;
-//
+import com.redxun.datacenter.config.KafkaProducer;
+import com.redxun.datacenter.service.DevicePointRelationService;
+import com.redxun.datacenter.util.IotDBUtil;
+import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.StringUtils;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.redis.core.RedisTemplate;
+import org.springframework.stereotype.Service;
+import org.springframework.util.CollectionUtils;
+
+import javax.annotation.Resource;
+import java.util.*;
+import java.util.concurrent.ThreadPoolExecutor;
+import java.util.stream.Collectors;
+
+@Slf4j
+@Service
+public class IotDataPushService {
+
+    @Autowired
+    KafkaProducer kafkaProducer;
+
+    @Autowired
+    private DevicePointRelationService devicePointRelationService;
+
+    @Autowired
+    RedisTemplate redisTemplate;
+
+    @Autowired
+    private IotDBUtil iotDBUtil;
+
 //    @Autowired
 //    private ObjectService objectService;
 //
 //    @Autowired
 //    private WdprojRelPersagyprojService wdprojRelPersagyprojService;
-//
-//    @Resource
-//    private ThreadPoolExecutor dmpThreadPoolExecutor;
-//
-//    private String groupCode = "WD";
-//
+
+    @Resource
+    private ThreadPoolExecutor dmpThreadPoolExecutor;
+
+    private String groupCode = "WD";
+
 //    /***
 //     * @description 冷源数据同步
 //     * @throws Exception
@@ -111,14 +112,14 @@
 //            });
 //        });
 //    }
-//
-//    /***
-//     * @description 给水、排水、DDC、环境品质、空调末端
-//     * @throws Exception
-//     */
-//    public void syncKt() {
-//        Map<String, String> deviceTypeCodeMap = devicePointRelationService.deviceTypeCodeMap();
-//        //获取项目id
+
+    /***
+     * @description 给水、排水、DDC、环境品质、空调末端
+     * @throws Exception
+     */
+    public void syncKt() {
+        Map<String, String> deviceTypeCodeMap = devicePointRelationService.deviceTypeCodeMap();
+        //获取项目id
 //        Map<String, String> projectMap = wdprojRelPersagyprojService.getProjectMap();
 //        projectMap.forEach((projectId, wdProjectid) -> {
 //            dmpThreadPoolExecutor.execute(() -> {
@@ -163,8 +164,8 @@
 //                }
 //            });
 //        });
-//    }
-//
+    }
+
 //    /***
 //     * @description 公共照明、夜景照明
 //     * @throws Exception
@@ -543,5 +544,5 @@
 //        }
 //        log.info("推送测试数据完毕");
 //    }
-//
-//}
+
+}

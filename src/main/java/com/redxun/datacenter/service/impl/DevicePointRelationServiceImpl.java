@@ -1,13 +1,16 @@
 package com.redxun.datacenter.service.impl;
 
 import com.alibaba.fastjson.JSON;
+import com.alibaba.fastjson.JSONArray;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.redxun.datacenter.entity.DevicePointRelation;
 import com.redxun.datacenter.mapper.DevicePointRelationMapper;
 import com.redxun.datacenter.service.DevicePointRelationService;
 import org.apache.commons.lang3.StringUtils;
+
 import org.springframework.data.redis.core.RedisTemplate;
+import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Service;
 
 import javax.annotation.Resource;

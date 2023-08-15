@@ -1,6 +1,5 @@
 package com.redxun.datacenter.service.sync;
 
-import com.xxl.job.core.biz.model.ReturnT;
 import com.xxl.job.core.handler.IJobHandler;
 import com.xxl.job.core.handler.annotation.XxlJob;
 import lombok.extern.slf4j.Slf4j;
@@ -18,12 +17,13 @@ import org.springframework.stereotype.Component;
 public class IotDataPushJobSyncKt extends IJobHandler {
 
 
-//    @Autowired
-//    private IotDataPushService iotDataPushService;
+    @Autowired
+    private IotDataPushService iotDataPushService;
 
     @XxlJob("syncKt")
     @Override
     public void execute() throws Exception {
         log.info("暖通空调定时任务执行");
+        iotDataPushService.syncKt();
     }
 }
