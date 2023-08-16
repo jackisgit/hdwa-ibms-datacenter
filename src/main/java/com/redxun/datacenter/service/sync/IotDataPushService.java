@@ -15,7 +15,10 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 //import com.persagy.entity.BigDataDevice;
 //import com.persagy.service.DevicePointRelationService;
 import com.redxun.datacenter.config.KafkaProducer;
+import com.redxun.datacenter.dto.ObjectInfoDTO;
+import com.redxun.datacenter.entity.BigDataDevice;
 import com.redxun.datacenter.service.DevicePointRelationService;
+import com.redxun.datacenter.util.ConvertUtil;
 import com.redxun.datacenter.util.IotDBUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
@@ -120,23 +123,34 @@ public class IotDataPushService {
     public void syncKt() {
         Map<String, String> deviceTypeCodeMap = devicePointRelationService.deviceTypeCodeMap();
         //获取项目id
-//        Map<String, String> projectMap = wdprojRelPersagyprojService.getProjectMap();
-//        projectMap.forEach((projectId, wdProjectid) -> {
-//            dmpThreadPoolExecutor.execute(() -> {
-//                long l = System.currentTimeMillis();
-//                log.info("------------------开始广场[{}]Kt数据上传--------------------", projectId);
-//                try {
-//                    // 查询广场下所有设备点位数据
-//                    Map<String, Map<String, String>> objectDataMap = iotDBUtil.queryObjectDataMap(projectId);
-//
-//                    JSONObject objJs = this.querySubSystem(groupCode, projectId, "WSDW");
-//                    JSONObject objPs = this.querySubSystem(groupCode, projectId, "WSST");
-//                    JSONObject objDdc = this.querySubSystem(groupCode, projectId, "WEBA");
-//                    JSONObject objHjpz = this.querySubSystem(groupCode, projectId, "WEIE");
-//                    JSONObject objKtmd = this.querySubSystem(groupCode, projectId, "ACAT");
-//                    //获取给水、排水、DDC、环境品质下所有设备
-//                    List<ObjectInfoDTO> deviceListJs = objectService.queryEquipBySystemId(groupCode, projectId, objJs.getString("id"), null);
-//                    List<ObjectInfoDTO> deviceListPs = objectService.queryEquipBySystemId(groupCode, projectId, objPs.getString("id"), null);
+        //TODO
+        //Map<String, String> projectMap = wdprojRelPersagyprojService.getProjectMap();
+        //{"Pj3306040050":"1001138","Pj3303030010":"1000385","Pj3306210010":"1000295","Pj3503020030":"1000393","Pj3413020010":"1001141","Pj4202020700":"1000887","Pj4307020030":"1001124","Pj1101050001":"1001067","Pj3412020020":"1001006","Pj4401830001":"1000643","Pj3505030030":"1000391","Pj2101060150":"1000266","Pj4503050040":"1000924","Pj1301080090":"1000269","Pj4103050100":"1000300","Pj3201130020":"1001809","Pj3405040030":"1000708","Pj5101060270":"1000383","Pj3415024000":"1001154","Pj3501040080":"1000268","Pj3701030060":"1000263","Pj3202820010":"1000523","Pj4414020040":"1001127","Pj2102110210":"1000423","Pj3202810019":"1000386","Pj3202060020":"1000524","Pj3305021010":"1001149","Pj3101151320":"1000274","Pj3310020020":"1001106","Pj3502110010":"1000546","Pj4419001220":"1001010","Pj3304020130":"1000884","Pj3501810070":"1000768","Pj3601130010":"1000384","Pj1504020100":"1000644","Pj3611020000":"1001137","Pj3706020010":"1000773","Pj1501050050":"1000303","Pj3208120110":"1000270","Pj3212020030":"1000273","Pj3506811020":"1001128","Pj4501091000":"1001404","Pj5001130030":"1001009","Pj3101141180":"1000108"}
+        Map<String, String> projectMap = new HashMap<>();
+        projectMap.put("Pj3306040050", "1001138");
+        projectMap.forEach((projectId, wdProjectid) -> {
+            dmpThreadPoolExecutor.execute(() -> {
+                long l = System.currentTimeMillis();
+                log.info("------------------开始广场[{}]Kt数据上传--------------------", projectId);
+                try {
+                    // 查询广场下所有设备点位数据
+                    Map<String, Map<String, String>> objectDataMap = iotDBUtil.queryObjectDataMap(projectId);
+
+                    JSONObject objJs = this.querySubSystem(groupCode, projectId, "WSDW");
+                    //{"classCode":"WSDW","manualAutoSet":"manualAutoSet_WSDW_ef17ec2e-903","updateTime":1690163376000,"localId":"WSDW","virtualInfoCodes":[],"grouping":1,"ibmsxianshimingcheng":"给水","valid":1,"localName":"给水","createTime":1690163376000,"name":"系统-FW2R2","ibmsxianshibianma":"WSDW","id":"Sy33060400508e948743fb4647df9d13aa0fef17ec2e","objType":"system","projectId":"Pj3306040050"}
+                    JSONObject objPs = this.querySubSystem(groupCode, projectId, "WSST");
+                    JSONObject objDdc = this.querySubSystem(groupCode, projectId, "WEBA");
+                    JSONObject objHjpz = this.querySubSystem(groupCode, projectId, "WEIE");
+                    JSONObject objKtmd = this.querySubSystem(groupCode, projectId, "ACAT");
+                    //获取给水、排水、DDC、环境品质下所有设备
+                    //TODO
+                    //List<ObjectInfoDTO> deviceListJs = objectService.queryEquipBySystemId(groupCode, projectId, objJs.getString("id"), null);
+
+                    List<ObjectInfoDTO> deviceListJs = new ArrayList<>();
+                    String deviceListJsStr = "{\"classCode\":\"WSDWWT\",\"ibmsxianshibianma\":\"B2-DWT-1\",\"ibmsxianshimingcheng\":\"生活水箱1#\",\"id\":\"Eq3415024000a5e04de337884c62a39cdf206bececf1\",\"localId\":\"1\",\"name\":\"生活水箱1#\",\"wd_huiyunbendibianma\":\"B2-DWT-1\",\"wd_huiyunbendimingcheng\":\"生活水箱1#\"}";
+                    ObjectInfoDTO s = JSONObject.parseObject(deviceListJsStr, ObjectInfoDTO.class);
+                    deviceListJs.add(s);
+//                   List<ObjectInfoDTO> deviceListPs = objectService.queryEquipBySystemId(groupCode, projectId, objPs.getString("id"), null);
 //                    List<ObjectInfoDTO> deviceListDdc = objectService.queryEquipBySystemId(groupCode, projectId, objDdc.getString("id"), null);
 //                    List<ObjectInfoDTO> deviceListHjpz = objectService.queryEquipBySystemId(groupCode, projectId, objHjpz.getString("id"), null);
 //                    List<ObjectInfoDTO> deviceListKtmd = objectService.queryEquipBySystemId(groupCode, projectId, objKtmd.getString("id"), null);
@@ -144,29 +158,29 @@ public class IotDataPushService {
 //                    deviceListJs.addAll(deviceListDdc);
 //                    deviceListJs.addAll(deviceListHjpz);
 //                    deviceListJs.addAll(deviceListKtmd);
-//                    for (ObjectInfoDTO infoDTO : deviceListJs) {
-//                        BigDataDevice bigDataDevice = perfectBaseData(infoDTO, projectId, wdProjectid, deviceTypeCodeMap, null);
-//                        if (bigDataDevice == null) {
-//                            continue;
-//                        }
-//                        JSONObject jsonData = iotDBUtil.queryData(projectId, infoDTO, null, objectDataMap);
-//                        if (jsonData != null && jsonData.size() > 0) {
-//                            bigDataDevice.setData(jsonData);
-//                            String json = new ObjectMapper().writeValueAsString(bigDataDevice);
-//                            JSONObject jsonObject = JSONObject.parseObject(json, Feature.OrderedField);
-//                            kafkaProducer.send(jsonObject);
-//                            //log.info("推送syncKt数据:{}", JSONObject.parseObject(json, Feature.OrderedField));
-//                        }
-//                    }
-//                    log.info("+++++++++++++++++++广场[{}]Kt数据上传耗时：{}秒+++++++++++++++++++", projectId, (System.currentTimeMillis() - l) / 1000.0);
-//                } catch (Exception e) {
-//                    e.printStackTrace();
-//                }
-//            });
-//        });
+                    for (ObjectInfoDTO infoDTO : deviceListJs) {
+                        BigDataDevice bigDataDevice = perfectBaseData(infoDTO, projectId, wdProjectid, deviceTypeCodeMap, null);
+                        if (bigDataDevice == null) {
+                            continue;
+                        }
+                        JSONObject jsonData = iotDBUtil.queryData(projectId, infoDTO, null, objectDataMap);
+                        if (jsonData != null && jsonData.size() > 0) {
+                            bigDataDevice.setData(jsonData);
+                            String json = new ObjectMapper().writeValueAsString(bigDataDevice);
+                            JSONObject jsonObject = JSONObject.parseObject(json, Feature.OrderedField);
+                            kafkaProducer.send(jsonObject);
+                            //log.info("推送syncKt数据:{}", JSONObject.parseObject(json, Feature.OrderedField));
+                        }
+                    }
+                    log.info("+++++++++++++++++++广场[{}]Kt数据上传耗时：{}秒+++++++++++++++++++", projectId, (System.currentTimeMillis() - l) / 1000.0);
+                } catch (Exception e) {
+                    e.printStackTrace();
+                }
+            });
+        });
     }
 
-//    /***
+    //    /***
 //     * @description 公共照明、夜景照明
 //     * @throws Exception
 //     */
@@ -371,16 +385,19 @@ public class IotDataPushService {
 //    }
 //
 //
-//    private JSONObject querySubSystem(String groupCode, String projectId, String classCode) throws Exception {
+    private JSONObject querySubSystem(String groupCode, String projectId, String classCode) throws Exception {
 //        PageResult<JSONArray> pageResult = objectService.queryObjectList(groupCode, projectId, classCode);
 //        if (pageResult != null && !CollectionUtils.isEmpty(pageResult.getData())) {
 //            JSONArray objArr = pageResult.getData(JSONArray.class);
 //            return objArr.getJSONObject(0);
 //        }
 //        return null;
-//    }
-//
-//    private List<ObjectInfoDTO> querySubSystemList(String groupCode, String projectId, String classCode) throws Exception {
+        String result = "{\"classCode\":\"WSDW\",\"manualAutoSet\":\"manualAutoSet_WSDW_ef17ec2e-903\",\"updateTime\":1690163376000,\"localId\":\"WSDW\",\"virtualInfoCodes\":[],\"grouping\":1,\"ibmsxianshimingcheng\":\"给水\",\"valid\":1,\"localName\":\"给水\",\"createTime\":1690163376000,\"name\":\"系统-FW2R2\",\"ibmsxianshibianma\":\"WSDW\",\"id\":\"Sy33060400508e948743fb4647df9d13aa0fef17ec2e\",\"objType\":\"system\",\"projectId\":\"Pj3306040050\"}";
+        return JSONObject.parseObject(result);
+    }
+
+
+    //    private List<ObjectInfoDTO> querySubSystemList(String groupCode, String projectId, String classCode) throws Exception {
 //        List<ObjectInfoDTO> result = new ArrayList<>();
 //        PageResult<JSONArray> pageResult = objectService.queryObjectList(groupCode, projectId, classCode);
 //        if (pageResult != null && !CollectionUtils.isEmpty(pageResult.getData())) {
@@ -409,43 +426,43 @@ public class IotDataPushService {
 //        return result;
 //    }
 //
-//    private BigDataDevice perfectBaseData(ObjectInfoDTO info, String projectId, String wdProjectId, Map<String, String> deviceTypeCodeMap, String deviceType) {
-//        if (StringUtils.isBlank(deviceType)) {
-//            String[] split = info.getIbmsxianshibianma().split("-");
-//            if (split.length > 1) {
-//                deviceType = split[1];
-//            }
-//            // 不包含的设备类型进行过滤
-//            if (CollectionUtil.isNotEmpty(deviceTypeCodeMap) && StringUtils.isBlank(deviceTypeCodeMap.get(deviceType))) {
-//                log.info("设备类型[{}]不存在, projectId: {}, info: {}", deviceType, projectId, JSONUtil.toJsonStr(info));
-//                return null;
-//            }
-//            deviceType = deviceTypeCodeMap.get(deviceType);
-//        }
-//        String uuid = UUID.randomUUID().toString().replaceAll("-", "");
-//        BigDataDevice bigDataDeviceBuilder = BigDataDevice.builder()
-//                .msgID(uuid)
-//                .sendTime(ConvertUtil.getNewDateTime())
-//                .buildingCode(wdProjectId)
-//                .msgType("DEVRUN")
-//                .version("v1.0")
-//                .batchNo(getNo(projectId))
-//                .operationTime(ConvertUtil.getNewDateTime())
-//                .deviceUID(info.getId())
-//                .deviceCnName(StringUtils.isBlank(deviceType) ? info.getWdHuiyunbendimingcheng() : info.getIbmsxianshimingcheng())
-//                .deviceType(deviceType)
-//                .build();
-//        return bigDataDeviceBuilder;
-//    }
-//
-//    public String getNo(String projectId) {
-//        String redisKey = "deviceReal_uniqueNo_" + projectId;
-//        Long increment = redisTemplate.opsForValue().increment(redisKey);
-//        if (increment == null) {
-//            throw new RuntimeException("redis命令执行失败");
-//        }
-//        return increment.toString();
-//    }
+    private BigDataDevice perfectBaseData(ObjectInfoDTO info, String projectId, String wdProjectId, Map<String, String> deviceTypeCodeMap, String deviceType) {
+        if (StringUtils.isBlank(deviceType)) {
+            String[] split = info.getIbmsxianshibianma().split("-");
+            if (split.length > 1) {
+                deviceType = split[1];
+            }
+            // 不包含的设备类型进行过滤
+            if (CollectionUtil.isNotEmpty(deviceTypeCodeMap) && StringUtils.isBlank(deviceTypeCodeMap.get(deviceType))) {
+                log.info("设备类型[{}]不存在, projectId: {}, info: {}", deviceType, projectId, JSONUtil.toJsonStr(info));
+                return null;
+            }
+            deviceType = deviceTypeCodeMap.get(deviceType);
+        }
+        String uuid = UUID.randomUUID().toString().replaceAll("-", "");
+        BigDataDevice bigDataDeviceBuilder = BigDataDevice.builder()
+                .msgID(uuid)
+                .sendTime(ConvertUtil.getNewDateTime())
+                .buildingCode(wdProjectId)
+                .msgType("DEVRUN")
+                .version("v1.0")
+                .batchNo(getNo(projectId))
+                .operationTime(ConvertUtil.getNewDateTime())
+                .deviceUID(info.getId())
+                .deviceCnName(StringUtils.isBlank(deviceType) ? info.getWdHuiyunbendimingcheng() : info.getIbmsxianshimingcheng())
+                .deviceType(deviceType)
+                .build();
+        return bigDataDeviceBuilder;
+    }
+
+    public String getNo(String projectId) {
+        String redisKey = "deviceReal_uniqueNo_" + projectId;
+        Long increment = redisTemplate.opsForValue().increment(redisKey);
+        if (increment == null) {
+            throw new RuntimeException("redis命令执行失败");
+        }
+        return increment.toString();
+    }
 //
 //    public void testJob(String eqid) {
 //        String projectId = "Pj3501810070";

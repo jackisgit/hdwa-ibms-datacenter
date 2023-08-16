@@ -2,7 +2,9 @@ package com.redxun.datacenter.util;
 
 
 import cn.hutool.core.collection.CollectionUtil;
+import com.alibaba.fastjson.JSONObject;
 import com.redxun.datacenter.config.IotdbConfig;
+import com.redxun.datacenter.dto.ObjectInfoDTO;
 import com.redxun.datacenter.service.DevicePointRelationService;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
@@ -13,6 +15,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 
@@ -62,72 +65,72 @@ public class IotDBUtil {
         log.info("查询广场[{}]设备点位数据总耗时: {}秒, 共{}条", projectId, (System.currentTimeMillis() - l) / 1000.0, objectDataMap.size());
         return objectDataMap;
     }
-//
-//    public JSONObject queryData(String projectId, ObjectInfoDTO info, String deviceCode, Map<String, Map<String, String>> objectDataMap) {
-//        JSONObject jsonData = new JSONObject();
-//        try {
-//            if (StringUtils.isBlank(deviceCode)) {
-//                String[] split = info.getIbmsxianshibianma().split("-");
-//                if (split.length < 2) {
-//                    return null;
-//                }
-//                deviceCode = split[split.length-2];
-//            }
-//            // 查询点位编码映射
-//            Map<String, List<String>> pointCodeRelationMap = devicePointRelationService.queryPointCodeRelationMap(deviceCode);
-//            if (CollectionUtil.isEmpty(pointCodeRelationMap)) {
-//                return null;
-//            }
-//            Map<String, String> pointValueMap = devicePointRelationService.queryPointValueMap(deviceCode);
-//            // 获取设备下点位数据
-//            Map<String, String> dataMap = objectDataMap.get(info.getId());
-//            if (CollectionUtil.isNotEmpty(dataMap)) {
-//                for (Map.Entry<String, String> entry : dataMap.entrySet()) {
-//                    // 点位编码
-//                    String property = entry.getKey();
-//                    // 点位值
-//                    String value = entry.getValue();
-//                    List<String> pointCodeList = pointCodeRelationMap.get(deviceCode + "_" + property);
-//                    if (CollectionUtil.isNotEmpty(pointCodeList)) {
-//                        for (String s : pointCodeList) {
-//                            String pointCodeXk = s.substring(0, s.lastIndexOf("_"));
-//                            String requiredType = s.substring(s.lastIndexOf("_") + 1);
-//                            String pointValue = pointValueMap.get(pointCodeXk);
-//                            String dictValue = pointValue.substring(0, pointValue.indexOf("_"));
-//                            jsonData.put(pointCodeXk, getPointValue(property, value, dictValue, requiredType, projectId, pointCodeXk));
-//                        }
-//                    }
-////                    log.info("==property: {}, value: {}", property, value);
-//                }
-//            }
-//
-//            pointValueMap.forEach((key, value) -> {
-//                if (jsonData.get(key) == null) {
-//                    // 特殊点位处理
-//                    if (Objects.equals(key, "SWP_LocalAutoStatus")) {
-//                        jsonData.put(key, "1.自动");
-//                    } else if (key.endsWith("IsolationSet")) {
-//                        jsonData.put(key, "0.正常");
-//                    } else if (key.endsWith("OnlineStatus")) {
-//                        jsonData.put(key, "1.在线");
-//                    } else {
-//                        String requiredType = value.substring(value.lastIndexOf("_") + 1);
-//                        if (Objects.equals(requiredType, "M")) {
-//                            jsonData.put(key, "NULL");
-//                        } else {
-//                            jsonData.put(key, "");
-//                        }
-//                    }
-//                }
-//            });
-//        } catch (Exception e) {
-//            e.printStackTrace();
-//        }
-//        if(info.getId().equals("Eq1504020100c4865e3ccba841b7b70a7691e19f2efd")){
-//            log.info("设备ID:Eq1504020100c4865e3ccba841b7b70a7691e19f2efd},封装好的json：{}",jsonData);
-//        }
-//        return jsonData;
-//    }
+
+    public JSONObject queryData(String projectId, ObjectInfoDTO info, String deviceCode, Map<String, Map<String, String>> objectDataMap) {
+        JSONObject jsonData = new JSONObject();
+        try {
+            if (StringUtils.isBlank(deviceCode)) {
+                String[] split = info.getIbmsxianshibianma().split("-");
+                if (split.length < 2) {
+                    return null;
+                }
+                deviceCode = split[split.length - 2];
+            }
+            // 查询点位编码映射
+            Map<String, List<String>> pointCodeRelationMap = devicePointRelationService.queryPointCodeRelationMap(deviceCode);
+            if (CollectionUtil.isEmpty(pointCodeRelationMap)) {
+                return null;
+            }
+            Map<String, String> pointValueMap = devicePointRelationService.queryPointValueMap(deviceCode);
+            // 获取设备下点位数据
+            Map<String, String> dataMap = objectDataMap.get(info.getId());
+            if (CollectionUtil.isNotEmpty(dataMap)) {
+                for (Map.Entry<String, String> entry : dataMap.entrySet()) {
+                    // 点位编码
+                    String property = entry.getKey();
+                    // 点位值
+                    String value = entry.getValue();
+                    List<String> pointCodeList = pointCodeRelationMap.get(deviceCode + "_" + property);
+                    if (CollectionUtil.isNotEmpty(pointCodeList)) {
+                        for (String s : pointCodeList) {
+                            String pointCodeXk = s.substring(0, s.lastIndexOf("_"));
+                            String requiredType = s.substring(s.lastIndexOf("_") + 1);
+                            String pointValue = pointValueMap.get(pointCodeXk);
+                            String dictValue = pointValue.substring(0, pointValue.indexOf("_"));
+                            jsonData.put(pointCodeXk, getPointValue(property, value, dictValue, requiredType, projectId, pointCodeXk));
+                        }
+                    }
+//                    log.info("==property: {}, value: {}", property, value);
+                }
+            }
+
+            pointValueMap.forEach((key, value) -> {
+                if (jsonData.get(key) == null) {
+                    // 特殊点位处理
+                    if (Objects.equals(key, "SWP_LocalAutoStatus")) {
+                        jsonData.put(key, "1.自动");
+                    } else if (key.endsWith("IsolationSet")) {
+                        jsonData.put(key, "0.正常");
+                    } else if (key.endsWith("OnlineStatus")) {
+                        jsonData.put(key, "1.在线");
+                    } else {
+                        String requiredType = value.substring(value.lastIndexOf("_") + 1);
+                        if (Objects.equals(requiredType, "M")) {
+                            jsonData.put(key, "NULL");
+                        } else {
+                            jsonData.put(key, "");
+                        }
+                    }
+                }
+            });
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        if (info.getId().equals("Eq1504020100c4865e3ccba841b7b70a7691e19f2efd")) {
+            log.info("设备ID:Eq1504020100c4865e3ccba841b7b70a7691e19f2efd},封装好的json：{}", jsonData);
+        }
+        return jsonData;
+    }
 
     /**
      * 获取点位值
