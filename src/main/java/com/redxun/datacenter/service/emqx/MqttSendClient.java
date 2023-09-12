@@ -1,6 +1,7 @@
 package com.redxun.datacenter.service.emqx;
 
 import com.redxun.datacenter.config.MqttProperties;
+import lombok.extern.slf4j.Slf4j;
 import org.eclipse.paho.client.mqttv3.*;
 import org.eclipse.paho.client.mqttv3.persist.MemoryPersistence;
 import org.slf4j.Logger;
@@ -16,10 +17,8 @@ import java.util.UUID;
  * @Date 2022-05-20
  */
 @Component
+@Slf4j
 public class MqttSendClient {
-
-    private static final Logger logger = LoggerFactory.getLogger(MqttSendClient.class);
-
     @Autowired
     private MqttSendCallBack mqttSendCallBack;
 

@@ -3,12 +3,11 @@ package com.redxun.datacenter.service.emqx;
 
 import com.redxun.datacenter.constant.Constant;
 import com.redxun.datacenter.service.DeviceDataListenerService;
+import lombok.extern.slf4j.Slf4j;
 import org.eclipse.paho.client.mqttv3.IMqttDeliveryToken;
 import org.eclipse.paho.client.mqttv3.MqttCallbackExtended;
 import org.eclipse.paho.client.mqttv3.MqttException;
 import org.eclipse.paho.client.mqttv3.MqttMessage;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Component;
@@ -21,10 +20,8 @@ import java.io.UnsupportedEncodingException;
  * @Date 2022-05-20
  */
 @Component
+@Slf4j
 public class MqttAcceptCallback implements MqttCallbackExtended {
-
-    private static final Logger logger = LoggerFactory.getLogger(MqttAcceptCallback.class);
-
 
     @Autowired
     @Lazy

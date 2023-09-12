@@ -7,17 +7,15 @@ import com.redxun.common.annotation.ParamDefine;
 import com.redxun.common.base.entity.JsonResult;
 import com.redxun.common.constant.HttpMethodConstants;
 import com.redxun.common.utils.ExceptionUtil;
-import com.redxun.datacenter.dto.ProjectDeviceDto;
-import com.redxun.datacenter.dto.ProjectPointDto;
+
+import com.redxun.core.entity.ProjectDeviceDto;
+import com.redxun.core.entity.ProjectPointDto;
 import com.redxun.datacenter.service.DeviceIotdbDataService;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import javax.validation.Valid;
 import java.util.List;
@@ -49,6 +47,15 @@ public class DeviceIotdbController {
         return jsonResult;
     }
 
+    /*****************************feign接口 start***************************/
+
+    @PostMapping(value = "/findPointValueListFeign")
+    public List<ProjectPointDto> findDevicePointListFeign(@Valid @RequestBody ProjectDeviceDto projectDeviceDto) {
+        if (projectDeviceDto.getData() != null && projectDeviceDto.getData().size() < 1) {
+            return null;
+        }
+        return deviceIotdbDataService.findDevicePointList(projectDeviceDto);
+    }
 
 }
 

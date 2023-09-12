@@ -1,17 +1,11 @@
 package com.redxun.datacenter.service;
 
 
-import cn.hutool.core.collection.CollectionUtil;
-import com.alibaba.fastjson.JSON;
-import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.JSONObject;
-//import com.persagy.dmp.common.PageResult;
-//import com.persagy.dmp.service.DictService;
-//import com.persagy.dmp.service.ObjectService;
+import com.redxun.core.entity.ProjectDeviceDto;
+import com.redxun.core.entity.ProjectPointDto;
 import com.redxun.datacenter.config.IotdbConfig;
-import com.redxun.datacenter.constant.DataConstant;
-import com.redxun.datacenter.dto.ProjectDeviceDto;
-import com.redxun.datacenter.dto.ProjectPointDto;
+import com.redxun.datacenter.constant.Constant;
 import com.redxun.datacenter.entity.DeviceContent;
 import com.redxun.datacenter.entity.DeviceMessage;
 import com.redxun.datacenter.util.CommonUtil;
@@ -28,7 +22,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
-import javax.annotation.PostConstruct;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -95,20 +88,18 @@ public class DeviceIotdbDataService {
                                 measurements.add(paramName);
                                 measurementsValue.add(value);
                                 //根节点+存储组+广场ID+设备+功能仪表号
-                                String tableName = DataConstant.IOTDB_ROOT
-                                        + "." + DataConstant.IOTDB_GROUP
+                                String tableName = Constant.IOTDB_ROOT
+                                        + "." + Constant.IOTDB_GROUP
                                         + ".Pj" + gcId + "."
                                         + meter;
                                 try {
                                     iotdbConfig.getSessionPool().insertRecord(tableName, timeMillis, measurements, measurementsValue);
-//                                    logger.info("iotdb数据入库：tableName:[{}], measurements:[{}], values:[{}]", tableName, measurements, measurementsValue);
                                     if (StringUtils.isNotEmpty(otsTableName)) {
                                         iotdbConfig.getSessionPool().insertRecord(otsTableName, timeMillis, measurements, measurementsValue);
-//                                        logger.info("iotdb数据入库：tableName:[{}], measurements:[{}], values:[{}]", otsTableName, measurements, measurementsValue);
                                     }
                                 } catch (Exception e) {
-//                                    e.printStackTrace();
-//                                    logger.info("iotdb数据入库异常：tableName:[{}], measurements:[{}], values:[{}]", tableName, measurements, measurementsValue);
+                                    e.printStackTrace();
+                                    logger.info("iotdb数据入库异常：tableName:[{}], measurements:[{}], values:[{}]", tableName, measurements, measurementsValue);
                                 }
                             }
                         }
@@ -173,8 +164,8 @@ public class DeviceIotdbDataService {
                                     measurements.add(paramName);
                                     measurementsValue.add(value);
                                     //根节点+存储组+广场ID+设备+功能仪表号
-                                    String tableName = DataConstant.IOTDB_ROOT
-                                            + "." + DataConstant.IOTDB_GROUP
+                                    String tableName = Constant.IOTDB_ROOT
+                                            + "." + Constant.IOTDB_GROUP
                                             + ".Pj" + gcId + "."
                                             + meter;
                                     deviceIds.add(tableName);
@@ -199,7 +190,6 @@ public class DeviceIotdbDataService {
                 iotdbConfig.getSessionPool().insertRecords(deviceIds, times, measurementsList, valuesList);
                 logger.info("批量插入iotdb成功的数据量是：{}", deviceIds.size());
             } catch (Exception e) {
-//                logger.error("批量插入iotdb失败：{}", e.getMessage());
                 logger.error("批量插入iotdb失败：{}，插入的deviceIds:{},measurementsList:{},valuesList:{}",
                         e.getMessage(), deviceIds, measurementsList, valuesList);
             }
@@ -222,8 +212,8 @@ public class DeviceIotdbDataService {
             String classCode = objJson.getString("classCode");
             String floorId = objJson.getString("所在楼层-id");
             if (StringUtils.isNotEmpty(classCode) && classCode.startsWith("OTS") && StringUtils.isNotEmpty(floorId)) {
-                otsTableName = DataConstant.IOTDB_ROOT
-                        + "." + DataConstant.IOTDB_GROUP
+                otsTableName = Constant.IOTDB_ROOT
+                        + "." + Constant.IOTDB_GROUP
                         + ".Pj" + gcId
                         + "." + classCode
                         + "." + floorId

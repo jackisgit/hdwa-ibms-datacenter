@@ -13,13 +13,14 @@ import org.springframework.util.concurrent.ListenableFutureCallback;
 
 /**
  * kafak生产
+ *
  * @author liurs
  * @version 1.0
  * @date 2023/02/09 17:33
  */
 @Configuration
 @Slf4j
-@ConditionalOnProperty(prefix = "spring.kafka",name = "enable",havingValue = "true")
+@ConditionalOnProperty(prefix = "spring.kafka", name = "enable", havingValue = "true")
 public class KafkaProducer {
 
     @Autowired

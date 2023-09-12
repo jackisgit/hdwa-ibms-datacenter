@@ -34,9 +34,6 @@ public class IotdbConfig {
 
     private static SessionPool sessionPool;
 
-    private static Map<String,String> Meter2property;
-
-
     @Bean
     public SessionPool getSessionPool() {
         if (sessionPool == null) {

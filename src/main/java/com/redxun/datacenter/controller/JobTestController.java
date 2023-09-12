@@ -6,7 +6,7 @@ import com.redxun.common.annotation.MethodDefine;
 import com.redxun.common.base.entity.JsonResult;
 import com.redxun.common.constant.HttpMethodConstants;
 import com.redxun.common.utils.ExceptionUtil;
-import com.redxun.datacenter.dto.ProjectDeviceDto;
+import com.redxun.core.entity.ProjectDeviceDto;
 import com.redxun.datacenter.service.sync.IotDataPushJobSyncKt;
 import io.swagger.annotations.Api;
 import lombok.extern.slf4j.Slf4j;

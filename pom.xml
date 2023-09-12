@@ -27,6 +27,12 @@
 
 
     <dependencies>
+
+        <dependency>
+            <groupId>com.hdwa</groupId>
+            <artifactId>hdwa-core-common</artifactId>
+            <version>1.0.0</version>
+        </dependency>
         <!-- 公共实体类模块 -->
         <dependency>
             <groupId>com.redxun</groupId>

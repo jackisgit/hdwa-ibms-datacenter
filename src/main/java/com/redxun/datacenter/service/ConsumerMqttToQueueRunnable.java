@@ -36,7 +36,7 @@ public class ConsumerMqttToQueueRunnable implements Runnable {
                 blockingQueue.put(deviceMessage);
             }
         } catch (Throwable ex) {
-            log.error("解析emqx数据异常", ex);
+            log.error("解析emqx数据异常:{}", ex);
             ex.printStackTrace();
         }
     }

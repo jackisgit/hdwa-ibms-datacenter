@@ -2,7 +2,6 @@ package com.redxun.datacenter.service.sync;
 
 import cn.hutool.core.collection.CollectionUtil;
 import cn.hutool.json.JSONUtil;
-import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.JSONObject;
 import com.alibaba.fastjson.parser.Feature;
@@ -14,9 +13,14 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 //import com.persagy.dmp.service.WdprojRelPersagyprojService;
 //import com.persagy.entity.BigDataDevice;
 //import com.persagy.service.DevicePointRelationService;
+import com.redxun.core.entity.DmpInParam;
+import com.redxun.core.entity.DmpResult;
+import com.redxun.core.feign.ConfigFeignClient;
+import com.redxun.core.feign.DmpFeignClient;
 import com.redxun.datacenter.config.KafkaProducer;
 import com.redxun.datacenter.dto.ObjectInfoDTO;
 import com.redxun.datacenter.entity.BigDataDevice;
+//import com.redxun.datacenter.service.DevicePointRelationService;
 import com.redxun.datacenter.service.DevicePointRelationService;
 import com.redxun.datacenter.util.ConvertUtil;
 import com.redxun.datacenter.util.IotDBUtil;
@@ -30,7 +34,6 @@ import org.springframework.util.CollectionUtils;
 import javax.annotation.Resource;
 import java.util.*;
 import java.util.concurrent.ThreadPoolExecutor;
-import java.util.stream.Collectors;
 
 @Slf4j
 @Service
@@ -41,6 +44,12 @@ public class IotDataPushService {
 
     @Autowired
     private DevicePointRelationService devicePointRelationService;
+
+    @Autowired
+    ConfigFeignClient configFeignClient;
+
+    @Autowired
+    DmpFeignClient dmpFeignClient;
 
     @Autowired
     RedisTemplate redisTemplate;
@@ -126,8 +135,7 @@ public class IotDataPushService {
         //TODO
         //Map<String, String> projectMap = wdprojRelPersagyprojService.getProjectMap();
         //{"Pj3306040050":"1001138","Pj3303030010":"1000385","Pj3306210010":"1000295","Pj3503020030":"1000393","Pj3413020010":"1001141","Pj4202020700":"1000887","Pj4307020030":"1001124","Pj1101050001":"1001067","Pj3412020020":"1001006","Pj4401830001":"1000643","Pj3505030030":"1000391","Pj2101060150":"1000266","Pj4503050040":"1000924","Pj1301080090":"1000269","Pj4103050100":"1000300","Pj3201130020":"1001809","Pj3405040030":"1000708","Pj5101060270":"1000383","Pj3415024000":"1001154","Pj3501040080":"1000268","Pj3701030060":"1000263","Pj3202820010":"1000523","Pj4414020040":"1001127","Pj2102110210":"1000423","Pj3202810019":"1000386","Pj3202060020":"1000524","Pj3305021010":"1001149","Pj3101151320":"1000274","Pj3310020020":"1001106","Pj3502110010":"1000546","Pj4419001220":"1001010","Pj3304020130":"1000884","Pj3501810070":"1000768","Pj3601130010":"1000384","Pj1504020100":"1000644","Pj3611020000":"1001137","Pj3706020010":"1000773","Pj1501050050":"1000303","Pj3208120110":"1000270","Pj3212020030":"1000273","Pj3506811020":"1001128","Pj4501091000":"1001404","Pj5001130030":"1001009","Pj3101141180":"1000108"}
-        Map<String, String> projectMap = new HashMap<>();
-        projectMap.put("Pj3306040050", "1001138");
+        Map<String, String> projectMap = configFeignClient.getProjectRelationMap();
         projectMap.forEach((projectId, wdProjectid) -> {
             dmpThreadPoolExecutor.execute(() -> {
                 long l = System.currentTimeMillis();
@@ -145,11 +153,21 @@ public class IotDataPushService {
                     //获取给水、排水、DDC、环境品质下所有设备
                     //TODO
                     //List<ObjectInfoDTO> deviceListJs = objectService.queryEquipBySystemId(groupCode, projectId, objJs.getString("id"), null);
+                    DmpInParam dmpInParam = new DmpInParam();
+                    dmpInParam.setGroupCode(groupCode);
+                    dmpInParam.setProjectId(projectId);
+                    JSONObject condition = new JSONObject();
+                    JSONObject criteria = new JSONObject();
+                    criteria.put("所属系统-id", objJs.getString("id"));
+                    condition.put("criteria", criteria);
+                    condition.put("objType", "equipment");
+                    DmpResult<JSONArray> deviceListJs = dmpFeignClient.listObjectDataFeign(dmpInParam);
 
-                    List<ObjectInfoDTO> deviceListJs = new ArrayList<>();
-                    String deviceListJsStr = "{\"classCode\":\"WSDWWT\",\"ibmsxianshibianma\":\"B2-DWT-1\",\"ibmsxianshimingcheng\":\"生活水箱1#\",\"id\":\"Eq3415024000a5e04de337884c62a39cdf206bececf1\",\"localId\":\"1\",\"name\":\"生活水箱1#\",\"wd_huiyunbendibianma\":\"B2-DWT-1\",\"wd_huiyunbendimingcheng\":\"生活水箱1#\"}";
-                    ObjectInfoDTO s = JSONObject.parseObject(deviceListJsStr, ObjectInfoDTO.class);
-                    deviceListJs.add(s);
+
+//                    List<ObjectInfoDTO> deviceListJs = new ArrayList<>();
+//                    String deviceListJsStr = "{\"classCode\":\"WSDWWT\",\"ibmsxianshibianma\":\"B2-DWT-1\",\"ibmsxianshimingcheng\":\"生活水箱1#\",\"id\":\"Eq3415024000a5e04de337884c62a39cdf206bececf1\",\"localId\":\"1\",\"name\":\"生活水箱1#\",\"wd_huiyunbendibianma\":\"B2-DWT-1\",\"wd_huiyunbendimingcheng\":\"生活水箱1#\"}";
+//                    ObjectInfoDTO s = JSONObject.parseObject(deviceListJsStr, ObjectInfoDTO.class);
+//                    deviceListJs.add(s);
 //                   List<ObjectInfoDTO> deviceListPs = objectService.queryEquipBySystemId(groupCode, projectId, objPs.getString("id"), null);
 //                    List<ObjectInfoDTO> deviceListDdc = objectService.queryEquipBySystemId(groupCode, projectId, objDdc.getString("id"), null);
 //                    List<ObjectInfoDTO> deviceListHjpz = objectService.queryEquipBySystemId(groupCode, projectId, objHjpz.getString("id"), null);
@@ -158,20 +176,22 @@ public class IotDataPushService {
 //                    deviceListJs.addAll(deviceListDdc);
 //                    deviceListJs.addAll(deviceListHjpz);
 //                    deviceListJs.addAll(deviceListKtmd);
-                    for (ObjectInfoDTO infoDTO : deviceListJs) {
-                        BigDataDevice bigDataDevice = perfectBaseData(infoDTO, projectId, wdProjectid, deviceTypeCodeMap, null);
-                        if (bigDataDevice == null) {
-                            continue;
-                        }
-                        JSONObject jsonData = iotDBUtil.queryData(projectId, infoDTO, null, objectDataMap);
-                        if (jsonData != null && jsonData.size() > 0) {
-                            bigDataDevice.setData(jsonData);
-                            String json = new ObjectMapper().writeValueAsString(bigDataDevice);
-                            JSONObject jsonObject = JSONObject.parseObject(json, Feature.OrderedField);
-                            kafkaProducer.send(jsonObject);
-                            //log.info("推送syncKt数据:{}", JSONObject.parseObject(json, Feature.OrderedField));
-                        }
-                    }
+
+                    //TODO 等待DMP数据调通后处理
+//                    for (ObjectInfoDTO infoDTO : deviceListJs) {
+//                        BigDataDevice bigDataDevice = perfectBaseData(infoDTO, projectId, wdProjectid, deviceTypeCodeMap, null);
+//                        if (bigDataDevice == null) {
+//                            continue;
+//                        }
+//                        JSONObject jsonData = iotDBUtil.queryData(projectId, infoDTO, null, objectDataMap);
+//                        if (jsonData != null && jsonData.size() > 0) {
+//                            bigDataDevice.setData(jsonData);
+//                            String json = new ObjectMapper().writeValueAsString(bigDataDevice);
+//                            JSONObject jsonObject = JSONObject.parseObject(json, Feature.OrderedField);
+//                            kafkaProducer.send(jsonObject);
+//                            //log.info("推送syncKt数据:{}", JSONObject.parseObject(json, Feature.OrderedField));
+//                        }
+//                    }
                     log.info("+++++++++++++++++++广场[{}]Kt数据上传耗时：{}秒+++++++++++++++++++", projectId, (System.currentTimeMillis() - l) / 1000.0);
                 } catch (Exception e) {
                     e.printStackTrace();
@@ -386,14 +406,23 @@ public class IotDataPushService {
 //
 //
     private JSONObject querySubSystem(String groupCode, String projectId, String classCode) throws Exception {
+        DmpInParam param = new DmpInParam();
+        param.setGroupCode(groupCode);
+        param.setProjectId(projectId);
+        param.setClassCode(classCode);
+        DmpResult<JSONArray> dmpResult = dmpFeignClient.listObjectDataFeign(param);
+        if (dmpResult != null && !CollectionUtils.isEmpty(dmpResult.getData())) {
+            log.info("查询DMP获取设备系统信息,项目id：{},返回结果：{}", projectId, dmpResult);
+            return dmpResult.getData().getJSONObject(0);
+        }
 //        PageResult<JSONArray> pageResult = objectService.queryObjectList(groupCode, projectId, classCode);
 //        if (pageResult != null && !CollectionUtils.isEmpty(pageResult.getData())) {
 //            JSONArray objArr = pageResult.getData(JSONArray.class);
 //            return objArr.getJSONObject(0);
 //        }
-//        return null;
-        String result = "{\"classCode\":\"WSDW\",\"manualAutoSet\":\"manualAutoSet_WSDW_ef17ec2e-903\",\"updateTime\":1690163376000,\"localId\":\"WSDW\",\"virtualInfoCodes\":[],\"grouping\":1,\"ibmsxianshimingcheng\":\"给水\",\"valid\":1,\"localName\":\"给水\",\"createTime\":1690163376000,\"name\":\"系统-FW2R2\",\"ibmsxianshibianma\":\"WSDW\",\"id\":\"Sy33060400508e948743fb4647df9d13aa0fef17ec2e\",\"objType\":\"system\",\"projectId\":\"Pj3306040050\"}";
-        return JSONObject.parseObject(result);
+        return null;
+//        String result = "{\"classCode\":\"WSDW\",\"manualAutoSet\":\"manualAutoSet_WSDW_ef17ec2e-903\",\"updateTime\":1690163376000,\"localId\":\"WSDW\",\"virtualInfoCodes\":[],\"grouping\":1,\"ibmsxianshimingcheng\":\"给水\",\"valid\":1,\"localName\":\"给水\",\"createTime\":1690163376000,\"name\":\"系统-FW2R2\",\"ibmsxianshibianma\":\"WSDW\",\"id\":\"Sy33060400508e948743fb4647df9d13aa0fef17ec2e\",\"objType\":\"system\",\"projectId\":\"Pj3306040050\"}";
+//        return JSONObject.parseObject(result);
     }
 
 
@@ -440,18 +469,7 @@ public class IotDataPushService {
             deviceType = deviceTypeCodeMap.get(deviceType);
         }
         String uuid = UUID.randomUUID().toString().replaceAll("-", "");
-        BigDataDevice bigDataDeviceBuilder = BigDataDevice.builder()
-                .msgID(uuid)
-                .sendTime(ConvertUtil.getNewDateTime())
-                .buildingCode(wdProjectId)
-                .msgType("DEVRUN")
-                .version("v1.0")
-                .batchNo(getNo(projectId))
-                .operationTime(ConvertUtil.getNewDateTime())
-                .deviceUID(info.getId())
-                .deviceCnName(StringUtils.isBlank(deviceType) ? info.getWdHuiyunbendimingcheng() : info.getIbmsxianshimingcheng())
-                .deviceType(deviceType)
-                .build();
+        BigDataDevice bigDataDeviceBuilder = BigDataDevice.builder().msgID(uuid).sendTime(ConvertUtil.getNewDateTime()).buildingCode(wdProjectId).msgType("DEVRUN").version("v1.0").batchNo(getNo(projectId)).operationTime(ConvertUtil.getNewDateTime()).deviceUID(info.getId()).deviceCnName(StringUtils.isBlank(deviceType) ? info.getWdHuiyunbendimingcheng() : info.getIbmsxianshimingcheng()).deviceType(deviceType).build();
         return bigDataDeviceBuilder;
     }
 

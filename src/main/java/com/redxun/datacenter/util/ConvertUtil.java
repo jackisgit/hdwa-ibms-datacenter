@@ -1,6 +1,7 @@
 package com.redxun.datacenter.util;
 
 
+import lombok.extern.slf4j.Slf4j;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -15,9 +16,8 @@ import java.util.*;
  * @author liurs
  * @Description java对象转换的帮助工具类
  */
+@Slf4j
 public class ConvertUtil {
-    //定义LOG的输出
-    private static Logger logger = LoggerFactory.getLogger(ConvertUtil.class);
 
 
     /*** =================================================================
@@ -404,7 +404,7 @@ public class ConvertUtil {
             String s = df.format(localDeteTime);
             return s;
         } catch (Exception ex) {
-            logger.error("Millis2StrLong error! request millis:" + millis, ex);
+            log.error("Millis2StrLong error! request millis:" + millis, ex);
         }
         return "";
     }
@@ -447,7 +447,7 @@ public class ConvertUtil {
             long lTime = instant.toEpochMilli();
             return lTime;
         } catch (Exception ex) {
-            logger.error("StrLong2Millis error! request dateStr:" + dateStr, ex);
+            log.error("StrLong2Millis error! request dateStr:" + dateStr, ex);
         }
         return 0;
     }
@@ -465,7 +465,7 @@ public class ConvertUtil {
             String timeStr = Millis2FormatStr(lTime, _dtFormat);
             return timeStr;
         } catch (Exception ex) {
-            logger.error("StrLong2Millis error! request dateStr:" + dateStr, ex);
+            log.error("StrLong2Millis error! request dateStr:" + dateStr, ex);
         }
         return "";
     }
@@ -489,7 +489,7 @@ public class ConvertUtil {
             String s = df.format(localDeteTime);
             return s;
         } catch (Exception ex) {
-            logger.error("Millis2Str error! request millis:" + millis, ex);
+            log.error("Millis2Str error! request millis:" + millis, ex);
         }
         return "";
     }
@@ -513,7 +513,7 @@ public class ConvertUtil {
             long lTime = instant.toEpochMilli();
             return lTime;
         } catch (Exception ex) {
-            logger.error("Str2Millis error! request dateStr:" + dateStr, ex);
+            log.error("Str2Millis error! request dateStr:" + dateStr, ex);
         }
         return 0;
     }
@@ -540,7 +540,7 @@ public class ConvertUtil {
             long lTime = instant.toEpochMilli();
             return lTime;
         } catch (Exception ex) {
-            logger.error("StrFormat2Millis error! request dateStr:" + dateStr + ", _dtFormat:" + _dtFormat, ex);
+            log.error("StrFormat2Millis error! request dateStr:" + dateStr + ", _dtFormat:" + _dtFormat, ex);
         }
         return 0;
     }
@@ -565,7 +565,7 @@ public class ConvertUtil {
             Date date = Date.from(zdt.toInstant());
             return date;
         } catch (Exception ex) {
-            logger.error("StrFormat2Date error! request dateStr:" + dateStr + ", _dtFormat:" + _dtFormat, ex);
+            log.error("StrFormat2Date error! request dateStr:" + dateStr + ", _dtFormat:" + _dtFormat, ex);
         }
         return null;
     }
@@ -592,7 +592,7 @@ public class ConvertUtil {
             String s = df.format(localDeteTime);
             return s;
         } catch (Exception ex) {
-            logger.error("Millis2FormatStr error! request millis:" + millis + ", _dtFormat:" + _dtFormat, ex);
+            log.error("Millis2FormatStr error! request millis:" + millis + ", _dtFormat:" + _dtFormat, ex);
         }
         return "";
     }
@@ -752,7 +752,7 @@ public class ConvertUtil {
             DateTimeFormatter f = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
             plusDateTimeStr = date.format(f);
         } catch (Exception ex) {
-            logger.error("getNowDataTimeNextHour error! request minutes:" + minutes, ex);
+            log.error("getNowDataTimeNextHour error! request minutes:" + minutes, ex);
         }
         return plusDateTimeStr;
     }
@@ -770,7 +770,7 @@ public class ConvertUtil {
             DateTimeFormatter f = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
             plusDateTimeStr = date.format(f);
         } catch (Exception ex) {
-            logger.error("getNowDataTimeNextHour error! request minutes:" + minutes, ex);
+            log.error("getNowDataTimeNextHour error! request minutes:" + minutes, ex);
         }
         return plusDateTimeStr;
     }
@@ -789,7 +789,7 @@ public class ConvertUtil {
             DateTimeFormatter f = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
             plusDateTimeStr = date.format(f);
         } catch (Exception ex) {
-            logger.error("getNowDataTimeNextHour error! request hours:" + hours, ex);
+            log.error("getNowDataTimeNextHour error! request hours:" + hours, ex);
         }
         return plusDateTimeStr;
     }
@@ -807,7 +807,7 @@ public class ConvertUtil {
             DateTimeFormatter f = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
             plusDateTimeStr = date.format(f);
         } catch (Exception ex) {
-            logger.error("getNowDataTimeNextHour error! request hours:" + hours, ex);
+            log.error("getNowDataTimeNextHour error! request hours:" + hours, ex);
         }
         return plusDateTimeStr;
     }
@@ -826,7 +826,7 @@ public class ConvertUtil {
             DateTimeFormatter f = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
             plusDateTimeStr = date.format(f);
         } catch (Exception ex) {
-            logger.error("getNowDataTimeNextDay error! request days:" + days, ex);
+            log.error("getNowDataTimeNextDay error! request days:" + days, ex);
         }
         return plusDateTimeStr;
     }
@@ -844,7 +844,7 @@ public class ConvertUtil {
             DateTimeFormatter f = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
             plusDateTimeStr = date.format(f);
         } catch (Exception ex) {
-            logger.error("getNowDataTimeNextDay error! request days:" + days, ex);
+            log.error("getNowDataTimeNextDay error! request days:" + days, ex);
         }
         return plusDateTimeStr;
     }
@@ -863,7 +863,7 @@ public class ConvertUtil {
             DateTimeFormatter f = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
             plusDateTimeStr = date.format(f);
         } catch (Exception ex) {
-            logger.error("getNowDataTimeNextMonth error! request month:" + month, ex);
+            log.error("getNowDataTimeNextMonth error! request month:" + month, ex);
         }
         return plusDateTimeStr;
     }
@@ -881,7 +881,7 @@ public class ConvertUtil {
             DateTimeFormatter f = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
             plusDateTimeStr = date.format(f);
         } catch (Exception ex) {
-            logger.error("getNowDataTimeNextMonth error! request month:" + month, ex);
+            log.error("getNowDataTimeNextMonth error! request month:" + month, ex);
         }
         return plusDateTimeStr;
     }
@@ -900,7 +900,7 @@ public class ConvertUtil {
             DateTimeFormatter f = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
             plusDateTimeStr = date.format(f);
         } catch (Exception ex) {
-            logger.error("getNowDataTimeNextYears error! request years:" + years, ex);
+            log.error("getNowDataTimeNextYears error! request years:" + years, ex);
         }
         return plusDateTimeStr;
     }
@@ -918,7 +918,7 @@ public class ConvertUtil {
             DateTimeFormatter f = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
             plusDateTimeStr = date.format(f);
         } catch (Exception ex) {
-            logger.error("getNowDataTimeNextYears error! request years:" + years, ex);
+            log.error("getNowDataTimeNextYears error! request years:" + years, ex);
         }
         return plusDateTimeStr;
     }
@@ -1145,7 +1145,7 @@ public class ConvertUtil {
      *
      * @param list      集合
      * @param batchSize 批次大小
-     * @return Map<Integer ,   List   <   Long>>
+     * @return Map<Integer, List < Long>>
      */
     public static Map<Integer, List<String>> ListStrSplit2BatchList(List<String> list, int batchSize) {
         Map<Integer, List<String>> itemMap = new HashMap<>();
@@ -1167,7 +1167,7 @@ public class ConvertUtil {
      *
      * @param list      集合
      * @param batchSize 批次大小
-     * @return Map<Integer ,   List   <   String>>
+     * @return Map<Integer, List < String>>
      */
     public static Map<Integer, List<Long>> ListNumSplit2BatchList(List<Long> list, int batchSize) {
         Map<Integer, List<Long>> itemMap = new HashMap<>();
