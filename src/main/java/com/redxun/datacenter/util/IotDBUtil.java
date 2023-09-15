@@ -70,7 +70,7 @@ public class IotDBUtil {
         JSONObject jsonData = new JSONObject();
         try {
             if (StringUtils.isBlank(deviceCode)) {
-                String[] split = info.getIbmsxianshibianma().split("-");
+                String[] split = info.getLocalId().split("-");
                 if (split.length < 2) {
                     return null;
                 }

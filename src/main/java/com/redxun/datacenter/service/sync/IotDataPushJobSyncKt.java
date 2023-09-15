@@ -16,15 +16,13 @@ import org.springframework.stereotype.Component;
 @Component
 public class IotDataPushJobSyncKt extends IJobHandler {
 
-
     @Autowired
     private IotDataPushService iotDataPushService;
-
 
     @XxlJob("syncKt")
     @Override
     public void execute() {
-        log.info("暖通空调定时任务执行");
+        log.info("定时任务执行：暖通空调数据推送DMP");
         iotDataPushService.syncKt();
     }
 }

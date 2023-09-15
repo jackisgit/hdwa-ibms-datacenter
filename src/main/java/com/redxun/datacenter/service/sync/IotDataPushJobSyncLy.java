@@ -16,14 +16,14 @@ import org.springframework.stereotype.Component;
 @Component
 public class IotDataPushJobSyncLy extends IJobHandler {
 
-
     @Autowired
     private IotDataPushService iotDataPushService;
 
     @XxlJob("syncLy")
     @Override
     public void execute() throws Exception {
-//        iotDataPushService.syncLy();
+        log.info("定时任务执行：冷源数据推送DMP");
+        iotDataPushService.syncLy();
     }
 
 }

@@ -17,28 +17,30 @@ import org.springframework.web.client.RestTemplate;
 public class ClientWebsecurityConfigurer extends WebSecurityConfigurerAdapter {
 
     @Bean
-    public RestTemplate restTemplate(){
+    public RestTemplate restTemplate() {
         return new RestTemplate();
     }
 
-     /**
+    /**
      * 访问静态资源
      */
     @Override
     public void configure(WebSecurity web) {
         web.ignoring().antMatchers(
                 "/css/**",
-                            "/js/**",
-                            "/favicon.ico",
-                            "/static/**",
-                            "/error");
+                "/js/**",
+                "/favicon.ico",
+                "/static/**",
+                "/error");
     }
 
     @Override
     public void configure(HttpSecurity http) throws Exception {
         http
                 .authorizeRequests()
-                .antMatchers("/","/datacenter/**").permitAll()
+                .antMatchers("/", "/login", "/demo/**", "/dictApi/**", "/datacenter/**", "/executor/**",
+                        "/actuator/**", "/wxent/**", "/dd/**",
+                        "/global/**", "/druid/**", "/v2/api-docs/**").permitAll()
                 .anyRequest().authenticated()
                 .withObjectPostProcessor(urlObjectPostProcessor());
 

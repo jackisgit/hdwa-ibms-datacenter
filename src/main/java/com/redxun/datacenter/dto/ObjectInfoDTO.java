@@ -32,11 +32,11 @@ public class ObjectInfoDTO implements Serializable {
     private String classCode;
 
     //BIMID
-    private String bimId;
+//    private String bimId;
 
-    private String ibmsxianshibianma;
-
-    private String ibmsxianshimingcheng;
+//    private String ibmsxianshibianma;
+//
+//    private String ibmsxianshimingcheng;
 
     //WD本地编码
     @JSONField(name = "wd_huiyunbendibianma")
