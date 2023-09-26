@@ -36,17 +36,8 @@ import java.util.Map;
 @Service
 @Slf4j
 public class DeviceIotdbDataService {
-
-    //定义LOG的输出
-    private final static Logger logger = LoggerFactory.getLogger(DeviceIotdbDataService.class);
-
     @Autowired
     IotdbConfig iotdbConfig;
-
-//    @Autowired
-//    private ObjectService objectService;
-
-    private static final String projectCode = "WD";
 
     private Map<String, JSONObject> jsonObjectMap = new HashMap<>();
 
@@ -60,9 +51,9 @@ public class DeviceIotdbDataService {
      */
     public void saveDeviceDataToIotdb(DeviceMessage data) throws Exception {
         if (data != null) {
-            String mqtt_client_id = data.getMqtt_client_id();
+            String mqttClientId = data.getMqtt_client_id();
             List<DeviceContent> contentList = data.getContent();
-            String[] mqttSplit = mqtt_client_id.split("-");
+            String[] mqttSplit = mqttClientId.split("-");
             if (mqttSplit.length > 3) {
                 String gcId = mqttSplit[2];
                 if (projectId.contains(gcId)) {
@@ -74,7 +65,7 @@ public class DeviceIotdbDataService {
                             String time = content.getTime();
                             String paramName = content.getParamName();
                             if (CommonUtil.containsChinese(paramName)) {
-                                logger.info("iotdb数据入库包含中文 参数名：{}", paramName);
+                                log.info("iotdb数据入库包含中文 参数名：{}", paramName);
                                 continue;
                             }
                             long timeMillis = ConvertUtil.roundFive(time);
@@ -99,7 +90,7 @@ public class DeviceIotdbDataService {
                                     }
                                 } catch (Exception e) {
                                     e.printStackTrace();
-                                    logger.info("iotdb数据入库异常：tableName:[{}], measurements:[{}], values:[{}]", tableName, measurements, measurementsValue);
+                                    log.info("iotdb数据入库异常：tableName:[{}], measurements:[{}], values:[{}]", tableName, measurements, measurementsValue);
                                 }
                             }
                         }
@@ -127,9 +118,9 @@ public class DeviceIotdbDataService {
         List<List<String>> otsValuesList = new ArrayList<>(2000);
         for (DeviceMessage data : list) {
             if (data != null) {
-                String mqtt_client_id = data.getMqtt_client_id();
+                String mqttClientId = data.getMqtt_client_id();
                 List<DeviceContent> contentList = data.getContent();
-                String[] mqttSplit = mqtt_client_id.split("-");
+                String[] mqttSplit = mqttClientId.split("-");
                 if (mqttSplit.length > 3) {
                     String gcId = mqttSplit[2];
                     if (projectId.contains(gcId)) {
@@ -152,7 +143,7 @@ public class DeviceIotdbDataService {
                                 String value = content.getValue();
                                 //如果值长度大于25位，不合理数据，不保存
                                 if (value != null && value.length() > 40) {
-                                    logger.info("iotdb数据入库包含非法数据 项目id:Pj{}, eqid:{},参数名:{}，值为:{}", gcId, meter, paramName, value);
+                                    log.info("iotdb数据入库包含非法数据 项目id:Pj{}, eqid:{},参数名:{}，值为:{}", gcId, meter, paramName, value);
                                     continue;
                                 }
                                 JSONObject objJson = jsonObjectMap.get(meter);
@@ -188,18 +179,18 @@ public class DeviceIotdbDataService {
         if (deviceIds.size() > 0) {
             try {
                 iotdbConfig.getSessionPool().insertRecords(deviceIds, times, measurementsList, valuesList);
-                logger.info("批量插入iotdb成功的数据量是：{}", deviceIds.size());
+                log.info("批量插入iotdb成功的数据量是：{}", deviceIds.size());
             } catch (Exception e) {
-                logger.error("批量插入iotdb失败：{}，插入的deviceIds:{},measurementsList:{},valuesList:{}",
+                log.error("批量插入iotdb失败：{}，插入的deviceIds:{},measurementsList:{},valuesList:{}",
                         e.getMessage(), deviceIds, measurementsList, valuesList);
             }
         }
         if (otsDeviceIds.size() > 0) {
             try {
                 iotdbConfig.getSessionPool().insertRecords(otsDeviceIds, otsTimes, otsMeasurementsList, otsValuesList);
-                logger.info("批量插入ots-iotdb成功的数据量是：{}", otsDeviceIds.size());
+                log.info("批量插入ots-iotdb成功的数据量是：{}", otsDeviceIds.size());
             } catch (Exception e) {
-                logger.error("批量插入ots-iotd失败：{}", e.getMessage());
+                log.error("批量插入ots-iotd失败：{}", e.getMessage());
             }
         }
     }
@@ -258,40 +249,5 @@ public class DeviceIotdbDataService {
         }
         return projectDeviceDto.getData();
     }
-
-    /***
-     *
-     * @param
-     * @return
-     * @Description 环境品质 楼层温度曲线
-     * @throws Exception
-     */
-//    @PostConstruct
-//    public Map<String, JSONObject> queryAllObject() throws Exception {
-//        String[] split = projectId.split("#");
-//        for (String id : split) {
-//            try {
-//                PageResult<JSONArray> otsetp = objectService.queryObjectList(projectCode, id, "OTSETP"); //
-//                PageResult<JSONArray> otsetp2 = objectService.queryObjectList(projectCode, id, "OTSERH"); //
-//                PageResult<JSONArray> otsetp3 = objectService.queryObjectList(projectCode, id, "OTSECT"); //
-//                PageResult<JSONArray> otsetp4 = objectService.queryObjectList(projectCode, id, "OTSEIL"); //
-//                otsetp.addAll(otsetp2);
-//                otsetp.addAll(otsetp3);
-//                otsetp.addAll(otsetp4);
-//                JSONArray data = otsetp.getData();
-//                if (data.size() > 0) {
-//                    for (Object object : data) {
-//                        JSONObject jsonObject = (JSONObject) JSON.toJSON(object);
-//                        jsonObjectMap.put(jsonObject.getString("id"), jsonObject);
-//                    }
-//                }
-//            } catch (Exception e) {
-//                logger.info("{}项目不存在", projectId);
-//            }
-//
-//        }
-//        return jsonObjectMap;
-//    }
-
 
 }

@@ -1,6 +1,7 @@
 package com.redxun.datacenter.service.emqx;//package com.wd.iot.service.emqx;
 
 import com.redxun.datacenter.config.MqttProperties;
+import lombok.extern.slf4j.Slf4j;
 import org.eclipse.paho.client.mqttv3.MqttClient;
 import org.eclipse.paho.client.mqttv3.MqttConnectOptions;
 import org.eclipse.paho.client.mqttv3.MqttException;
@@ -16,9 +17,8 @@ import org.springframework.stereotype.Component;
  * @Date 2022-05-20
  */
 @Component
+@Slf4j
 public class MqttAcceptClient {
-
-    private static final Logger logger = LoggerFactory.getLogger(MqttAcceptClient.class);
 
     @Autowired
     private MqttAcceptCallback mqttAcceptCallback;
@@ -81,7 +81,6 @@ public class MqttAcceptClient {
      * @param qos   连接方式
      */
     public void subscribe(String topic, int qos) {
-//        logger.info("==============开始订阅主题==============" + topic);
         try {
             client.subscribe(topic, qos);
         } catch (MqttException e) {
@@ -95,7 +94,7 @@ public class MqttAcceptClient {
      * @param topic
      */
     public void unsubscribe(String topic) {
-        logger.info("==============开始取消订阅主题==============" + topic);
+        log.info("==============开始取消订阅主题==============" + topic);
         try {
             client.unsubscribe(topic);
         } catch (MqttException e) {

@@ -6,11 +6,9 @@ import lombok.Data;
 import java.io.Serializable;
 
 /**
- * @description: 对象基本信息
- * @author: xingmaojun
- * @company: Persagy Technology Co.,Ltd
- * @since: 2020/9/16 17:40
- * @version: V1.0
+ * @author cgd
+ * @Description:对象基本信息
+ * @date 2023/9/19 2:35 PM
  */
 @Data
 public class ObjectInfoDTO implements Serializable {
@@ -30,13 +28,6 @@ public class ObjectInfoDTO implements Serializable {
 
     //对象类型
     private String classCode;
-
-    //BIMID
-//    private String bimId;
-
-//    private String ibmsxianshibianma;
-//
-//    private String ibmsxianshimingcheng;
 
     //WD本地编码
     @JSONField(name = "wd_huiyunbendibianma")

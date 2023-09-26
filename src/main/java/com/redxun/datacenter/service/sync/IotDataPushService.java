@@ -69,7 +69,7 @@ public class IotDataPushService {
         projectMap.forEach((projectId, wdProjectid) -> {
             dmpThreadPoolExecutor.execute(() -> {
                 long l = System.currentTimeMillis();
-                if (!projectId.equals("Pj2102110210")) {
+                if (!("Pj2102110210").equals(projectId)) {
                     return;
                 }
                 log.info("------------------开始广场[{}]Ly数据上传--------------------", projectId);
@@ -117,8 +117,6 @@ public class IotDataPushService {
     public void syncKt() {
         Map<String, String> deviceTypeCodeMap = devicePointRelationService.deviceTypeCodeMap();
         //获取项目id
-        //Map<String, String> projectMap = wdprojRelPersagyprojService.getProjectMap();
-        //{"Pj3306040050":"1001138","Pj3303030010":"1000385","Pj3306210010":"1000295","Pj3503020030":"1000393","Pj3413020010":"1001141","Pj4202020700":"1000887","Pj4307020030":"1001124","Pj1101050001":"1001067","Pj3412020020":"1001006","Pj4401830001":"1000643","Pj3505030030":"1000391","Pj2101060150":"1000266","Pj4503050040":"1000924","Pj1301080090":"1000269","Pj4103050100":"1000300","Pj3201130020":"1001809","Pj3405040030":"1000708","Pj5101060270":"1000383","Pj3415024000":"1001154","Pj3501040080":"1000268","Pj3701030060":"1000263","Pj3202820010":"1000523","Pj4414020040":"1001127","Pj2102110210":"1000423","Pj3202810019":"1000386","Pj3202060020":"1000524","Pj3305021010":"1001149","Pj3101151320":"1000274","Pj3310020020":"1001106","Pj3502110010":"1000546","Pj4419001220":"1001010","Pj3304020130":"1000884","Pj3501810070":"1000768","Pj3601130010":"1000384","Pj1504020100":"1000644","Pj3611020000":"1001137","Pj3706020010":"1000773","Pj1501050050":"1000303","Pj3208120110":"1000270","Pj3212020030":"1000273","Pj3506811020":"1001128","Pj4501091000":"1001404","Pj5001130030":"1001009","Pj3101141180":"1000108"}
         Map<String, String> projectMap = configFeignClient.getProjectRelationMap();
         projectMap.forEach((projectId, wdProjectid) -> {
             dmpThreadPoolExecutor.execute(() -> {
@@ -273,7 +271,6 @@ public class IotDataPushService {
                     return;
                 }
                 JSONObject jsonData = iotDBUtil.queryData(projectId, infoDTO, deviceCode, objectDataMap);
-//                log.info(JSONUtil.toJsonStr(jsonData));
                 if (jsonData != null && jsonData.size() > 0) {
                     bigDataDevice.setData(jsonData);
                     String json = new ObjectMapper().writeValueAsString(bigDataDevice);

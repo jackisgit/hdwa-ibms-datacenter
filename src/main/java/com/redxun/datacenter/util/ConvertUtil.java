@@ -87,7 +87,6 @@ public class ConvertUtil {
         try {
             if (null != s) {
                 String str = s.toString().trim();
-                //i = Double.parseDouble(str);
                 BigDecimal bg = new BigDecimal(str);
                 i = bg.doubleValue();
             }
@@ -109,7 +108,6 @@ public class ConvertUtil {
         try {
             if (null != s) {
                 String str = s.toString().trim();
-                //i = Double.parseDouble(str);
                 BigDecimal bg = new BigDecimal(str);
                 i = bg.doubleValue();
             }
@@ -133,7 +131,6 @@ public class ConvertUtil {
         try {
             if (null != s) {
                 String str = s.toString().trim();
-                //i = Integer.parseInt(str);
                 BigDecimal bg = new BigDecimal(str);
                 if (bg.doubleValue() == bg.intValue()) {
                     i = bg.intValue();
@@ -157,7 +154,6 @@ public class ConvertUtil {
         try {
             if (null != s) {
                 String str = s.toString().trim();
-                //i = Integer.parseInt(str);
                 BigDecimal bg = new BigDecimal(str);
                 if (bg.doubleValue() == bg.intValue()) {
                     i = bg.intValue();
@@ -183,7 +179,6 @@ public class ConvertUtil {
         try {
             if (null != s) {
                 String str = s.toString().trim();
-                //i = Float.parseFloat(str);
                 BigDecimal bg = new BigDecimal(str);
                 i = bg.floatValue();
             }
@@ -205,7 +200,6 @@ public class ConvertUtil {
         try {
             if (null != s) {
                 String str = s.toString().trim();
-                //i = Float.parseFloat(str);
                 BigDecimal bg = new BigDecimal(str);
                 i = bg.floatValue();
             }
@@ -452,7 +446,7 @@ public class ConvertUtil {
         return 0;
     }
 
-    public static String StrToStr(String dateStr, String _dtFormat) {
+    public static String StrToStr(String dateStr, String dtFormat) {
         if (dateStr == null || "".equals(dateStr.trim())) {
             return "";
         }
@@ -462,7 +456,7 @@ public class ConvertUtil {
             LocalDateTime localDateTime = LocalDateTime.parse(dateStr, df);
             Instant instant = localDateTime.atZone(ZoneId.systemDefault()).toInstant();
             long lTime = instant.toEpochMilli();
-            String timeStr = Millis2FormatStr(lTime, _dtFormat);
+            String timeStr = Millis2FormatStr(lTime, dtFormat);
             return timeStr;
         } catch (Exception ex) {
             log.error("StrLong2Millis error! request dateStr:" + dateStr, ex);
@@ -523,24 +517,24 @@ public class ConvertUtil {
      * 将给定类型的时间字符串转换为毫秒数
      *
      * @param dateStr
-     * @param _dtFormat 日期格式1  yyyy-MM-dd HH:mm:ss
+     * @param dtFormat 日期格式1  yyyy-MM-dd HH:mm:ss
      *                  日期格式2  yyyy-MM-dd
      *                  日期格式3  yyyyMMddHH
      * @return
      */
-    public static long StrFormat2Millis(String dateStr, String _dtFormat) {
+    public static long StrFormat2Millis(String dateStr, String dtFormat) {
         if (dateStr == null || "".equals(dateStr.trim())) {
             return 0;
         }
 
         try {
-            DateTimeFormatter df = DateTimeFormatter.ofPattern(_dtFormat);
+            DateTimeFormatter df = DateTimeFormatter.ofPattern(dtFormat);
             LocalDateTime localDateTime = LocalDateTime.parse(dateStr, df);
             Instant instant = localDateTime.atZone(ZoneId.systemDefault()).toInstant();
             long lTime = instant.toEpochMilli();
             return lTime;
         } catch (Exception ex) {
-            log.error("StrFormat2Millis error! request dateStr:" + dateStr + ", _dtFormat:" + _dtFormat, ex);
+            log.error("StrFormat2Millis error! request dateStr:" + dateStr + ", dtFormat:" + dtFormat, ex);
         }
         return 0;
     }
@@ -550,14 +544,14 @@ public class ConvertUtil {
      * 将给定类型的时间字符串转换为时间
      *
      * @param dateStr
-     * @param _dtFormat 日期格式1  yyyy-MM-dd HH:mm:ss
+     * @param dtFormat 日期格式1  yyyy-MM-dd HH:mm:ss
      *                  日期格式2  yyyy-MM-dd
      *                  日期格式3  yyyyMMddHH
      * @return
      */
-    public static Date StrFormat2Date(String dateStr, String _dtFormat) {
+    public static Date StrFormat2Date(String dateStr, String dtFormat) {
         try {
-            DateTimeFormatter df = DateTimeFormatter.ofPattern(_dtFormat);
+            DateTimeFormatter df = DateTimeFormatter.ofPattern(dtFormat);
             LocalDateTime ldt = LocalDateTime.parse(dateStr, df);
 
             ZoneId zoneId = ZoneId.systemDefault();
@@ -565,7 +559,7 @@ public class ConvertUtil {
             Date date = Date.from(zdt.toInstant());
             return date;
         } catch (Exception ex) {
-            log.error("StrFormat2Date error! request dateStr:" + dateStr + ", _dtFormat:" + _dtFormat, ex);
+            log.error("StrFormat2Date error! request dateStr:" + dateStr + ", dtFormat:" + dtFormat, ex);
         }
         return null;
     }
@@ -575,24 +569,24 @@ public class ConvertUtil {
      * 将13位时间毫秒数转换为 指定格式的时间字符串串
      *
      * @param millis
-     * @param _dtFormat 日期格式1  yyyy-MM-dd HH:mm:ss
+     * @param dtFormat 日期格式1  yyyy-MM-dd HH:mm:ss
      *                  日期格式2  yyyyMMdd
      *                  日期格式3  yyyyMMddHH
      * @return
      */
-    public static String Millis2FormatStr(long millis, String _dtFormat) {
+    public static String Millis2FormatStr(long millis, String dtFormat) {
         if (millis <= 0) {
             return "";
         }
 
         try {
-            DateTimeFormatter df = DateTimeFormatter.ofPattern(_dtFormat);
+            DateTimeFormatter df = DateTimeFormatter.ofPattern(dtFormat);
             Instant instant = Instant.ofEpochMilli(millis);
             LocalDateTime localDeteTime = LocalDateTime.ofInstant(instant, ZoneId.systemDefault());
             String s = df.format(localDeteTime);
             return s;
         } catch (Exception ex) {
-            log.error("Millis2FormatStr error! request millis:" + millis + ", _dtFormat:" + _dtFormat, ex);
+            log.error("Millis2FormatStr error! request millis:" + millis + ", dtFormat:" + dtFormat, ex);
         }
         return "";
     }
@@ -601,17 +595,17 @@ public class ConvertUtil {
     /***
      * 将指定时间字符串和时间格式，延后几分钟的时间
      * @param dateStr   时间字符串
-     * @param _dtFormat 时间格式  yyyy-MM-dd HH:mm:ss
+     * @param dtFormat 时间格式  yyyy-MM-dd HH:mm:ss
      * @param mins      分钟
      * @return
      */
-    public static String getDataTimeNextMins(String dateStr, String _dtFormat, int mins) {
+    public static String getDataTimeNextMins(String dateStr, String dtFormat, int mins) {
         String plusDateTimeStr = "";
         try {
             if (mins == 0) {
                 return dateStr;
             }
-            DateTimeFormatter df = DateTimeFormatter.ofPattern(_dtFormat);
+            DateTimeFormatter df = DateTimeFormatter.ofPattern(dtFormat);
             LocalDateTime ldt = LocalDateTime.parse(dateStr, df);
             LocalDateTime date = ldt.plusMinutes(mins);
             plusDateTimeStr = date.format(df);
@@ -624,17 +618,17 @@ public class ConvertUtil {
     /***
      * 将指定时间字符串和时间格式，减少几分钟的时间
      * @param dateStr   时间字符串
-     * @param _dtFormat 时间格式  yyyy-MM-dd HH:mm:ss
+     * @param dtFormat 时间格式  yyyy-MM-dd HH:mm:ss
      * @param mins      分钟
      * @return
      */
-    public static String getDataTimeMinusMins(String dateStr, String _dtFormat, int mins) {
+    public static String getDataTimeMinusMins(String dateStr, String dtFormat, int mins) {
         String plusDateTimeStr = "";
         try {
             if (mins == 0) {
                 return dateStr;
             }
-            DateTimeFormatter df = DateTimeFormatter.ofPattern(_dtFormat);
+            DateTimeFormatter df = DateTimeFormatter.ofPattern(dtFormat);
             LocalDateTime ldt = LocalDateTime.parse(dateStr, df);
             LocalDateTime date = ldt.minusMinutes(mins);
             plusDateTimeStr = date.format(df);
@@ -648,17 +642,17 @@ public class ConvertUtil {
     /***
      * 将指定时间字符串和时间格式，延后几小时的时间
      * @param dateStr   时间字符串
-     * @param _dtFormat 时间格式 yyyy-MM-dd HH:mm:ss
+     * @param dtFormat 时间格式 yyyy-MM-dd HH:mm:ss
      * @param hour      分钟
      * @return
      */
-    public static String getDataTimeNextHour(String dateStr, String _dtFormat, int hour) {
+    public static String getDataTimeNextHour(String dateStr, String dtFormat, int hour) {
         String plusDateTimeStr = "";
         try {
             if (hour == 0) {
                 return dateStr;
             }
-            DateTimeFormatter df = DateTimeFormatter.ofPattern(_dtFormat);
+            DateTimeFormatter df = DateTimeFormatter.ofPattern(dtFormat);
             LocalDateTime ldt = LocalDateTime.parse(dateStr, df);
             LocalDateTime date = ldt.plusHours(hour);
             plusDateTimeStr = date.format(df);
@@ -671,17 +665,17 @@ public class ConvertUtil {
     /***
      * 将指定时间字符串和时间格式，前移几小时的时间
      * @param dateStr   时间字符串
-     * @param _dtFormat 时间格式 yyyy-MM-dd HH:mm:ss
+     * @param dtFormat 时间格式 yyyy-MM-dd HH:mm:ss
      * @param hour      分钟
      * @return
      */
-    public static String getDataTimeMinusHour(String dateStr, String _dtFormat, int hour) {
+    public static String getDataTimeMinusHour(String dateStr, String dtFormat, int hour) {
         String plusDateTimeStr = "";
         try {
             if (hour == 0) {
                 return dateStr;
             }
-            DateTimeFormatter df = DateTimeFormatter.ofPattern(_dtFormat);
+            DateTimeFormatter df = DateTimeFormatter.ofPattern(dtFormat);
             LocalDateTime ldt = LocalDateTime.parse(dateStr, df);
             LocalDateTime date = ldt.minusHours(hour);
             plusDateTimeStr = date.format(df);
@@ -695,17 +689,17 @@ public class ConvertUtil {
     /***
      * 将指定时间字符串和时间格式，延后几天的时间
      * @param dateStr   时间字符串
-     * @param _dtFormat 时间格式  yyyy-MM-dd
+     * @param dtFormat 时间格式  yyyy-MM-dd
      * @param days      天数
      * @return
      */
-    public static String getDataNextDay(String dateStr, String _dtFormat, int days) {
+    public static String getDataNextDay(String dateStr, String dtFormat, int days) {
         String plusDateTimeStr = "";
         try {
             if (days == 0) {
                 return dateStr;
             }
-            DateTimeFormatter df = DateTimeFormatter.ofPattern(_dtFormat);
+            DateTimeFormatter df = DateTimeFormatter.ofPattern(dtFormat);
             LocalDate ldt = LocalDate.parse(dateStr, df);
             LocalDate date = ldt.plusDays(days);
             plusDateTimeStr = date.format(df);
@@ -718,17 +712,17 @@ public class ConvertUtil {
     /***
      * 将指定时间字符串和时间格式，前移几天的时间
      * @param dateStr   时间字符串
-     * @param _dtFormat 时间格式  yyyy-MM-dd
+     * @param dtFormat 时间格式  yyyy-MM-dd
      * @param days      天数
      * @return
      */
-    public static String getDataMinusDay(String dateStr, String _dtFormat, int days) {
+    public static String getDataMinusDay(String dateStr, String dtFormat, int days) {
         String plusDateTimeStr = "";
         try {
             if (days == 0) {
                 return dateStr;
             }
-            DateTimeFormatter df = DateTimeFormatter.ofPattern(_dtFormat);
+            DateTimeFormatter df = DateTimeFormatter.ofPattern(dtFormat);
             LocalDate ldt = LocalDate.parse(dateStr, df);
             LocalDate date = ldt.minusDays(days);
             plusDateTimeStr = date.format(df);
@@ -1152,7 +1146,8 @@ public class ConvertUtil {
         itemMap.put(1, new ArrayList<String>());
         for (String e : list) {
             List<String> batchList = itemMap.get(itemMap.size());
-            if (batchList.size() == batchSize) {//当list满足批次数量，新建一个list存放后面的数据
+            //当list满足批次数量，新建一个list存放后面的数据
+            if (batchList.size() == batchSize) {
                 batchList = new ArrayList<String>();
                 itemMap.put(itemMap.size() + 1, batchList);
             }
@@ -1174,7 +1169,8 @@ public class ConvertUtil {
         itemMap.put(1, new ArrayList<Long>());
         for (Long e : list) {
             List<Long> batchList = itemMap.get(itemMap.size());
-            if (batchList.size() == batchSize) {//当list满足批次数量，新建一个list存放后面的数据
+            //当list满足批次数量，新建一个list存放后面的数据
+            if (batchList.size() == batchSize) {
                 batchList = new ArrayList<Long>();
                 itemMap.put(itemMap.size() + 1, batchList);
             }
@@ -1187,16 +1183,16 @@ public class ConvertUtil {
     /**
      * 获得当前 [给定日期时间 格式] 的字符串
      *
-     * @param _dtFormat 日期格式1  yyyy-MM-dd HH:mm:ss
+     * @param dtFormat 日期格式1  yyyy-MM-dd HH:mm:ss
      *                  日期格式2  yyyy-MM-dd
      * @return 给定日期格式的字符串
      */
-    public static String getNowDateTime(String _dtFormat) {
+    public static String getNowDateTime(String dtFormat) {
         String currentdatetime = "";
         try {
             Date date = new Date(System.currentTimeMillis());
-            SimpleDateFormat dtFormat = new SimpleDateFormat(_dtFormat);
-            currentdatetime = dtFormat.format(date);
+            SimpleDateFormat sdf = new SimpleDateFormat(dtFormat);
+            currentdatetime = sdf.format(date);
         } catch (Exception e) {
             e.printStackTrace();
         }

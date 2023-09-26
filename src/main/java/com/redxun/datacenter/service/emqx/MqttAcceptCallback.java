@@ -32,7 +32,6 @@ public class MqttAcceptCallback implements MqttCallbackExtended {
     DeviceDataListenerService listenerService;
 
 
-
     /**
      * 客户端断开后触发
      *
@@ -40,9 +39,9 @@ public class MqttAcceptCallback implements MqttCallbackExtended {
      */
     @Override
     public void connectionLost(Throwable throwable) {
-//        logger.info("连接断开，可以做重连");
+        log.info("连接断开，可以做重连");
         if (MqttAcceptClient.client == null || !MqttAcceptClient.client.isConnected()) {
-//            logger.info("emqx重新连接....................................................");
+            log.info("emqx重新连接....................................................");
             mqttAcceptClient.reconnection();
         }
     }
@@ -55,11 +54,7 @@ public class MqttAcceptCallback implements MqttCallbackExtended {
      */
     @Override
     public void messageArrived(String topic, MqttMessage mqttMessage) throws Exception {
-//        logger.info("接收消息主题 : " + topic);
-//        logger.info("接收消息Qos : " + mqttMessage.getQos());
-
         listenerService.listen(mqttMessage);
-
     }
 
     /**
@@ -71,13 +66,12 @@ public class MqttAcceptCallback implements MqttCallbackExtended {
     public void deliveryComplete(IMqttDeliveryToken token) {
         String[] topics = token.getTopics();
         for (String topic : topics) {
-//            logger.info("向主题：" + topic + "发送消息成功！");
+            log.info("向主题：" + topic + "发送消息成功！");
         }
         try {
             MqttMessage message = token.getMessage();
             byte[] payload = message.getPayload();
             String s = new String(payload, "UTF-8");
-//            logger.info("消息的内容是：" + s);
         } catch (MqttException e) {
             e.printStackTrace();
         } catch (UnsupportedEncodingException e) {
@@ -93,10 +87,9 @@ public class MqttAcceptCallback implements MqttCallbackExtended {
      */
     @Override
     public void connectComplete(boolean b, String s) {
-//        logger.info("--------------------ClientId:"+ MqttAcceptClient.client.getClientId() + "客户端连接成功！--------------------");
+        log.info("--------------------ClientId:" + MqttAcceptClient.client.getClientId() + "客户端连接成功！--------------------");
         // 以/#结尾表示订阅所有以test开头的主题
         // 订阅所有边端主题
-//        mqttAcceptClient.subscribe(Constant.mqtt_topic_prefix_project + "/#", 0);
         mqttAcceptClient.subscribe(Constant.mqtt_topic_prefix_cloud + "/#", 0);
     }
 }

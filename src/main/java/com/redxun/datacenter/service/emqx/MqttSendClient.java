@@ -105,7 +105,9 @@ public class MqttSendClient {
      */
     public static void disconnect(MqttClient mqttClient) {
         try {
-            if (mqttClient != null) mqttClient.disconnect();
+            if (mqttClient != null) {
+                mqttClient.disconnect();
+            }
         } catch (MqttException e) {
             e.printStackTrace();
         }
@@ -118,7 +120,9 @@ public class MqttSendClient {
      */
     public static void close(MqttClient mqttClient) {
         try {
-            if (mqttClient != null) mqttClient.close();
+            if (mqttClient != null) {
+                mqttClient.close();
+            }
         } catch (MqttException e) {
             e.printStackTrace();
         }

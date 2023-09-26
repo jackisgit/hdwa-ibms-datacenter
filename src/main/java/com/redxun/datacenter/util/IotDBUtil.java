@@ -31,7 +31,7 @@ public class IotDBUtil {
 
     public Map<String, Map<String, String>> queryObjectDataMap(String projectId) {
         long l = System.currentTimeMillis();
-        Map<String, Map<String, String>> objectDataMap = new HashMap<>();
+        Map<String, Map<String, String>> objectDataMap = new HashMap<>(2);
         SessionDataSetWrapper sessionDataSetWrapper = null;
         SessionPool sessionPool = iotdbConfig.getSessionPool();
         String sql = "select last* from root.wanda." + projectId + ".*";
@@ -49,7 +49,7 @@ public class IotDBUtil {
                     String value = iterator.getString("Value");
                     Map<String, String> dataMap = objectDataMap.get(objectId);
                     if (CollectionUtil.isEmpty(dataMap)) {
-                        dataMap = new HashMap<>();
+                        dataMap = new HashMap<>(16);
                     }
                     dataMap.put(property, value);
                     objectDataMap.put(objectId, dataMap);
@@ -100,7 +100,6 @@ public class IotDBUtil {
                             jsonData.put(pointCodeXk, getPointValue(property, value, dictValue, requiredType, projectId, pointCodeXk));
                         }
                     }
-//                    log.info("==property: {}, value: {}", property, value);
                 }
             }
 
@@ -126,7 +125,7 @@ public class IotDBUtil {
         } catch (Exception e) {
             e.printStackTrace();
         }
-        if (info.getId().equals("Eq1504020100c4865e3ccba841b7b70a7691e19f2efd")) {
+        if (("Eq1504020100c4865e3ccba841b7b70a7691e19f2efd").equals(info.getId())) {
             log.info("设备ID:Eq1504020100c4865e3ccba841b7b70a7691e19f2efd},封装好的json：{}", jsonData);
         }
         return jsonData;
@@ -145,7 +144,7 @@ public class IotDBUtil {
         if (StringUtils.isBlank(value)) {
             return Objects.equals(requiredType, "M") ? "NULL" : "";
         } else {
-            if (StringUtils.isNotBlank(dictValue) && !dictValue.equalsIgnoreCase("null")) {
+            if (StringUtils.isNotBlank(dictValue) && !"null".equalsIgnoreCase(dictValue)) {
                 value = value.substring(0, value.length() - 2);
                 // 特殊点位处理
                 switch (property) {
