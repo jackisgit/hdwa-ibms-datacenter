@@ -139,13 +139,13 @@ public class DeviceIotdbDataService {
                             for (DeviceContent content : contentList) {
                                 String meter = content.getMeter();
                                 if (CommonUtil.containsChinese(meter)) {
-//                                    logger.info("iotdb数据入库包含中文 参数名：{}", paramName);
+                                    log.info("iotdb数据入库包含中文 参数名：{}", meter);
                                     continue;
                                 }
                                 String time = content.getTime();
                                 String paramName = content.getParamName();
                                 if (CommonUtil.containsChinese(paramName)) {
-//                                    logger.info("iotdb数据入库包含中文 参数名：{}", paramName);
+                                    log.info("iotdb数据入库包含中文 参数名：{}", meter);
                                     continue;
                                 }
                                 long timeMillis = ConvertUtil.roundFive(time);
@@ -239,10 +239,9 @@ public class DeviceIotdbDataService {
             pathList.add(path);
             pointDto.setPath(path);
         }
-
+        SessionDataSetWrapper sessionDataSetWrapper = null;
         try {
-            SessionDataSetWrapper sessionDataSetWrapper = iotdbConfig.getSessionPool().executeLastDataQuery(pathList);
-            List<String> columnNames = sessionDataSetWrapper.getColumnNames();
+            sessionDataSetWrapper = iotdbConfig.getSessionPool().executeLastDataQuery(pathList);
             SessionDataSet.DataIterator iterator = sessionDataSetWrapper.iterator();
             while (iterator.next()) {
                 for (ProjectPointDto pointDto : projectDeviceDto.getData()) {
@@ -256,6 +255,8 @@ public class DeviceIotdbDataService {
             throw new RuntimeException(e);
         } catch (IoTDBConnectionException e) {
             throw new RuntimeException(e);
+        } finally {
+            sessionDataSetWrapper.close();
         }
         return projectDeviceDto.getData();
     }
