@@ -1,9 +1,13 @@
 package com.redxun.datacenter.service;
 
 
+import com.alibaba.fastjson.JSON;
+import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.JSONObject;
+import com.redxun.core.entity.DmpInParam;
 import com.redxun.core.entity.ProjectDeviceDto;
 import com.redxun.core.entity.ProjectPointDto;
+import com.redxun.core.feign.DmpFeignClient;
 import com.redxun.datacenter.config.IotdbConfig;
 import com.redxun.datacenter.constant.Constant;
 import com.redxun.datacenter.entity.DeviceContent;
@@ -21,7 +25,9 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
+import org.springframework.util.CollectionUtils;
 
+import javax.annotation.PostConstruct;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -43,6 +49,9 @@ public class DeviceIotdbDataService {
 
     @Value("${data.projectId}")
     private String projectId;
+
+    @Autowired
+    private DmpFeignClient dmpFeignClient;
 
     /**
      * @param data
@@ -201,8 +210,8 @@ public class DeviceIotdbDataService {
         //环境品质需算楼层平均温度 单独处理
         if (objJson != null && objJson.size() > 0) {
             String classCode = objJson.getString("classCode");
-            String floorId = objJson.getString("所在楼层-id");
-            if (StringUtils.isNotEmpty(classCode) && classCode.startsWith("OTS") && StringUtils.isNotEmpty(floorId)) {
+            String floorId = objJson.getString("floorId");
+            if (StringUtils.isNotEmpty(classCode) &&  StringUtils.isNotEmpty(floorId)) {
                 otsTableName = Constant.IOTDB_ROOT
                         + "." + Constant.IOTDB_GROUP
                         + ".Pj" + gcId
@@ -211,6 +220,7 @@ public class DeviceIotdbDataService {
                         + "." + objectId;
             }
         }
+        log.info("otsTableName"+otsTableName);
         return otsTableName;
     }
 
@@ -250,4 +260,76 @@ public class DeviceIotdbDataService {
         return projectDeviceDto.getData();
     }
 
+    /***
+     *
+     * @param
+     * @return
+     * @Description 环境品质 楼层温度曲线
+     * @throws Exception
+     */
+    @PostConstruct
+    public Map<String, JSONObject> queryAllObject() {
+        String[] split = projectId.split("#");
+        for (String id : split) {
+            try {
+                DmpInParam param = new DmpInParam();
+                JSONObject criteria = new JSONObject();
+                JSONObject jsonObject = new JSONObject();
+                jsonObject.put("classCode", "TPS");
+                criteria.put("criteria", jsonObject);
+                param.setProjectId(id);
+                param.setCondition(criteria);
+                JSONArray temperature = dmpFeignClient.listObjectDataFeign(param).getData();
+                if (!CollectionUtils.isEmpty(temperature)) {
+                    for (Object object : temperature) {
+                        JSONObject ObjectInfo = (JSONObject) JSON.toJSON(object);
+                        jsonObjectMap.put(ObjectInfo.getString("id"), ObjectInfo);
+                    }
+                }
+                jsonObject.put("classCode", "RHS");
+                criteria.put("criteria", jsonObject);
+                param.setCondition(criteria);
+                JSONArray humidity = dmpFeignClient.listObjectDataFeign(param).getData();
+                if (!CollectionUtils.isEmpty(humidity)) {
+                    for (Object object : humidity) {
+                        JSONObject ObjectInfo = (JSONObject) JSON.toJSON(object);
+                        jsonObjectMap.put(ObjectInfo.getString("id"), ObjectInfo);
+                    }
+                }
+                jsonObject.put("classCode", "COS");
+                criteria.put("criteria", jsonObject);
+                param.setCondition(criteria);
+                JSONArray co = dmpFeignClient.listObjectDataFeign(param).getData();
+                if (!CollectionUtils.isEmpty(co)) {
+                    for (Object object : co) {
+                        JSONObject ObjectInfo = (JSONObject) JSON.toJSON(object);
+                        jsonObjectMap.put(ObjectInfo.getString("id"), ObjectInfo);
+                    }
+                }
+                jsonObject.put("classCode", "CO2S");
+                criteria.put("criteria", jsonObject);
+                param.setCondition(criteria);
+                JSONArray co2 = dmpFeignClient.listObjectDataFeign(param).getData();
+                if (!CollectionUtils.isEmpty(co2)) {
+                    for (Object object : co2) {
+                        JSONObject ObjectInfo = (JSONObject) JSON.toJSON(object);
+                        jsonObjectMap.put(ObjectInfo.getString("id"), ObjectInfo);
+                    }
+                }
+                jsonObject.put("classCode", "LXS");
+                criteria.put("criteria", jsonObject);
+                param.setCondition(criteria);
+                JSONArray illuminance = dmpFeignClient.listObjectDataFeign(param).getData();
+                if (!CollectionUtils.isEmpty(illuminance)) {
+                    for (Object object : illuminance) {
+                        JSONObject ObjectInfo = (JSONObject) JSON.toJSON(object);
+                        jsonObjectMap.put(ObjectInfo.getString("id"), ObjectInfo);
+                    }
+                }
+            }catch (Exception e){
+                e.printStackTrace();
+            }
+        }
+        return jsonObjectMap;
+    }
 }
