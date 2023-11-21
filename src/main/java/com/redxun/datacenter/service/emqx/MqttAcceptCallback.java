@@ -39,9 +39,9 @@ public class MqttAcceptCallback implements MqttCallbackExtended {
      */
     @Override
     public void connectionLost(Throwable throwable) {
-        log.info("连接断开，可以做重连");
+       // log.info("连接断开，可以做重连");
         if (MqttAcceptClient.client == null || !MqttAcceptClient.client.isConnected()) {
-            log.info("emqx重新连接....................................................");
+           // log.info("emqx重新连接....................................................");
             mqttAcceptClient.reconnection();
         }
     }
@@ -87,7 +87,7 @@ public class MqttAcceptCallback implements MqttCallbackExtended {
      */
     @Override
     public void connectComplete(boolean b, String s) {
-        log.info("--------------------ClientId:" + MqttAcceptClient.client.getClientId() + "客户端连接成功！--------------------");
+        //log.info("--------------------ClientId:" + MqttAcceptClient.client.getClientId() + "客户端连接成功！--------------------");
         // 以/#结尾表示订阅所有以test开头的主题
         // 订阅所有边端主题
         mqttAcceptClient.subscribe(Constant.mqtt_topic_prefix_cloud + "/#", 0);

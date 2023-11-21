@@ -10,7 +10,9 @@ import com.redxun.common.utils.ExceptionUtil;
 
 import com.redxun.core.entity.ProjectDeviceDto;
 import com.redxun.core.entity.ProjectPointDto;
+import com.redxun.datacenter.entity.DevicePointRelation;
 import com.redxun.datacenter.service.DeviceIotdbDataService;
+import com.redxun.datacenter.service.impl.DevicePointRelationServiceImpl;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import lombok.extern.slf4j.Slf4j;
@@ -30,6 +32,9 @@ public class DeviceIotdbController {
     @Autowired
     private DeviceIotdbDataService deviceIotdbDataService;
 
+    @Autowired
+    private DevicePointRelationServiceImpl devicePointRelationService;
+
     @MethodDefine(title = "查询设备点位的实时数据", path = "/findPointValueList", method = HttpMethodConstants.POST,
             params = {@ParamDefine(title = "查询条件", varName = "projectDeviceDto")})
     @ApiOperation(value = "查询设备点位的实时数据", notes = "查询设备点位的实时数据")
@@ -44,6 +49,14 @@ public class DeviceIotdbController {
             log.error(ExceptionUtil.getExceptionMessage(ex));
             jsonResult.setMessage(ExceptionUtil.getExceptionMessage(ex));
         }
+        return jsonResult;
+    }
+
+
+    @GetMapping(value = "/findDevicePointRelationList")
+    public JsonResult findDevicePointRelationList() {
+        JsonResult jsonResult = JsonResult.getSuccessResult("返回数据成功!");
+        jsonResult.setData(devicePointRelationService.selectList());
         return jsonResult;
     }
 
