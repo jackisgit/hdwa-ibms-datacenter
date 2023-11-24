@@ -20,6 +20,7 @@ import com.redxun.datacenter.util.IotDBUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
@@ -58,6 +59,9 @@ public class IotDataPushService {
 
     private String groupCode = "WD";
 
+    @Value("${data.projectId}")
+    private String projectIds;
+
     /***
      * @description 冷源数据同步
      * @throws Exception
@@ -69,7 +73,7 @@ public class IotDataPushService {
         projectMap.forEach((projectId, wdProjectid) -> {
             dmpThreadPoolExecutor.execute(() -> {
                 long l = System.currentTimeMillis();
-                if (!("Pj2102110210").equals(projectId)) {
+                if (!projectIds.contains(projectId)) {
                     return;
                 }
                 log.info("------------------开始广场[{}]Ly数据上传--------------------", projectId);
@@ -99,7 +103,7 @@ public class IotDataPushService {
                             bigDataDevice.setData(jsonData);
                             String json = new ObjectMapper().writeValueAsString(bigDataDevice);
                             //kafkaProducer.send(JSONObject.parseObject(json, Feature.OrderedField));
-                            log.info("推送syncLy数据:{}", JSONObject.parseObject(json, Feature.OrderedField));
+                            log.info("推送DMP syncLy数据:{}", JSONObject.parseObject(json, Feature.OrderedField));
                         }
                     }
                     log.info("+++++++++++++++++++广场[{}]Ly数据上传耗时：{}秒+++++++++++++++++++", projectId, (System.currentTimeMillis() - l) / 1000.0);
@@ -121,6 +125,9 @@ public class IotDataPushService {
         projectMap.forEach((projectId, wdProjectid) -> {
             dmpThreadPoolExecutor.execute(() -> {
                 long l = System.currentTimeMillis();
+                if (!projectIds.contains(projectId)) {
+                    return;
+                }
                 log.info("------------------开始广场[{}]Kt数据上传--------------------", projectId);
                 try {
                     // 查询广场下所有设备点位数据
@@ -147,7 +154,7 @@ public class IotDataPushService {
                             String json = new ObjectMapper().writeValueAsString(bigDataDevice);
                             JSONObject jsonObject = JSONObject.parseObject(json, Feature.OrderedField);
                             //kafkaProducer.send(jsonObject);
-                            log.info("推送syncKt数据:{}", jsonObject);
+                            log.info("推送DMP syncKt数据:{}", jsonObject);
                         }
                     }
                     log.info("+++++++++++++++++++广场[{}]Kt数据上传耗时：{}秒+++++++++++++++++++", projectId, (System.currentTimeMillis() - l) / 1000.0);
@@ -169,6 +176,9 @@ public class IotDataPushService {
         projectMap.forEach((projectId, wdProjectid) -> {
             dmpThreadPoolExecutor.execute(() -> {
                 long l = System.currentTimeMillis();
+                if (!projectIds.contains(projectId)) {
+                    return;
+                }
                 log.info("------------------开始广场[{}]Zm数据上传--------------------", projectId);
                 try {
                     // 查询广场下所有设备点位数据
@@ -186,7 +196,7 @@ public class IotDataPushService {
                             bigDataDevice.setData(jsonData);
                             String json = new ObjectMapper().writeValueAsString(bigDataDevice);
                             // kafkaProducer.send(JSONObject.parseObject(json, Feature.OrderedField));
-                            log.info("推送syncZm数据:{}", JSONObject.parseObject(json, Feature.OrderedField));
+                            log.info("推送DMP syncZm数据:{}", JSONObject.parseObject(json, Feature.OrderedField));
                         }
                     }
                     log.info("+++++++++++++++++++广场[{}]Zm数据上传耗时：{}秒+++++++++++++++++++", projectId, (System.currentTimeMillis() - l) / 1000.0);
@@ -220,6 +230,9 @@ public class IotDataPushService {
         projectMap.forEach((projectId, wdProjectid) -> {
             dmpThreadPoolExecutor.execute(() -> {
                 long l = System.currentTimeMillis();
+                if (!projectIds.contains(projectId)) {
+                    return;
+                }
                 log.info("------------------开始广场[{}]Xt数据上传--------------------", projectId);
                 // 查询广场下所有设备点位数据
                 Map<String, Map<String, String>> objectDataMap = iotDBUtil.queryObjectDataMap(projectId);
@@ -275,7 +288,7 @@ public class IotDataPushService {
                     bigDataDevice.setData(jsonData);
                     String json = new ObjectMapper().writeValueAsString(bigDataDevice);
                     //kafkaProducer.send(JSONObject.parseObject(json, Feature.OrderedField));
-                    log.info("推送{}数据: {}", msg, JSONObject.parseObject(json, Feature.OrderedField));
+                    log.info("推送DMP系统{}数据: {}", msg, JSONObject.parseObject(json, Feature.OrderedField));
                 }
             }
         } catch (Exception e) {
@@ -293,6 +306,9 @@ public class IotDataPushService {
         Map<String, String> projectMap = configFeignClient.getProjectRelationMap();
         projectMap.forEach((projectId, wdProjectid) -> {
             dmpThreadPoolExecutor.execute(() -> {
+                if (!projectIds.contains(projectId)) {
+                    return;
+                }
                 long l = System.currentTimeMillis();
                 log.info("------------------开始广场[{}]Other数据上传--------------------", projectId);
                 try {

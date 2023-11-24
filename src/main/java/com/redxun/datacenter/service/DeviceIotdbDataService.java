@@ -178,7 +178,7 @@ public class DeviceIotdbDataService {
             try {
                 iotdbConfig.getSessionPool().insertRecords(deviceIds, times, measurementsList, valuesList);
                 log.info("批量插入iotdb成功的数据量是：{}", deviceIds.size());
-                log.error("批量插入iotdb成功，插入的deviceIds:{},measurementsList:{},valuesList:{}", deviceIds, measurementsList, valuesList);
+                log.info("批量插入iotdb成功，插入的deviceIds:{},measurementsList:{},valuesList:{}", deviceIds, measurementsList, valuesList);
             } catch (Exception e) {
                 log.error("批量插入iotdb失败：{}，插入的deviceIds:{},measurementsList:{},valuesList:{}", e.getMessage(), deviceIds, measurementsList, valuesList);
             }
@@ -200,7 +200,7 @@ public class DeviceIotdbDataService {
         if (objJson != null && objJson.size() > 0) {
             String classCode = objJson.getString("classCode");
             String floorId = objJson.getString("floorId");
-            if (StringUtils.isNotEmpty(classCode) &&  StringUtils.isNotEmpty(floorId)) {
+            if (StringUtils.isNotEmpty(classCode) && StringUtils.isNotEmpty(floorId)) {
                 otsTableName = Constant.IOTDB_ROOT
                         + "." + Constant.IOTDB_GROUP
                         + ".Pj" + gcId
@@ -209,7 +209,7 @@ public class DeviceIotdbDataService {
                         + "." + objectId;
             }
         }
-        log.info("otsTableName"+otsTableName);
+        log.info("otsTableName" + otsTableName);
         return otsTableName;
     }
 
@@ -316,7 +316,7 @@ public class DeviceIotdbDataService {
                         jsonObjectMap.put(ObjectInfo.getString("id"), ObjectInfo);
                     }
                 }
-            }catch (Exception e){
+            } catch (Exception e) {
                 e.printStackTrace();
             }
         }
