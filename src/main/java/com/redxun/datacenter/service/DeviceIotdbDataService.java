@@ -117,6 +117,7 @@ public class DeviceIotdbDataService {
         List<Long> otsTimes = new ArrayList<>(2000);
         List<List<String>> otsMeasurementsList = new ArrayList<>(2000);
         List<List<String>> otsValuesList = new ArrayList<>(2000);
+
         for (DeviceMessage data : list) {
             if (data != null) {
                 String mqttClientId = data.getMqtt_client_id();
@@ -178,7 +179,7 @@ public class DeviceIotdbDataService {
             try {
                 iotdbConfig.getSessionPool().insertRecords(deviceIds, times, measurementsList, valuesList);
                 log.info("批量插入iotdb成功的数据量是：{}", deviceIds.size());
-                log.info("批量插入iotdb成功，插入的deviceIds:{},measurementsList:{},valuesList:{}", deviceIds, measurementsList, valuesList);
+                //log.info("批量插入iotdb成功，插入的deviceIds:{},measurementsList:{},valuesList:{}", deviceIds, measurementsList, valuesList);
             } catch (Exception e) {
                 log.error("批量插入iotdb失败：{}，插入的deviceIds:{},measurementsList:{},valuesList:{}", e.getMessage(), deviceIds, measurementsList, valuesList);
             }
