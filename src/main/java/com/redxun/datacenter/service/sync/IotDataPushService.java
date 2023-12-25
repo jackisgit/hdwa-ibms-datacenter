@@ -140,7 +140,7 @@ public class IotDataPushService {
                     List<ObjectInfoDTO> deviceListPs = this.queryEquipByClassCode(groupCode, projectId, "WSST");
                     List<ObjectInfoDTO> deviceListDdc = this.queryEquipByClassCode(groupCode, projectId, "WEBA");
                     List<ObjectInfoDTO> deviceListHjpz = this.queryEquipByClassCode(groupCode, projectId, "WEIE");
-                    List<ObjectInfoDTO> deviceListKtmd = this.queryEquipByClassCode(groupCode, projectId, "ACAT");
+                    List<ObjectInfoDTO> deviceListKtmd = this.queryEquipByClassCode(groupCode, projectId, "HVAC");
                     deviceListJs.addAll(deviceListPs);
                     deviceListJs.addAll(deviceListDdc);
                     deviceListJs.addAll(deviceListHjpz);
@@ -259,9 +259,9 @@ public class IotDataPushService {
                 //夜景照明
                 sendXt(projectId, wdProjectid, "SEYJ", "慧云夜景照明系统", "HYNL", objectDataMap);
                 //暖通空调
-                sendXt(projectId, wdProjectid, "ACAT", "慧云暖通空调系统", "HYHVAC", objectDataMap);
+                sendXt(projectId, wdProjectid, "HVAC", "慧云暖通空调系统", "HYHVAC", objectDataMap);
                 //电梯
-                sendXt(projectId, wdProjectid, "SEEL", "慧云电梯运行系统", "HYELEV", objectDataMap);
+                sendXt(projectId, wdProjectid, "SEEL", "慧云电HVAC梯运行系统", "HYELEV", objectDataMap);
                 //视频监控
                 sendXt(projectId, wdProjectid, "SPVS", "慧云视频监控系统", "HYVS", objectDataMap);
                 //停车
@@ -348,7 +348,7 @@ public class IotDataPushService {
                     if (deviceListJsxt != null) {
                         deviceList.addAll(deviceListSpjk);
                     }
-                    List<ObjectInfoDTO> deviceListTcgl = this.queryEquipByClassCode(groupCode, projectId, "CFPK");
+                    List<ObjectInfoDTO> deviceListTcgl = this.queryEquipByClassCode(groupCode, projectId, "WEGM");
                     if (deviceListJsxt != null) {
                         deviceList.addAll(deviceListTcgl);
                     }
@@ -510,103 +510,5 @@ public class IotDataPushService {
         }
         return increment.toString();
     }
-//
-//    public void testJob(String eqid) {
-//        String projectId = "Pj3501810070";
-//        String wdProjectId = "1000768";
-//        try {
-//            // 查询广场下所有设备点位数据
-//            Map<String, Map<String, String>> objectDataMap = iotDBUtil.queryObjectDataMap(projectId);
-//
-//            Map<String, String> deviceTypeCodeMap = devicePointRelationService.deviceTypeCodeMap();
-//
-//            JSONObject objDdc = this.querySubSystem(groupCode, projectId, "WEBA");
-//            JSONObject objHjpz = this.querySubSystem(groupCode, projectId, "WEIE");
-//            JSONObject objKtmd = this.querySubSystem(groupCode, projectId, "ACAT");
-//            JSONObject objJsxt = this.querySubSystem(groupCode, projectId, "WSDW");
-//            JSONObject objPsxt = this.querySubSystem(groupCode, projectId, "WSST");
-//            JSONObject objDtxt = this.querySubSystem(groupCode, projectId, "SEEL");
-//            JSONObject objSpjk = this.querySubSystem(groupCode, projectId, "SPVS");
-//            JSONObject objTcgl = this.querySubSystem(groupCode, projectId, "CFPK");
-//            JSONObject objFdbj = this.querySubSystem(groupCode, projectId, "SPIA");
-//            JSONObject objMjgl = this.querySubSystem(groupCode, projectId, "SPEG");
-//            JSONObject objPdjk = this.querySubSystem(groupCode, projectId, "SETD");
-//            JSONObject objZm = this.querySubSystem(groupCode, projectId, "SELT");
-//            //获取冷源下所有设备
-//            List<ObjectInfoDTO> deviceList = new ArrayList<>();
-//            if (objJsxt != null) {
-//                List<ObjectInfoDTO> deviceListJsxt = objectService.queryEquipBySystemId(groupCode, projectId, objJsxt.getString("id"), null);
-//                deviceList.addAll(deviceListJsxt);
-//            }
-//            if (objPsxt != null) {
-//                List<ObjectInfoDTO> deviceListPsxt = objectService.queryEquipBySystemId(groupCode, projectId, objPsxt.getString("id"), null);
-//                deviceList.addAll(deviceListPsxt);
-//            }
-//            if (objDtxt != null) {
-//                List<ObjectInfoDTO> deviceListDtxt = objectService.queryEquipBySystemId(groupCode, projectId, objDtxt.getString("id"), null);
-//                deviceList.addAll(deviceListDtxt);
-//            }
-//            if (objSpjk != null) {
-//                List<ObjectInfoDTO> deviceListSpjk = objectService.queryEquipBySystemId(groupCode, projectId, objSpjk.getString("id"), null);
-//                deviceList.addAll(deviceListSpjk);
-//            }
-//            if (objTcgl != null) {
-//                List<ObjectInfoDTO> deviceListTcgl = objectService.queryEquipBySystemId(groupCode, projectId, objTcgl.getString("id"), null);
-//                deviceList.addAll(deviceListTcgl);
-//            }
-//            if (objFdbj != null) {
-//                List<ObjectInfoDTO> deviceListFdbj = objectService.queryEquipBySystemId(groupCode, projectId, objFdbj.getString("id"), null);
-//                deviceList.addAll(deviceListFdbj);
-//            }
-//            if (objMjgl != null) {
-//                List<ObjectInfoDTO> deviceListMjgl = objectService.queryEquipBySystemId(groupCode, projectId, objMjgl.getString("id"), null);
-//                deviceList.addAll(deviceListMjgl);
-//            }
-//            if (objPdjk != null) {
-//                List<ObjectInfoDTO> deviceListPdjk = objectService.queryEquipBySystemId(groupCode, projectId, objPdjk.getString("id"), null);
-//                deviceList.addAll(deviceListPdjk);
-//            }
-//            if (objDdc != null) {
-//                List<ObjectInfoDTO> deviceListDdc = objectService.queryEquipBySystemId(groupCode, projectId, objDdc.getString("id"), null);
-//                deviceList.addAll(deviceListDdc);
-//            }
-//            if (objHjpz != null) {
-//                List<ObjectInfoDTO> deviceListHjpz = objectService.queryEquipBySystemId(groupCode, projectId, objHjpz.getString("id"), null);
-//                deviceList.addAll(deviceListHjpz);
-//            }
-//            if (objKtmd != null) {
-//                List<ObjectInfoDTO> deviceListKtmd = objectService.queryEquipBySystemId(groupCode, projectId, objKtmd.getString("id"), null);
-//                deviceList.addAll(deviceListKtmd);
-//            }
-//            if (objZm != null) {
-//                List<ObjectInfoDTO> deviceListZm = objectService.queryEquipBySystemId(groupCode, projectId, objZm.getString("id"), null);
-//                deviceList.addAll(deviceListZm);
-//            }
-//            deviceList.addAll(this.queryEquipBySystem(groupCode, projectId, "ACCC"));
-//            Set<String> collect = deviceList.stream().map(ObjectInfoDTO::getId).collect(Collectors.toSet());
-//            System.err.println(collect.contains(eqid));
-//
-//            for (ObjectInfoDTO infoDTO : deviceList) {
-//                if (Objects.equals(infoDTO.getId(), eqid)) {
-//                    System.err.println(eqid);
-//                    BigDataDevice bigDataDevice = perfectBaseData(infoDTO, projectId, wdProjectId, deviceTypeCodeMap, null);
-//                    if (bigDataDevice == null) {
-//                        continue;
-//                    }
-//                    JSONObject jsonData = iotDBUtil.queryData(projectId, infoDTO, null, objectDataMap);
-//                    log.info(JSONUtil.toJsonStr(jsonData));
-//                    if (jsonData != null && jsonData.size() > 0) {
-//                        bigDataDevice.setData(jsonData);
-//                        String json = new ObjectMapper().writeValueAsString(bigDataDevice);
-////                        kafkaProducer.send(JSONObject.parseObject(json, Feature.OrderedField));
-//                        log.info("推送测试数据:{}", JSONObject.parseObject(json, Feature.OrderedField));
-//                    }
-//                }
-//            }
-//        } catch (Exception e) {
-//            e.printStackTrace();
-//        }
-//        log.info("推送测试数据完毕");
-//    }
 
 }
