@@ -132,13 +132,13 @@ public class DeviceIotdbDataService {
                             for (DeviceContent content : contentList) {
                                 String meter = content.getMeter();
                                 if (CommonUtil.containsChinese(meter)) {
-                                    log.info("iotdb数据入库包含中文 参数名：{}", meter);
+                                    log.info("iotdb数据入库设备名称包含非法字符 设备名：'{}'", meter);
                                     continue;
                                 }
                                 String time = content.getTime();
                                 String paramName = content.getParamName();
                                 if (CommonUtil.containsChinese(paramName)) {
-                                    log.info("iotdb数据入库包含中文 参数名：{}", paramName);
+                                    log.info("iotdb数据入库参数名包含非法字符 参数名：'{}'", paramName);
                                     continue;
                                 }
                                 long timeMillis = ConvertUtil.roundFive(time);

@@ -13,7 +13,7 @@ public class CommonUtil {
     /**
      * @param str
      * @return boolean
-     * @Description: 判断字符串中是否包含非英文数字外其他字符
+     * @Description: 判断字符串中是否包含非英文数字外其他字符，包含非法字符返回true
      * @author cgd
      * @date 2023/5/5 6:42 PM
      */
