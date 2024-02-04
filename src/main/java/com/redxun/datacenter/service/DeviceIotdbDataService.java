@@ -144,7 +144,7 @@ public class DeviceIotdbDataService {
                                 long timeMillis = ConvertUtil.roundFive(time);
                                 String value = content.getValue();
                                 //如果值长度大于25位，不合理数据，不保存
-                                if (value != null && value.length() > 40) {
+                                if (value == null || value.isEmpty() || value.contains("error") || value.length() > 40) {
                                     log.info("iotdb数据入库包含非法数据 项目id:Pj{}, eqid:{},参数名:{}，值为:{}", gcId, meter, paramName, value);
                                     continue;
                                 }
@@ -181,7 +181,7 @@ public class DeviceIotdbDataService {
                 log.info("批量插入iotdb成功的数据量是：{}", deviceIds.size());
                 //log.info("批量插入iotdb成功，插入的deviceIds:{},measurementsList:{},valuesList:{}", deviceIds, measurementsList, valuesList);
             } catch (Exception e) {
-                log.error("批量插入iotdb失败：{}，插入的deviceIds:{},measurementsList:{},valuesList:{}", e.getMessage(), deviceIds, measurementsList, valuesList);
+                log.info("批量插入iotdb失败：{}，插入的deviceIds:{},measurementsList:{},valuesList:{}", e.getMessage(), deviceIds, measurementsList, valuesList);
             }
         }
         if (otsDeviceIds.size() > 0) {
@@ -189,7 +189,7 @@ public class DeviceIotdbDataService {
                 iotdbConfig.getSessionPool().insertRecords(otsDeviceIds, otsTimes, otsMeasurementsList, otsValuesList);
                 log.info("批量插入ots-iotdb成功的数据量是：{}", otsDeviceIds.size());
             } catch (Exception e) {
-                log.error("批量插入ots-iotd失败：{}", e.getMessage());
+                log.info("批量插入ots-iotd失败：{}", e.getMessage());
             }
         }
     }
