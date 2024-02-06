@@ -212,7 +212,7 @@ public class DeviceIotdbDataService {
                         + "." + objectId;
             }
         }
-        log.info("otsTableName" + otsTableName);
+        //log.info("otsTableName" + otsTableName);
         return otsTableName;
     }
 

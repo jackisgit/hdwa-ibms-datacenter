@@ -7,6 +7,8 @@ import lombok.extern.slf4j.Slf4j;
 import org.eclipse.paho.client.mqttv3.MqttMessage;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.CommandLineRunner;
+import org.springframework.scheduling.annotation.EnableScheduling;
+import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
@@ -26,12 +28,15 @@ import java.util.concurrent.TimeUnit;
  **/
 @Service
 @Slf4j
+@EnableScheduling
 public class DeviceDataListenerService implements CommandLineRunner {
     @Autowired
     private DeviceIotdbDataService deviceIotdbDataService;
 
     @Autowired
     IotdbConfig iotdbConfig;
+
+    boolean mqttStatus = false;
 
     /**
      * 10万条数据内存估算在40M左右
@@ -72,10 +77,23 @@ public class DeviceDataListenerService implements CommandLineRunner {
                 if (list.size() != 0) {
                     deviceIotdbDataService.batchSaveDeviceDataToIotdb(list);
                     log.info("批量从队列读取到的数据量是：{}，队列剩余数据是:{}", list.size(), blockingQueue.size());
+                    mqttStatus = true;
                 }
             } catch (Exception e) {
                 log.error("缓存队列批量消费异常：{}", e);
             }
         }
     }
+
+    @Scheduled(cron = "0 0/5 * * * ?")
+    public void sendHeartbeat() {
+        if (mqttStatus == true) {
+            log.error("消费机电mqtt数据正常");
+            mqttStatus = false;
+        } else {
+            log.error("消费机电mqtt数据中断");
+        }
+    }
+
+
 }
