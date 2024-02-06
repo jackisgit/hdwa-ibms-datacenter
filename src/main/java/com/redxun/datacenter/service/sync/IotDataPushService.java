@@ -58,7 +58,7 @@ public class IotDataPushService {
 
     private String groupCode = "WD";
 
-    @Value(value = "${data.projectId}")
+    @Value("${data.projectId}")
     private String projectIds;
 
     /***
