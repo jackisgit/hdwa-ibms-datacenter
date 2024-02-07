@@ -88,7 +88,7 @@ public class DeviceDataListenerService implements CommandLineRunner {
     @Scheduled(cron = "0 0/5 * * * ?")
     public void sendHeartbeat() {
         if (mqttStatus == true) {
-            log.error("消费机电mqtt数据正常");
+            log.info("消费机电mqtt数据正常");
             mqttStatus = false;
         } else {
             log.error("消费机电mqtt数据中断");
