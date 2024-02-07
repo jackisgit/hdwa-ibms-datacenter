@@ -10,6 +10,9 @@ import java.util.regex.Pattern;
  */
 public class CommonUtil {
 
+    private static String isFloat = "-?\\d+(\\.\\d+)?";
+
+
     /**
      * @param str
      * @return boolean
@@ -25,6 +28,13 @@ public class CommonUtil {
         Pattern pattern = Pattern.compile(regex);
         Matcher matcher = pattern.matcher(str);
         return !matcher.find();
+    }
+
+    public static boolean checkIsFloat(String str) {
+        if (str == null || str.isEmpty()) {
+            return false;
+        }
+        return str.matches(isFloat);
     }
 
 }

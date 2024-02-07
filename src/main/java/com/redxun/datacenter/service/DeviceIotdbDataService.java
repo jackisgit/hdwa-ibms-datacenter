@@ -146,7 +146,7 @@ public class DeviceIotdbDataService {
                                 long timeMillis = ConvertUtil.roundFive(time);
                                 String value = content.getValue();
                                 //如果值长度大于25位，不合理数据，不保存
-                                if (value == null || value.isEmpty() || value.contains("error") || value.length() > 40) {
+                                if (!CommonUtil.checkIsFloat(value) || value.length() > 40) {
                                     log.info("iotdb数据入库包含非法数据 项目id:Pj{}, eqid:{},参数名:{}，值为:{}", gcId, meter, paramName, value);
                                     continue;
                                 }
@@ -325,4 +325,5 @@ public class DeviceIotdbDataService {
         }
         return jsonObjectMap;
     }
+
 }
