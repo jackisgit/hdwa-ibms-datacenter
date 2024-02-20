@@ -97,9 +97,18 @@ seata:
       data-id: seataServer.properties
 # 普罗米修斯监控
 management:
+  server:
+    port: 50000       # 启用独立运维端口
+  endpoint: # 开启shutdown和health端点
+    shutdown:
+      enabled: true
+    health:
+      probes:
+        enabled: true
   endpoints:
     web:
       exposure:
+        base-path: /actuator
         include: '*'
   metrics:
     tags:
