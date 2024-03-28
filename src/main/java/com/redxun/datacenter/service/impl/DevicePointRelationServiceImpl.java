@@ -6,13 +6,14 @@ import com.redxun.datacenter.entity.DevicePointContainer;
 import com.redxun.datacenter.entity.DevicePointRelation;
 import com.redxun.datacenter.mapper.DevicePointRelationMapper;
 import com.redxun.datacenter.service.DevicePointRelationService;
+import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Service;
 
 import javax.annotation.Resource;
 import java.util.*;
-
+@Slf4j
 @Service
 public class DevicePointRelationServiceImpl extends ServiceImpl<DevicePointRelationMapper, DevicePointRelation> implements DevicePointRelationService {
 
@@ -23,6 +24,10 @@ public class DevicePointRelationServiceImpl extends ServiceImpl<DevicePointRelat
     public synchronized List<DevicePointRelation> selectList() {
         if (DevicePointContainer.devicePointList.size() < 1) {
             DevicePointContainer.devicePointList = baseMapper.selectList(new QueryWrapper<>());
+            //打印devicePointList
+            DevicePointContainer.devicePointList.forEach(devicePointRelation -> {
+                log.info(devicePointRelation.getLogicalGroupingId() + "--" + devicePointRelation.getPointCodeXk() + "---" + devicePointRelation.getPointCodeHy());
+            });
             redisTemplate.opsForValue().set("DEVICE_POINT_RELATION", DevicePointContainer.devicePointList);
         }
         return DevicePointContainer.devicePointList;
