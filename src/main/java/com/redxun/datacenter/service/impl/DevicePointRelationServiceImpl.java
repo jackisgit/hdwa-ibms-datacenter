@@ -24,10 +24,6 @@ public class DevicePointRelationServiceImpl extends ServiceImpl<DevicePointRelat
     public synchronized List<DevicePointRelation> selectList() {
         if (DevicePointContainer.devicePointList.size() < 1) {
             DevicePointContainer.devicePointList = baseMapper.selectList(new QueryWrapper<>());
-            //打印devicePointList
-            DevicePointContainer.devicePointList.forEach(devicePointRelation -> {
-                log.info(devicePointRelation.getLogicalGroupingId() + "--" + devicePointRelation.getPointCodeXk() + "---" + devicePointRelation.getPointCodeHy());
-            });
             redisTemplate.opsForValue().set("DEVICE_POINT_RELATION", DevicePointContainer.devicePointList);
         }
         return DevicePointContainer.devicePointList;
