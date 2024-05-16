@@ -7,6 +7,8 @@ import com.redxun.common.base.entity.JsonResult;
 import com.redxun.common.constant.HttpMethodConstants;
 import com.redxun.common.utils.ExceptionUtil;
 import com.redxun.core.entity.ProjectDeviceDto;
+import com.redxun.datacenter.job.QueryDmpDataJob;
+import com.redxun.datacenter.service.DeviceIotdbDataService;
 import com.redxun.datacenter.service.sync.IotDataPushJobSyncKt;
 import com.redxun.datacenter.service.sync.IotDataPushJobSyncLy;
 import io.swagger.annotations.Api;
@@ -32,6 +34,10 @@ public class JobTestController {
     @Autowired
     private IotDataPushJobSyncLy iotDataPushJobSyncLy;
 
+    @Autowired
+    private QueryDmpDataJob queryDmpDataJob;
+
+
     @MethodDefine(title = "查询设备点位的实时数据", path = "/test", method = HttpMethodConstants.GET)
     @GetMapping(value = "/test")
     public JsonResult test(@Valid @RequestBody ProjectDeviceDto projectDeviceDto) {
@@ -45,6 +51,21 @@ public class JobTestController {
         }
         return jsonResult;
     }
+
+    @MethodDefine(title = "加载环境品质设备", path = "/loadEnvironment", method = HttpMethodConstants.GET)
+    @GetMapping(value = "/loadEnvironment")
+    public JsonResult loadEnvironment() {
+        JsonResult jsonResult = JsonResult.getSuccessResult("操作成功!");
+        try {
+            queryDmpDataJob.operationEnvironmentObjectData();
+        } catch (Exception ex) {
+            jsonResult.setSuccess(false);
+            log.error(ExceptionUtil.getExceptionMessage(ex));
+            jsonResult.setMessage(ExceptionUtil.getExceptionMessage(ex));
+        }
+        return jsonResult;
+    }
+
 
 
 }

@@ -27,7 +27,10 @@ import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
 
 import javax.annotation.PostConstruct;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 
 /***
  * @title: TimeSeriesDBService
@@ -261,7 +264,8 @@ public class DeviceIotdbDataService {
      * @throws Exception
      */
     @PostConstruct
-    public Map<String, JSONObject> queryAllObject() {
+    public void queryAllObject() {
+        Map<String, JSONObject> tempJsonObjectMap = new HashMap<>(16);
         String[] split = projectId.split("#");
         for (String id : split) {
             try {
@@ -276,7 +280,7 @@ public class DeviceIotdbDataService {
                 if (!CollectionUtils.isEmpty(temperature)) {
                     for (Object object : temperature) {
                         JSONObject ObjectInfo = (JSONObject) JSON.toJSON(object);
-                        jsonObjectMap.put(ObjectInfo.getString("id"), ObjectInfo);
+                        tempJsonObjectMap.put(ObjectInfo.getString("id"), ObjectInfo);
                     }
                 }
                 jsonObject.put("classCode", "RHS");
@@ -286,7 +290,7 @@ public class DeviceIotdbDataService {
                 if (!CollectionUtils.isEmpty(humidity)) {
                     for (Object object : humidity) {
                         JSONObject ObjectInfo = (JSONObject) JSON.toJSON(object);
-                        jsonObjectMap.put(ObjectInfo.getString("id"), ObjectInfo);
+                        tempJsonObjectMap.put(ObjectInfo.getString("id"), ObjectInfo);
                     }
                 }
                 jsonObject.put("classCode", "COS");
@@ -296,7 +300,7 @@ public class DeviceIotdbDataService {
                 if (!CollectionUtils.isEmpty(co)) {
                     for (Object object : co) {
                         JSONObject ObjectInfo = (JSONObject) JSON.toJSON(object);
-                        jsonObjectMap.put(ObjectInfo.getString("id"), ObjectInfo);
+                        tempJsonObjectMap.put(ObjectInfo.getString("id"), ObjectInfo);
                     }
                 }
                 jsonObject.put("classCode", "CO2S");
@@ -306,7 +310,7 @@ public class DeviceIotdbDataService {
                 if (!CollectionUtils.isEmpty(co2)) {
                     for (Object object : co2) {
                         JSONObject ObjectInfo = (JSONObject) JSON.toJSON(object);
-                        jsonObjectMap.put(ObjectInfo.getString("id"), ObjectInfo);
+                        tempJsonObjectMap.put(ObjectInfo.getString("id"), ObjectInfo);
                     }
                 }
                 jsonObject.put("classCode", "LXS");
@@ -316,14 +320,14 @@ public class DeviceIotdbDataService {
                 if (!CollectionUtils.isEmpty(illuminance)) {
                     for (Object object : illuminance) {
                         JSONObject ObjectInfo = (JSONObject) JSON.toJSON(object);
-                        jsonObjectMap.put(ObjectInfo.getString("id"), ObjectInfo);
+                        tempJsonObjectMap.put(ObjectInfo.getString("id"), ObjectInfo);
                     }
                 }
             } catch (Exception e) {
-                e.printStackTrace();
+                log.error("加载环境品质设备出现异常", e);
             }
         }
-        return jsonObjectMap;
+        jsonObjectMap = tempJsonObjectMap;
     }
 
 }
