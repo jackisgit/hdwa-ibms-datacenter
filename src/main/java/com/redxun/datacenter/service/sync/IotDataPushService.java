@@ -485,16 +485,14 @@ public class IotDataPushService {
 
     private BigDataDevice perfectBaseData(ObjectInfoDTO info, String projectId, String wdProjectId, Map<String, String> deviceTypeCodeMap, String deviceType) {
         if (StringUtils.isBlank(deviceType)) {
-            String[] split = info.getLocalId().split("-");
-            if (split.length > 1) {
-                deviceType = split[1];
-            }
+            //设备类型编码
+            String classCode = info.getClassCode();
             // 不包含的设备类型进行过滤
-            if (CollectionUtil.isNotEmpty(deviceTypeCodeMap) && StringUtils.isBlank(deviceTypeCodeMap.get(deviceType))) {
-                log.info("设备类型[{}]不存在, projectId: {}, info: {}", deviceType, projectId, JSONUtil.toJsonStr(info));
+            if (CollectionUtil.isNotEmpty(deviceTypeCodeMap) && StringUtils.isBlank(deviceTypeCodeMap.get(classCode))) {
+                log.info("设备类型[{}]不存在, projectId: {}, info: {}", classCode, projectId, JSONUtil.toJsonStr(info));
                 return null;
             }
-            deviceType = deviceTypeCodeMap.get(deviceType);
+            deviceType = deviceTypeCodeMap.get(classCode);
         }
         String uuid = UUID.randomUUID().toString().replaceAll("-", "");
         BigDataDevice bigDataDeviceBuilder = BigDataDevice.builder().msgID(uuid).sendTime(ConvertUtil.getNewDateTime()).buildingCode(wdProjectId).msgType("DEVRUN").version("v2.0").batchNo(getNo(projectId)).operationTime(ConvertUtil.getNewDateTime()).deviceUID(info.getId()).deviceCnName(StringUtils.isBlank(deviceType) ? info.getWdHuiyunbendimingcheng() : info.getLocalName()).deviceType(deviceType).build();
