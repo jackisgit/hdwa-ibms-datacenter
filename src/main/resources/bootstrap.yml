@@ -5,7 +5,7 @@ server:
 
 spring:
   application:
-    name: hdwa-ibms-datacenter-1
+    name: hdwa-ibms-datacenter
 
 
 # 配置 prometheus
