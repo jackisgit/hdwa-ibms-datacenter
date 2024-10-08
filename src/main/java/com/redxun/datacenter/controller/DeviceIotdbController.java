@@ -60,6 +60,18 @@ public class DeviceIotdbController {
         return jsonResult;
     }
 
+    /**
+     * 重新读取缓存
+     *
+     * @return
+     */
+    @GetMapping(value = "/loadDevicePointRelCache")
+    public JsonResult loadDevicePointRelCache() {
+        JsonResult jsonResult = JsonResult.getSuccessResult("返回数据成功!");
+        jsonResult.setData(devicePointRelationService.loadDevicePointRelCache());
+        return jsonResult;
+    }
+
     /*****************************feign接口 start***************************/
 
     @PostMapping(value = "/findPointValueListFeign")
