@@ -7,10 +7,8 @@ import com.redxun.common.annotation.ParamDefine;
 import com.redxun.common.base.entity.JsonResult;
 import com.redxun.common.constant.HttpMethodConstants;
 import com.redxun.common.utils.ExceptionUtil;
-
 import com.redxun.core.entity.ProjectDeviceDto;
 import com.redxun.core.entity.ProjectPointDto;
-import com.redxun.datacenter.entity.DevicePointRelation;
 import com.redxun.datacenter.service.DeviceIotdbDataService;
 import com.redxun.datacenter.service.impl.DevicePointRelationServiceImpl;
 import io.swagger.annotations.Api;
@@ -57,6 +55,18 @@ public class DeviceIotdbController {
     public JsonResult findDevicePointRelationList() {
         JsonResult jsonResult = JsonResult.getSuccessResult("返回数据成功!");
         jsonResult.setData(devicePointRelationService.selectList());
+        return jsonResult;
+    }
+
+    /**
+     * 重新读取缓存
+     *
+     * @return
+     */
+    @GetMapping(value = "/loadDevicePointRelCache")
+    public JsonResult loadDevicePointRelCache() {
+        JsonResult jsonResult = JsonResult.getSuccessResult("返回数据成功!");
+        jsonResult.setData(devicePointRelationService.loadDevicePointRelCache());
         return jsonResult;
     }
 
