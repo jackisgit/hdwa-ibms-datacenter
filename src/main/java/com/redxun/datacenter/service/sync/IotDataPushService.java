@@ -330,39 +330,30 @@ public class IotDataPushService {
                     }
 
                     //获取冷源下所有设备
-                    List<ObjectInfoDTO> deviceList = new ArrayList<>();
                     List<ObjectInfoDTO> deviceListJsxt = this.queryEquipByClassCode(groupCode, projectId, "WSDW");
-                    if (deviceListJsxt != null) {
-                        deviceList.addAll(deviceListJsxt);
-                    }
+                    List<ObjectInfoDTO> deviceList = new ArrayList<>(deviceListJsxt);
+
                     List<ObjectInfoDTO> deviceListPsxt = this.queryEquipByClassCode(groupCode, projectId, "WSST");
-                    if (deviceListJsxt != null) {
-                        deviceList.addAll(deviceListPsxt);
-                    }
+                    deviceList.addAll(deviceListPsxt);
+
                     List<ObjectInfoDTO> deviceListDtxt = this.queryEquipByClassCode(groupCode, projectId, "SEEL");
-                    if (deviceListJsxt != null) {
-                        deviceList.addAll(deviceListDtxt);
-                    }
+                    deviceList.addAll(deviceListDtxt);
+
                     List<ObjectInfoDTO> deviceListSpjk = this.queryEquipByClassCode(groupCode, projectId, "SPVS");
-                    if (deviceListJsxt != null) {
-                        deviceList.addAll(deviceListSpjk);
-                    }
+                    deviceList.addAll(deviceListSpjk);
+
                     List<ObjectInfoDTO> deviceListTcgl = this.queryEquipByClassCode(groupCode, projectId, "WEGM");
-                    if (deviceListJsxt != null) {
-                        deviceList.addAll(deviceListTcgl);
-                    }
+                    deviceList.addAll(deviceListTcgl);
+
                     List<ObjectInfoDTO> deviceListFdbj = this.queryEquipByClassCode(groupCode, projectId, "SPIA");
-                    if (deviceListJsxt != null) {
-                        deviceList.addAll(deviceListFdbj);
-                    }
+                    deviceList.addAll(deviceListFdbj);
+
                     List<ObjectInfoDTO> deviceListMjgl = this.queryEquipByClassCode(groupCode, projectId, "SPEG");
-                    if (deviceListJsxt != null) {
-                        deviceList.addAll(deviceListMjgl);
-                    }
+                    deviceList.addAll(deviceListMjgl);
+
                     List<ObjectInfoDTO> deviceListPdjk = this.queryEquipByClassCode(groupCode, projectId, "SETD");
-                    if (deviceListJsxt != null) {
-                        deviceList.addAll(deviceListPdjk);
-                    }
+                    deviceList.addAll(deviceListPdjk);
+
                     for (ObjectInfoDTO infoDTO : deviceList) {
                         BigDataDevice bigDataDevice = perfectBaseData(infoDTO, projectId, wdProjectid, deviceTypeCodeMap, null);
                         if (bigDataDevice == null) {
