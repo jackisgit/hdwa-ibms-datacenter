@@ -115,9 +115,6 @@ public class IotDBUtil {
         } catch (Exception e) {
             e.printStackTrace();
         }
-        if (("Eq1504020100c4865e3ccba841b7b70a7691e19f2efd").equals(info.getId())) {
-            log.info("设备ID:Eq1504020100c4865e3ccba841b7b70a7691e19f2efd},封装好的json：{}", jsonData);
-        }
         return jsonData;
     }
 
