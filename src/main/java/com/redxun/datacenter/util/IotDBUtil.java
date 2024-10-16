@@ -32,11 +32,9 @@ public class IotDBUtil {
     public Map<String, Map<String, String>> queryObjectDataMap(String projectId) {
         long l = System.currentTimeMillis();
         Map<String, Map<String, String>> objectDataMap = new HashMap<>(2);
-        SessionDataSetWrapper sessionDataSetWrapper = null;
         SessionPool sessionPool = iotdbConfig.getSessionPool();
         String sql = "select last* from root.wanda." + projectId + ".*";
-        try {
-            sessionDataSetWrapper = sessionPool.executeQueryStatement(sql);
+        try (SessionDataSetWrapper sessionDataSetWrapper = sessionPool.executeQueryStatement(sql)) {
             SessionDataSet.DataIterator iterator = sessionDataSetWrapper.iterator();
             while (iterator.next()) {
                 String code = iterator.getString("Timeseries");
@@ -57,12 +55,8 @@ public class IotDBUtil {
             }
         } catch (Exception e) {
             e.printStackTrace();
-        } finally {
-            if (sessionDataSetWrapper != null) {
-                sessionDataSetWrapper.close();
-            }
         }
-        log.info("查询广场[{}]设备点位数据总耗时: {}秒, 共{}条", projectId, (System.currentTimeMillis() - l) / 1000.0, objectDataMap.size());
+        log.info("广场:{},设备点位数据总耗时:{}秒, 共{}条", projectId, (System.currentTimeMillis() - l) / 1000.0, objectDataMap.size());
         return objectDataMap;
     }
 
@@ -70,11 +64,7 @@ public class IotDBUtil {
         JSONObject jsonData = new JSONObject();
         try {
             if (StringUtils.isBlank(deviceCode)) {
-                String[] split = info.getLocalId().split("-");
-                if (split.length < 2) {
-                    return null;
-                }
-                deviceCode = split[split.length - 2];
+                deviceCode = info.getClassCode();
             }
             // 查询点位编码映射
             Map<String, List<String>> pointCodeRelationMap = devicePointRelationService.queryPointCodeRelationMap(deviceCode);
