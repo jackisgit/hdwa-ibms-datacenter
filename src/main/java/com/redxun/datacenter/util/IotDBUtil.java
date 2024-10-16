@@ -70,11 +70,7 @@ public class IotDBUtil {
         JSONObject jsonData = new JSONObject();
         try {
             if (StringUtils.isBlank(deviceCode)) {
-                String[] split = info.getLocalId().split("-");
-                if (split.length < 2) {
-                    return null;
-                }
-                deviceCode = split[split.length - 2];
+                deviceCode = info.getClassCode();
             }
             // 查询点位编码映射
             Map<String, List<String>> pointCodeRelationMap = devicePointRelationService.queryPointCodeRelationMap(deviceCode);

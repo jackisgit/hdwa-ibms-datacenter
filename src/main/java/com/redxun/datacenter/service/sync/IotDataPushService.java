@@ -27,7 +27,10 @@ import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
 
 import javax.annotation.Resource;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
 import java.util.concurrent.ThreadPoolExecutor;
 
 @Slf4j
@@ -75,12 +78,12 @@ public class IotDataPushService {
                 if (!projectIds.contains(projectId)) {
                     return;
                 }
-                log.info("------------------开始广场[{}]Ly数据上传--------------------", projectId);
+                log.warn("------------------广场:{},开始Ly数据上传--------------------", projectId);
                 try {
                     // 查询广场下所有设备点位数据
                     Map<String, Map<String, String>> objectDataMap = iotDBUtil.queryObjectDataMap(projectId);
 //                    for (String eqid : objectDataMap.keySet()) {
-//                        log.info("广场：{},查询出LY设备数据：{}", projectId, eqid);
+//                        log.warn("广场:{},查询出LY设备数据:{}", projectId, eqid);
 //                    }
 
                     //冷站系统
@@ -90,7 +93,7 @@ public class IotDataPushService {
 
                     //获取冷源下所有设备
                     List<ObjectInfoDTO> deviceList = this.queryEquipByClassCode(groupCode, projectId, "ACCC");
-                    log.info("广场：{},获取LY设备数据：{}", projectId, JSONObject.toJSONString(deviceList));
+                    log.warn("广场:{},获取Ly设备数据:{}", projectId, deviceList.stream().map(ObjectInfoDTO::getId));
 
                     for (ObjectInfoDTO infoDTO : deviceList) {
                         BigDataDevice bigDataDevice = perfectBaseData(infoDTO, projectId, wdProjectid, deviceTypeCodeMap, null);
@@ -102,12 +105,12 @@ public class IotDataPushService {
                             bigDataDevice.setData(jsonData);
                             String json = new ObjectMapper().writeValueAsString(bigDataDevice);
                             kafkaProducer.send(JSONObject.parseObject(json, Feature.OrderedField));
-                            log.info("推送DMP syncLy数据:{}", JSONObject.parseObject(json, Feature.OrderedField));
+                            log.warn("推送DMP syncLy数据:{}", JSONObject.parseObject(json, Feature.OrderedField));
                         }
                     }
-                    log.info("+++++++++++++++++++广场[{}]Ly数据上传耗时：{}秒+++++++++++++++++++", projectId, (System.currentTimeMillis() - l) / 1000.0);
+                    log.warn("+++++++++++++++++++广场:{},Ly数据上传耗时:{}秒+++++++++++++++++++", projectId, (System.currentTimeMillis() - l) / 1000.0);
                 } catch (Exception e) {
-                    e.printStackTrace();
+                    log.error("广场:{},Ly数据上传异常", projectId, e);
                 }
             });
         });
@@ -127,12 +130,12 @@ public class IotDataPushService {
                 if (!projectIds.contains(projectId)) {
                     return;
                 }
-                log.info("------------------开始广场[{}]Kt数据上传--------------------", projectId);
+                log.warn("------------------广场:{},开始Kt数据上传--------------------", projectId);
                 try {
                     // 查询广场下所有设备点位数据
                     Map<String, Map<String, String>> objectDataMap = iotDBUtil.queryObjectDataMap(projectId);
 //                    for (String eqid : objectDataMap.keySet()) {
-//                        log.info("广场：{},查询出KT设备数据：{}", projectId, eqid);
+//                        log.warn("广场:{},查询出KT设备数据:{}", projectId, eqid);
 //                    }
 
                     List<ObjectInfoDTO> deviceListJs = this.queryEquipByClassCode(groupCode, projectId, "WSDW");
@@ -145,8 +148,7 @@ public class IotDataPushService {
                     deviceListJs.addAll(deviceListHjpz);
                     deviceListJs.addAll(deviceListKtmd);
 
-                    log.info("广场：{},获取KT设备数据：{}", projectId, JSONObject.toJSONString(deviceListJs));
-
+                    log.warn("广场:{},获取Kt设备数据:{}", projectId, deviceListJs.stream().map(ObjectInfoDTO::getId));
 
                     for (ObjectInfoDTO infoDTO : deviceListJs) {
                         BigDataDevice bigDataDevice = perfectBaseData(infoDTO, projectId, wdProjectid, deviceTypeCodeMap, null);
@@ -159,12 +161,12 @@ public class IotDataPushService {
                             String json = new ObjectMapper().writeValueAsString(bigDataDevice);
                             JSONObject jsonObject = JSONObject.parseObject(json, Feature.OrderedField);
                             kafkaProducer.send(jsonObject);
-                            log.info("推送DMP syncKt数据:{}", jsonObject);
+                            log.warn("推送DMP syncKt数据:{}", jsonObject);
                         }
                     }
-                    log.info("+++++++++++++++++++广场[{}]Kt数据上传耗时：{}秒+++++++++++++++++++", projectId, (System.currentTimeMillis() - l) / 1000.0);
+                    log.warn("+++++++++++++++++++广场:{},Kt数据上传耗时:{}秒+++++++++++++++++++", projectId, (System.currentTimeMillis() - l) / 1000.0);
                 } catch (Exception e) {
-                    e.printStackTrace();
+                    log.error("广场:{},Kt数据上传异常", projectId, e);
                 }
             });
         });
@@ -184,18 +186,18 @@ public class IotDataPushService {
                 if (!projectIds.contains(projectId)) {
                     return;
                 }
-                log.info("------------------开始广场[{}]Zm数据上传--------------------", projectId);
+                log.warn("------------------广场:{},开始Zm数据上传--------------------", projectId);
                 try {
                     // 查询广场下所有设备点位数据
                     Map<String, Map<String, String>> objectDataMap = iotDBUtil.queryObjectDataMap(projectId);
 //                    for (String eqid : objectDataMap.keySet()) {
-//                        log.info("广场：{},查询出ZM设备数据：{}", projectId, eqid);
+//                        log.warn("广场:{},查询出ZM设备数据:{}", projectId, eqid);
 //                    }
                     //获取公共照明、夜景照明下所有设备
                     List<ObjectInfoDTO> deviceListZm = this.queryEquipByClassCode(groupCode, projectId, "SELT");
                     List<ObjectInfoDTO> deviceListYjzm = this.queryEquipByClassCode(groupCode, projectId, "SEYJ");
                     deviceListZm.addAll(deviceListYjzm);
-                    log.info("广场：{},获取ZM设备数据：{}", projectId, JSONObject.toJSONString(deviceListZm));
+                    log.warn("广场:{},获取Zm设备数据:{}", projectId, deviceListZm.stream().map(ObjectInfoDTO::getId));
 
                     for (ObjectInfoDTO infoDTO : deviceListZm) {
                         BigDataDevice bigDataDevice = perfectBaseData(infoDTO, projectId, wdProjectid, deviceTypeCodeMap, null);
@@ -207,12 +209,12 @@ public class IotDataPushService {
                             bigDataDevice.setData(jsonData);
                             String json = new ObjectMapper().writeValueAsString(bigDataDevice);
                             kafkaProducer.send(JSONObject.parseObject(json, Feature.OrderedField));
-                            log.info("推送DMP syncZm数据:{}", JSONObject.parseObject(json, Feature.OrderedField));
+                            log.warn("推送DMP syncZm数据:{}", JSONObject.parseObject(json, Feature.OrderedField));
                         }
                     }
-                    log.info("+++++++++++++++++++广场[{}]Zm数据上传耗时：{}秒+++++++++++++++++++", projectId, (System.currentTimeMillis() - l) / 1000.0);
+                    log.warn("+++++++++++++++++++广场:{},Zm数据上传耗时:{}秒+++++++++++++++++++", projectId, (System.currentTimeMillis() - l) / 1000.0);
                 } catch (Exception e) {
-                    e.printStackTrace();
+                    log.error("广场:{},Zm数据上传异常", projectId, e);
                 }
             });
         });
@@ -244,7 +246,7 @@ public class IotDataPushService {
                 if (!projectIds.contains(projectId)) {
                     return;
                 }
-                log.info("------------------开始广场[{}]Xt数据上传--------------------", projectId);
+                log.warn("------------------广场:{},开始Xt数据上传--------------------", projectId);
                 // 查询广场下所有设备点位数据
                 Map<String, Map<String, String>> objectDataMap = iotDBUtil.queryObjectDataMap(projectId);
 
@@ -273,7 +275,7 @@ public class IotDataPushService {
                 sendXt(projectId, wdProjectid, "SETD", "慧云变配电监测系统", "HYETD", objectDataMap);
                 //能源
                 sendXt(projectId, wdProjectid, "WEEM", "慧云能源管理系统", "HYEM", objectDataMap);
-                log.info("+++++++++++++++++++广场[{}]Xt数据上传耗时：{}秒+++++++++++++++++++", projectId, (System.currentTimeMillis() - l) / 1000.0);
+                log.warn("+++++++++++++++++++广场:{},Xt数据上传耗时:{}秒+++++++++++++++++++", projectId, (System.currentTimeMillis() - l) / 1000.0);
             });
         });
     }
@@ -299,11 +301,11 @@ public class IotDataPushService {
                     bigDataDevice.setData(jsonData);
                     String json = new ObjectMapper().writeValueAsString(bigDataDevice);
                     kafkaProducer.send(JSONObject.parseObject(json, Feature.OrderedField));
-                    log.info("推送DMP XT{}数据: {}", msg, JSONObject.parseObject(json, Feature.OrderedField));
+                    log.warn("推送DMP XT{}数据: {}", msg, JSONObject.parseObject(json, Feature.OrderedField));
                 }
             }
         } catch (Exception e) {
-            log.error("推送" + msg + "数据失败", e);
+            log.error("广场:{},Xt数据上传异常", projectId, e);
         }
     }
 
@@ -321,7 +323,7 @@ public class IotDataPushService {
                     return;
                 }
                 long l = System.currentTimeMillis();
-                log.info("------------------开始广场[{}]Other数据上传--------------------", projectId);
+                log.warn("------------------广场:{},开始Other数据上传--------------------", projectId);
                 try {
                     // 查询广场下所有设备点位数据
                     Map<String, Map<String, String>> objectDataMap = iotDBUtil.queryObjectDataMap(projectId);
@@ -364,12 +366,12 @@ public class IotDataPushService {
                             bigDataDevice.setData(jsonData);
                             String json = new ObjectMapper().writeValueAsString(bigDataDevice);
                             kafkaProducer.send(JSONObject.parseObject(json, Feature.OrderedField));
-                            log.info("推送DMP syncOther数据:{}", JSONObject.parseObject(json, Feature.OrderedField));
+                            log.warn("推送DMP syncOther数据:{}", JSONObject.parseObject(json, Feature.OrderedField));
                         }
                     }
-                    log.info("+++++++++++++++++++广场[{}]Other数据上传耗时：{}秒+++++++++++++++++++", projectId, (System.currentTimeMillis() - l) / 1000.0);
+                    log.warn("+++++++++++++++++++广场:{},Other数据上传耗时:{}秒+++++++++++++++++++", projectId, (System.currentTimeMillis() - l) / 1000.0);
                 } catch (Exception e) {
-                    e.printStackTrace();
+                    log.error("广场:{},Other数据上传异常", projectId, e);
                 }
             });
         });
@@ -383,7 +385,7 @@ public class IotDataPushService {
 //        param.setClassCode(classCode);
 //        DmpResult<JSONArray> dmpResult = dmpFeignClient.listObjectDataFeign(param);
 //        if (dmpResult != null && !CollectionUtils.isEmpty(dmpResult.getData())) {
-//            log.info("查询DMP获取设备系统信息,项目id：{},返回结果：{}", projectId, dmpResult);
+//            log.warn("查询DMP获取设备系统信息,项目id:{},返回结果:{}", projectId, dmpResult);
 //            return dmpResult.getData().getJSONObject(0);
 //        }
 //        return null;
@@ -427,7 +429,7 @@ public class IotDataPushService {
         condition.put("criteria", criteria);
         dmpInParam.setCondition(condition);
         DmpResult<JSONArray> dmpResult = dmpFeignClient.listObjectDataFeign(dmpInParam);
-        log.info("查询广场：{},classCode:{},DMP返回数据:{}", projectId, classCode, JSONObject.toJSONString(dmpResult));
+        log.warn("广场:{},classCode:{},DMP返回数据:{}", projectId, classCode, JSONObject.toJSONString(dmpResult));
 
         if (dmpResult != null && !CollectionUtils.isEmpty(dmpResult.getData())) {
             JSONArray objArr = dmpResult.getData();
@@ -441,7 +443,7 @@ public class IotDataPushService {
                 result.addAll(changeToObjectInfoDTOList(dmpFeignClient.listObjectDataFeign(dmpInParam)));
             }
         }
-        log.info("查询广场：{},classCode:{},DMP返回数据1:{}", projectId, classCode, JSONObject.toJSONString(result));
+        log.warn("广场:{},classCode:{},DMP返回数据1:{}", projectId, classCode, JSONObject.toJSONString(result));
 
         return result;
     }
@@ -480,14 +482,13 @@ public class IotDataPushService {
             String classCode = info.getClassCode();
             // 不包含的设备类型进行过滤
             if (CollectionUtil.isNotEmpty(deviceTypeCodeMap) && StringUtils.isBlank(deviceTypeCodeMap.get(classCode))) {
-                log.info("设备类型[{}]不存在, projectId: {}, info: {}", classCode, projectId, JSONUtil.toJsonStr(info));
+                log.warn("广场:{},设备类型{}不存在,info:{}", projectId, classCode, JSONUtil.toJsonStr(info));
                 return null;
             }
             deviceType = deviceTypeCodeMap.get(classCode);
         }
         String uuid = UUID.randomUUID().toString().replaceAll("-", "");
-        BigDataDevice bigDataDeviceBuilder = BigDataDevice.builder().msgID(uuid).sendTime(ConvertUtil.getNewDateTime()).buildingCode(wdProjectId).msgType("DEVRUN").version("v2.0").batchNo(getNo(projectId)).operationTime(ConvertUtil.getNewDateTime()).deviceUID(info.getId()).deviceCnName(StringUtils.isBlank(deviceType) ? info.getWdHuiyunbendimingcheng() : info.getLocalName()).deviceType(deviceType).build();
-        return bigDataDeviceBuilder;
+        return BigDataDevice.builder().msgID(uuid).sendTime(ConvertUtil.getNewDateTime()).buildingCode(wdProjectId).msgType("DEVRUN").version("v2.0").batchNo(getNo(projectId)).operationTime(ConvertUtil.getNewDateTime()).deviceUID(info.getId()).deviceCnName(StringUtils.isBlank(deviceType) ? info.getWdHuiyunbendimingcheng() : info.getLocalName()).deviceType(deviceType).build();
     }
 
     public String getNo(String projectId) {
