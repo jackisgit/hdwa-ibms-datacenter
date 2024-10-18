@@ -452,7 +452,7 @@ public class IotDataPushService {
 
     public List<ObjectInfoDTO> changeToObjectInfoDTOList(DmpResult<JSONArray> deviceList) {
         List<ObjectInfoDTO> objectInfoDTOList = new ArrayList<>();
-        if (deviceList != null && deviceList.getData().size() > 1) {
+        if (deviceList != null && deviceList.getData().size() > 0) {
             JSONArray objArr = deviceList.getData();
 
             for (int i = 0; i < objArr.size(); i++) {
