@@ -32,6 +32,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ThreadPoolExecutor;
+import java.util.stream.Collectors;
 
 @Slf4j
 @Service
@@ -93,7 +94,7 @@ public class IotDataPushService {
 
                     //获取冷源下所有设备
                     List<ObjectInfoDTO> deviceList = this.queryEquipByClassCode(groupCode, projectId, "ACCC");
-                    log.warn("广场:{},获取Ly设备数据:{}", projectId, deviceList.stream().map(ObjectInfoDTO::getId));
+                    log.warn("广场:{},获取Ly设备数据:{}", projectId, JSONObject.toJSONString(deviceList.stream().map(ObjectInfoDTO::getId).collect(Collectors.toList())));
 
                     for (ObjectInfoDTO infoDTO : deviceList) {
                         BigDataDevice bigDataDevice = perfectBaseData(infoDTO, projectId, wdProjectid, deviceTypeCodeMap, null);
@@ -148,7 +149,7 @@ public class IotDataPushService {
                     deviceListJs.addAll(deviceListHjpz);
                     deviceListJs.addAll(deviceListKtmd);
 
-                    log.warn("广场:{},获取Kt设备数据:{}", projectId, deviceListJs.stream().map(ObjectInfoDTO::getId));
+                    log.warn("广场:{},获取Kt设备数据:{}", projectId, JSONObject.toJSONString(deviceListJs.stream().map(ObjectInfoDTO::getId).collect(Collectors.toList())));
 
                     for (ObjectInfoDTO infoDTO : deviceListJs) {
                         BigDataDevice bigDataDevice = perfectBaseData(infoDTO, projectId, wdProjectid, deviceTypeCodeMap, null);
@@ -197,7 +198,7 @@ public class IotDataPushService {
                     List<ObjectInfoDTO> deviceListZm = this.queryEquipByClassCode(groupCode, projectId, "SELT");
                     List<ObjectInfoDTO> deviceListYjzm = this.queryEquipByClassCode(groupCode, projectId, "SEYJ");
                     deviceListZm.addAll(deviceListYjzm);
-                    log.warn("广场:{},获取Zm设备数据:{}", projectId, deviceListZm.stream().map(ObjectInfoDTO::getId));
+                    log.warn("广场:{},获取Zm设备数据:{}", projectId, JSONObject.toJSONString(deviceListZm.stream().map(ObjectInfoDTO::getId).collect(Collectors.toList())));
 
                     for (ObjectInfoDTO infoDTO : deviceListZm) {
                         BigDataDevice bigDataDevice = perfectBaseData(infoDTO, projectId, wdProjectid, deviceTypeCodeMap, null);
@@ -451,7 +452,7 @@ public class IotDataPushService {
 
     public List<ObjectInfoDTO> changeToObjectInfoDTOList(DmpResult<JSONArray> deviceList) {
         List<ObjectInfoDTO> objectInfoDTOList = new ArrayList<>();
-        if (deviceList != null && deviceList.getData().size() > 1) {
+        if (deviceList != null && deviceList.getData().size() > 0) {
             JSONArray objArr = deviceList.getData();
 
             for (int i = 0; i < objArr.size(); i++) {
