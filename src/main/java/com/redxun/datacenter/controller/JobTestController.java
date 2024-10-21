@@ -6,13 +6,20 @@ import com.redxun.common.annotation.MethodDefine;
 import com.redxun.common.base.entity.JsonResult;
 import com.redxun.common.constant.HttpMethodConstants;
 import com.redxun.common.utils.ExceptionUtil;
+import com.redxun.core.entity.ProjectDeviceDto;
 import com.redxun.datacenter.job.QueryDmpDataJob;
+import com.redxun.datacenter.service.DeviceIotdbDataService;
+import com.redxun.datacenter.service.sync.IotDataPushJobSyncKt;
+import com.redxun.datacenter.service.sync.IotDataPushJobSyncLy;
 import io.swagger.annotations.Api;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+
+import javax.validation.Valid;
 
 @Slf4j
 @RestController
@@ -22,8 +29,28 @@ import org.springframework.web.bind.annotation.RestController;
 public class JobTestController {
 
     @Autowired
+    private IotDataPushJobSyncKt iotDataPushJobSyncKt;
+
+    @Autowired
+    private IotDataPushJobSyncLy iotDataPushJobSyncLy;
+
+    @Autowired
     private QueryDmpDataJob queryDmpDataJob;
 
+
+    @MethodDefine(title = "查询设备点位的实时数据", path = "/test", method = HttpMethodConstants.GET)
+    @GetMapping(value = "/test")
+    public JsonResult test(@Valid @RequestBody ProjectDeviceDto projectDeviceDto) {
+        JsonResult jsonResult = JsonResult.getSuccessResult("返回数据成功!");
+        try {
+            iotDataPushJobSyncLy.execute();
+        } catch (Exception ex) {
+            jsonResult.setSuccess(false);
+            log.error(ExceptionUtil.getExceptionMessage(ex));
+            jsonResult.setMessage(ExceptionUtil.getExceptionMessage(ex));
+        }
+        return jsonResult;
+    }
 
     @MethodDefine(title = "加载环境品质设备", path = "/loadEnvironment", method = HttpMethodConstants.GET)
     @GetMapping(value = "/loadEnvironment")
@@ -38,6 +65,7 @@ public class JobTestController {
         }
         return jsonResult;
     }
+
 
 
 }

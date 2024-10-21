@@ -26,6 +26,20 @@ defaultDs:
 mybatis:
   mapper-locations: classpath:/mapper/**/*Mapper.xml
 
+xxl-job:
+  enabled: ${job.datacenter:false}
+  mode: nacos
+  admin:
+    admin-addresses: ${job.center:localhost:7878}
+  executor:
+    app-name: datacenter-job #默认为 xxl-job-executor
+    address: ${spring.application.name}
+    #access-token: #默认为空
+    log-path: logs/datacenter-job #默认为 logs/applogs/xxl-job/jobhandler
+    log-retention-days: 10 #默认为 10
+    #ip: #默认为空
+    #port: 7678 #默认为 9999
+
 redxun:
   #审计日志
   #audit-log:
