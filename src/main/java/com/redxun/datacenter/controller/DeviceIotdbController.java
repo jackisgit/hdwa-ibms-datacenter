@@ -7,10 +7,8 @@ import com.redxun.common.annotation.ParamDefine;
 import com.redxun.common.base.entity.JsonResult;
 import com.redxun.common.constant.HttpMethodConstants;
 import com.redxun.common.utils.ExceptionUtil;
-
 import com.redxun.core.entity.ProjectDeviceDto;
 import com.redxun.core.entity.ProjectPointDto;
-import com.redxun.datacenter.entity.DevicePointRelation;
 import com.redxun.datacenter.service.DeviceIotdbDataService;
 import com.redxun.datacenter.service.impl.DevicePointRelationServiceImpl;
 import io.swagger.annotations.Api;
