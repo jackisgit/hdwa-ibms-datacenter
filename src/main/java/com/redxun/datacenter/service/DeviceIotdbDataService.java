@@ -12,6 +12,7 @@ import com.redxun.datacenter.config.IotdbConfig;
 import com.redxun.datacenter.constant.Constant;
 import com.redxun.datacenter.entity.DeviceContent;
 import com.redxun.datacenter.entity.DeviceMessage;
+import com.redxun.datacenter.influx.service.InfluxDBTemplate;
 import com.redxun.datacenter.util.CommonUtil;
 import com.redxun.datacenter.util.ConvertUtil;
 import lombok.extern.slf4j.Slf4j;
@@ -50,8 +51,17 @@ public class DeviceIotdbDataService {
     @Value("${data.projectId}")
     private String projectId;
 
+    @Value("${iotdb.isUse}")
+    private Boolean isUseIotDB;
+
+    @Value("${influxdb.isUse}")
+    private Boolean isUseInfluxDB;
+
     @Autowired
     private DmpFeignClient dmpFeignClient;
+
+    @Autowired
+    private InfluxDBTemplate influxDBTemplate;
 
     /**
      * @param data
@@ -118,6 +128,11 @@ public class DeviceIotdbDataService {
         List<List<String>> measurementsList = new ArrayList<>(2000);
         List<List<String>> valuesList = new ArrayList<>(2000);
 
+        List<String> influxMeasurements = new ArrayList<>(2000);
+        List<String> influxFields = new ArrayList<>(2000);
+        List<String> influxValues = new ArrayList<>(2000);
+
+
         List<String> otsDeviceIds = new ArrayList<>(2000);
         List<Long> otsTimes = new ArrayList<>(2000);
         List<List<String>> otsMeasurementsList = new ArrayList<>(2000);
@@ -161,9 +176,12 @@ public class DeviceIotdbDataService {
                                 if (StringUtils.isNotEmpty(value) && StringUtils.isNotEmpty(paramName)) {
                                     measurements.add(paramName);
                                     measurementsValue.add(value);
+                                    influxFields.add(paramName);
+                                    influxValues.add(value);
                                     //根节点+存储组+广场ID+设备+功能仪表号
                                     String tableName = Constant.IOTDB_ROOT + "." + Constant.IOTDB_GROUP + ".Pj" + gcId + "." + meter;
                                     deviceIds.add(tableName);
+                                    influxMeasurements.add("Pj" + gcId + "_" + meter);
                                     times.add(timeMillis);
                                     measurementsList.add(measurements);
                                     valuesList.add(measurementsValue);
@@ -181,21 +199,37 @@ public class DeviceIotdbDataService {
             }
         }
         if (deviceIds.size() > 0) {
+            if (isUseIotDB) {
+                try {
+                    iotdbConfig.getSessionPool().insertRecords(deviceIds, times, measurementsList, valuesList);
+                    log.warn("批量插入iotdb成功的数据量是：{}", deviceIds.size());
+                    //log.info("批量插入iotdb成功，插入的deviceIds:{},measurementsList:{},valuesList:{}", deviceIds, measurementsList, valuesList);
+                } catch (Exception e) {
+                    log.error("批量插入iotdb失败：{}，插入的deviceIds:{},measurementsList:{},valuesList:{}", e.getMessage(), deviceIds, measurementsList, valuesList);
+                }
+            }
+
+
             try {
-                iotdbConfig.getSessionPool().insertRecords(deviceIds, times, measurementsList, valuesList);
-                log.info("批量插入iotdb成功的数据量是：{}", deviceIds.size());
-                //log.info("批量插入iotdb成功，插入的deviceIds:{},measurementsList:{},valuesList:{}", deviceIds, measurementsList, valuesList);
+                //批量插入influxdb
+                if (isUseInfluxDB) {
+                    influxDBTemplate.insertBatch(influxMeasurements, times, influxFields, influxValues);
+                    log.warn("批量插入influxDB成功的数据量是：{}", deviceIds.size());
+                }
             } catch (Exception e) {
-                log.info("批量插入iotdb失败：{}，插入的deviceIds:{},measurementsList:{},valuesList:{}", e.getMessage(), deviceIds, measurementsList, valuesList);
+                log.error("批量插入influxDB失败", e);
             }
         }
         if (otsDeviceIds.size() > 0) {
-            try {
-                iotdbConfig.getSessionPool().insertRecords(otsDeviceIds, otsTimes, otsMeasurementsList, otsValuesList);
-                log.info("批量插入ots-iotdb成功的数据量是：{}", otsDeviceIds.size());
-            } catch (Exception e) {
-                log.info("批量插入ots-iotd失败：{}", e.getMessage());
+            if (isUseIotDB) {
+                try {
+                    iotdbConfig.getSessionPool().insertRecords(otsDeviceIds, otsTimes, otsMeasurementsList, otsValuesList);
+                    log.warn("批量插入ots-iotdb成功的数据量是：{}", otsDeviceIds.size());
+                } catch (Exception e) {
+                    log.error("批量插入ots-iotd失败", e);
+                }
             }
+
         }
     }
 
@@ -234,9 +268,7 @@ public class DeviceIotdbDataService {
             pathList.add(path);
             pointDto.setPath(path);
         }
-        SessionDataSetWrapper sessionDataSetWrapper = null;
-        try {
-            sessionDataSetWrapper = iotdbConfig.getSessionPool().executeLastDataQuery(pathList);
+        try (SessionDataSetWrapper sessionDataSetWrapper = iotdbConfig.getSessionPool().executeLastDataQuery(pathList)) {
             SessionDataSet.DataIterator iterator = sessionDataSetWrapper.iterator();
             while (iterator.next()) {
                 for (ProjectPointDto pointDto : projectDeviceDto.getData()) {
@@ -246,12 +278,8 @@ public class DeviceIotdbDataService {
                     }
                 }
             }
-        } catch (StatementExecutionException e) {
+        } catch (StatementExecutionException | IoTDBConnectionException e) {
             throw new RuntimeException(e);
-        } catch (IoTDBConnectionException e) {
-            throw new RuntimeException(e);
-        } finally {
-            sessionDataSetWrapper.close();
         }
         return projectDeviceDto.getData();
     }
