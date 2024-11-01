@@ -5,21 +5,21 @@ import com.redxun.common.annotation.ClassDefine;
 import com.redxun.common.annotation.MethodDefine;
 import com.redxun.common.base.entity.JsonResult;
 import com.redxun.common.constant.HttpMethodConstants;
-import com.redxun.common.utils.ExceptionUtil;
-import com.redxun.core.entity.ProjectDeviceDto;
+import com.redxun.datacenter.influx.entity.InfluxDBInsertParam;
+import com.redxun.datacenter.influx.entity.InfluxDBQueryParam;
 import com.redxun.datacenter.influx.service.InfluxDBService;
-import com.redxun.datacenter.job.QueryDmpDataJob;
-import com.redxun.datacenter.service.sync.IotDataPushJobSyncKt;
-import com.redxun.datacenter.service.sync.IotDataPushJobSyncLy;
-import io.swagger.annotations.Api;
+import com.redxun.datacenter.influx.service.InfluxDBTemplate;
+import com.redxun.datacenter.util.ConvertUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.validation.annotation.Validated;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import javax.validation.Valid;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 
 @Slf4j
 @RestController
@@ -30,15 +30,34 @@ public class InfluxDBControl {
     @Autowired
     private InfluxDBService influxDBService;
 
+    @Autowired
+    private InfluxDBTemplate influxDBTemplate;
 
-    @MethodDefine(title = "测试", path = "/test", method = HttpMethodConstants.GET)
-    @GetMapping(value = "/test")
-    public JsonResult test() {
+
+    @MethodDefine(title = "查询数据", path = "/queryData", method = HttpMethodConstants.POST)
+    @PostMapping(value = "/queryData")
+    public JsonResult queryData(@RequestBody @Validated InfluxDBQueryParam param) {
         JsonResult jsonResult = JsonResult.getSuccessResult("操作成功!");
-        jsonResult.setData(influxDBService.queryData());
+        //jsonResult.setData(influxDBService.queryData());
+        jsonResult.setData(influxDBService.queryData(param));
         return jsonResult;
     }
 
+
+    @MethodDefine(title = "插入数据", path = "/insert", method = HttpMethodConstants.POST)
+    @PostMapping(value = "/insert")
+    public JsonResult insert(@RequestBody InfluxDBInsertParam param) {
+        JsonResult jsonResult = JsonResult.getSuccessResult("操作成功!");
+
+        String measurement = param.getProjectId() + "_" + param.getObjectId();
+        //时间
+        String time = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMddHHmmss"));
+        //处理时间，5分钟为片段，一个小时12个片段，取当前所在片段时间
+        long timeMillis = ConvertUtil.roundFive(time);
+        influxDBTemplate.insert(measurement, timeMillis, param.getTags(), param.getFields());
+
+        return jsonResult;
+    }
 
 
 }

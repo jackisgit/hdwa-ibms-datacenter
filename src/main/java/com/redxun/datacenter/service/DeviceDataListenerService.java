@@ -6,6 +6,7 @@ import com.redxun.datacenter.entity.DeviceMessage;
 import lombok.extern.slf4j.Slf4j;
 import org.eclipse.paho.client.mqttv3.MqttMessage;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.scheduling.annotation.EnableScheduling;
 import org.springframework.scheduling.annotation.Scheduled;
@@ -36,6 +37,10 @@ public class DeviceDataListenerService implements CommandLineRunner {
     @Autowired
     IotdbConfig iotdbConfig;
 
+
+    @Value("${iotdb.isUse}")
+    private Boolean isUseIotDB;
+
     boolean mqttStatus = false;
 
     /**
@@ -64,6 +69,10 @@ public class DeviceDataListenerService implements CommandLineRunner {
      */
     @Override
     public void run(String... args) throws Exception {
+        if (!isUseIotDB) {
+            return;
+        }
+
         while (true) {
             List<DeviceMessage> list = new ArrayList<>();
             try {
@@ -87,7 +96,7 @@ public class DeviceDataListenerService implements CommandLineRunner {
 
     @Scheduled(cron = "0 0/5 * * * ?")
     public void sendHeartbeat() {
-        if (mqttStatus == true) {
+        if (mqttStatus) {
             log.info("消费机电mqtt数据正常");
             mqttStatus = false;
         } else {
