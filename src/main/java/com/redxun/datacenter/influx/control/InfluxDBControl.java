@@ -6,6 +6,7 @@ import com.redxun.common.annotation.MethodDefine;
 import com.redxun.common.base.entity.JsonResult;
 import com.redxun.common.constant.HttpMethodConstants;
 import com.redxun.datacenter.influx.entity.InfluxDBInsertParam;
+import com.redxun.datacenter.influx.entity.InfluxDBQueryPageParam;
 import com.redxun.datacenter.influx.entity.InfluxDBQueryParam;
 import com.redxun.datacenter.influx.service.InfluxDBService;
 import com.redxun.datacenter.influx.service.InfluxDBTemplate;
@@ -40,6 +41,15 @@ public class InfluxDBControl {
         JsonResult jsonResult = JsonResult.getSuccessResult("操作成功!");
         //jsonResult.setData(influxDBService.queryData());
         jsonResult.setData(influxDBService.queryData(param));
+        return jsonResult;
+    }
+
+    @MethodDefine(title = "分页查询数据", path = "/queryDataPage", method = HttpMethodConstants.POST)
+    @PostMapping(value = "/queryDataPage")
+    public JsonResult queryDataPage(@RequestBody @Validated InfluxDBQueryPageParam param) {
+        JsonResult jsonResult = JsonResult.getSuccessResult("操作成功!");
+        //jsonResult.setData(influxDBService.queryData());
+        jsonResult.setData(influxDBService.queryDataPage(param));
         return jsonResult;
     }
 

@@ -36,6 +36,7 @@ public class InfluxDBQueryParam {
     /**
      * 开始时间
      */
+    @NotBlank(message = "开始时间不能为空")
     @Pattern(regexp = "^\\d{4}-\\d{2}-\\d{2} \\d{2}:\\d{2}$",
             message = "输入格式错误，正确格式为：yyyy-MM-dd HH:mm")
     private String startTime;
@@ -43,6 +44,7 @@ public class InfluxDBQueryParam {
     /**
      * 结束时间
      */
+    @NotBlank(message = "结束时间不能为空")
     @Pattern(regexp = "^\\d{4}-\\d{2}-\\d{2} \\d{2}:\\d{2}$",
             message = "输入格式错误，正确格式为：yyyy-MM-dd HH:mm")
     private String endTime;
@@ -59,7 +61,7 @@ public class InfluxDBQueryParam {
 
 
     /**
-     * 平均时间类型 5m 10m 1h
+     * 时间类型 5m 10m 1h
      */
     private String avgTimeType = "5m";
 

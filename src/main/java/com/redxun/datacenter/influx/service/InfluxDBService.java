@@ -1,5 +1,6 @@
 package com.redxun.datacenter.influx.service;
 
+import com.redxun.datacenter.influx.entity.InfluxDBQueryPageParam;
 import com.redxun.datacenter.influx.entity.InfluxDBQueryParam;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
@@ -11,6 +12,7 @@ import java.time.ZoneId;
 import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -56,8 +58,55 @@ public class InfluxDBService {
         } else if (param.getFillType() == 2) {
             sql.append(" fill(previous)");
         }
-        //sql.append(" order by time ").append(param.getSortWay());
+        sql.append(" order by time ").append(param.getSortWay());
         return processingData(param, sql);
+    }
+
+
+    /**
+     * 分页查询数据
+     *
+     * @param param
+     * @return
+     */
+    public Map<String, Object> queryDataPage(InfluxDBQueryPageParam param) {
+        processingParam(param);
+        // 拼接sql
+        StringBuilder sql = new StringBuilder();
+        sql.append("select ");
+        // 点位
+        if (param.getPointList() != null && param.getPointList().size() > 0) {
+            param.getPointList().forEach(point -> sql.append("MEAN(\"").append(point).append("\") as ").append(point).append(","));
+            //去掉最后的,
+            sql.deleteCharAt(sql.length() - 1);
+        } else if (StringUtils.isNotBlank(param.getPoint())) {
+            sql.append("MEAN(\"").append(param.getPoint()).append("\") as ").append(param.getPoint());
+        } else {
+            return null;
+        }
+
+        sql.append(" from ").append(param.getProjectId()).append("_").append(param.getObjectId());
+        sql.append(" where time>=").append(param.getStartTime());
+        sql.append(" and time<=").append(param.getEndTime());
+        sql.append(" group by time(").append(param.getAvgTimeType()).append(") ");
+        if (param.getFillType() == 1) {
+            sql.append(" fill(0)");
+        } else if (param.getFillType() == 2) {
+            sql.append(" fill(previous)");
+        }
+        sql.append(" order by time ").append(param.getSortWay());
+
+        sql.append(" limit ").append(param.getPageSize()).append(" offset ").append((param.getPageNumber() - 1) * param.getPageSize());
+
+        Map<String, Object> res = new HashMap<>(16);
+        //加入返回分页参数
+        res.put("pageSize", param.getPageSize());
+        res.put("pageNumber", param.getPageNumber());
+        List<Map<String, String>> resList = processingData(param, sql);
+        res.put("list", resList);
+        res.put("total", resList.size());
+
+        return res;
     }
 
 
@@ -91,7 +140,7 @@ public class InfluxDBService {
         } else if (param.getFillType() == 2) {
             sql.append(" fill(previous)");
         }
-        //sql.append(" order by time ").append(param.getSortWay());
+        sql.append(" order by time ").append(param.getSortWay());
         return processingData(param, sql);
     }
 
