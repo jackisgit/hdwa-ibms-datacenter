@@ -44,6 +44,15 @@ public class InfluxDBControl {
     }
 
 
+    @MethodDefine(title = "查询平均数", path = "/queryDataAvgGroupByTime", method = HttpMethodConstants.POST)
+    @PostMapping(value = "/queryDataAvgGroupByTime")
+    public JsonResult queryDataAvgGroupByTime(@RequestBody @Validated InfluxDBQueryParam param) {
+        JsonResult jsonResult = JsonResult.getSuccessResult("操作成功!");
+        jsonResult.setData(influxDBService.queryDataAvgGroupByTime(param));
+        return jsonResult;
+    }
+
+
     @MethodDefine(title = "插入数据", path = "/insert", method = HttpMethodConstants.POST)
     @PostMapping(value = "/insert")
     public JsonResult insert(@RequestBody InfluxDBInsertParam param) {
@@ -54,7 +63,7 @@ public class InfluxDBControl {
         String time = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMddHHmmss"));
         //处理时间，5分钟为片段，一个小时12个片段，取当前所在片段时间
         long timeMillis = ConvertUtil.roundFive(time);
-        influxDBTemplate.insert(measurement, timeMillis, param.getTags(), param.getFields());
+        influxDBTemplate.insert(measurement, timeMillis,param.getTags(), param.getFields());
 
         return jsonResult;
     }

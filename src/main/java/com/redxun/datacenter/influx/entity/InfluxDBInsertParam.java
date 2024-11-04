@@ -2,6 +2,7 @@ package com.redxun.datacenter.influx.entity;
 
 import lombok.Data;
 
+import javax.validation.constraints.NotBlank;
 import java.util.Map;
 
 /**
@@ -12,20 +13,16 @@ import java.util.Map;
 public class InfluxDBInsertParam {
 
     /**
-     * 表名
-     */
-    private String measurement;
-
-    /**
      * 项目id
      */
+    @NotBlank(message = "项目id不能为空")
     private String projectId;
 
     /**
      * 对象id
      */
+    @NotBlank(message = "对象id不能为空")
     private String objectId;
-
 
 
     /**
