@@ -58,7 +58,7 @@ public class InfluxDBTemplate {
         //指定时间戳，需要设置时区加8小时
         builder.time(timeMillis + 8 * 3600 * 1000, TimeUnit.MILLISECONDS);
         //tag属性只能存储String类型
-        if (tags != null && !tags.isEmpty()){
+        if (tags != null && !tags.isEmpty()) {
             builder.tag(tags);
         }
         //设置field
@@ -75,21 +75,66 @@ public class InfluxDBTemplate {
      * @param times        时间戳
      * @param fields       字段名
      * @param values       值
+     * @param dataType     数据类型 0 字符串 1 整形 2 浮点型
      */
-    public void insertBatch(List<String> measurements, List<Long> times, List<String> fields, List<String> values) {
+    public void insertBatch(List<String> measurements, List<Long> times, List<String> fields, List<String> values, int dataType) {
         try {
             List<String> lines = new ArrayList<>();
             for (int i = 0; i < measurements.size(); i++) {
                 Point.Builder builder = Point.measurement(measurements.get(i));
                 //指定时间戳
-                builder.time(times.get(i), TimeUnit.MILLISECONDS);
+                builder.time(times.get(i) + 8 * 3600 * 1000, TimeUnit.MILLISECONDS);
                 //设置field
-                builder.addField(fields.get(i), values.get(i));
+                if (dataType == 0) {
+                    builder.addField(fields.get(i), values.get(i));
+                } else if (dataType == 1) {
+                    builder.addField(fields.get(i), Integer.parseInt(values.get(i)));
+                } else if (dataType == 2) {
+                    builder.addField(fields.get(i), Double.parseDouble(values.get(i)));
+                }
                 lines.add(builder.build().lineProtocol());
             }
             influxDB.write(lines);
         } catch (Exception e) {
             log.error("批量插入数据失败", e);
+        } finally {
+            influxDB.close();
+        }
+    }
+
+
+    /**
+     * 批量插入数据,list中的数据顺序必须一致，数量必须相同
+     *
+     * @param measurements 表名
+     * @param times        时间戳
+     * @param tags         索引
+     * @param fields       字段名
+     * @param values       值
+     * @param dataType     数据类型 0 字符串 1 整形 2 浮点型
+     */
+    public void insertBatch(List<String> measurements, List<Long> times, List<Map<String, String>> tags, List<String> fields, List<String> values, int dataType) {
+        try {
+            List<String> lines = new ArrayList<>();
+            for (int i = 0; i < measurements.size(); i++) {
+                Point.Builder builder = Point.measurement(measurements.get(i));
+                //指定时间戳
+                builder.time(times.get(i) + 8 * 3600 * 1000, TimeUnit.MILLISECONDS);
+                //指定索引
+                builder.tag(tags.get(i));
+                //设置field
+                if (dataType == 0) {
+                    builder.addField(fields.get(i), values.get(i));
+                } else if (dataType == 1) {
+                    builder.addField(fields.get(i), Integer.parseInt(values.get(i)));
+                } else if (dataType == 2) {
+                    builder.addField(fields.get(i), Double.parseDouble(values.get(i)));
+                }
+                lines.add(builder.build().lineProtocol());
+            }
+            influxDB.write(lines);
+        } catch (Exception e) {
+            log.error("批量插入数据失败（带索引）", e);
         } finally {
             influxDB.close();
         }

@@ -27,6 +27,7 @@ public class InfluxDBService {
     @Autowired
     private InfluxDBTemplate influxDBTemplate;
 
+
     /**
      * 查询数据
      *
@@ -40,13 +41,13 @@ public class InfluxDBService {
         sql.append("select ");
         // 点位
         if (param.getPointList() != null && param.getPointList().size() > 0) {
-            param.getPointList().forEach(point -> sql.append("MEAN(\"").append(point).append("\") as ").append(point).append(","));
+            param.getPointList().forEach(point -> sql.append("LAST(").append(point).append(") as ").append(point).append(","));
             //去掉最后的,
             sql.deleteCharAt(sql.length() - 1);
         } else if (StringUtils.isNotBlank(param.getPoint())) {
-            sql.append("MEAN(\"").append(param.getPoint()).append("\") as ").append(param.getPoint());
+            sql.append("LAST(").append(param.getPoint()).append(") as ").append(param.getPoint());
         } else {
-            return null;
+            sql.append("LAST(*)");
         }
 
         sql.append(" from ").append(param.getProjectId()).append("_").append(param.getObjectId());
@@ -54,9 +55,9 @@ public class InfluxDBService {
         sql.append(" and time<=").append(param.getEndTime());
         sql.append(" group by time(").append(param.getAvgTimeType()).append(") ");
         if (param.getFillType() == 1) {
-            sql.append(" fill(0)");
+            sql.append(" FILL(0)");
         } else if (param.getFillType() == 2) {
-            sql.append(" fill(previous)");
+            sql.append(" FILL(previous)");
         }
         sql.append(" order by time ").append(param.getSortWay());
         return processingData(param, sql);
@@ -76,13 +77,13 @@ public class InfluxDBService {
         sql.append("select ");
         // 点位
         if (param.getPointList() != null && param.getPointList().size() > 0) {
-            param.getPointList().forEach(point -> sql.append("MEAN(\"").append(point).append("\") as ").append(point).append(","));
+            param.getPointList().forEach(point -> sql.append("LAST(").append(point).append(") as ").append(point).append(","));
             //去掉最后的,
             sql.deleteCharAt(sql.length() - 1);
         } else if (StringUtils.isNotBlank(param.getPoint())) {
-            sql.append("MEAN(\"").append(param.getPoint()).append("\") as ").append(param.getPoint());
+            sql.append("LAST(").append(param.getPoint()).append(") as ").append(param.getPoint());
         } else {
-            return null;
+            sql.append("LAST(*)");
         }
 
         sql.append(" from ").append(param.getProjectId()).append("_").append(param.getObjectId());
@@ -90,9 +91,9 @@ public class InfluxDBService {
         sql.append(" and time<=").append(param.getEndTime());
         sql.append(" group by time(").append(param.getAvgTimeType()).append(") ");
         if (param.getFillType() == 1) {
-            sql.append(" fill(0)");
+            sql.append(" FILL(0)");
         } else if (param.getFillType() == 2) {
-            sql.append(" fill(previous)");
+            sql.append(" FILL(previous)");
         }
         sql.append(" order by time ").append(param.getSortWay());
 
@@ -129,16 +130,16 @@ public class InfluxDBService {
         } else if (StringUtils.isNotBlank(param.getPoint())) {
             sql.append("MEAN(\"").append(param.getPoint()).append("\") as ").append(param.getPoint());
         } else {
-            return null;
+            sql.append("MEAN(*)");
         }
         sql.append(" from ").append(param.getProjectId()).append("_").append(param.getObjectId());
         sql.append(" where time>=").append(param.getStartTime());
         sql.append(" and time<=").append(param.getEndTime());
         sql.append(" group by time(").append(param.getAvgTimeType()).append(") ");
         if (param.getFillType() == 1) {
-            sql.append(" fill(0)");
+            sql.append(" FILL(0)");
         } else if (param.getFillType() == 2) {
-            sql.append(" fill(previous)");
+            sql.append(" FILL(previous)");
         }
         sql.append(" order by time ").append(param.getSortWay());
         return processingData(param, sql);
@@ -176,6 +177,24 @@ public class InfluxDBService {
             }
         }
 
+        //使用函数操作全部列时，列名会带上前缀如：mean_tempOutI，last_tempOutI 需要去掉
+        for (Map<String, String> resDatum : resData) {
+            List<String> keysToRemove = new ArrayList<>();
+            Map<String, String> newEntries = new HashMap<>(16);
+
+            for (String key : resDatum.keySet()) {
+                if (key.contains("mean_") || key.contains("last_")) {
+                    String[] split = key.split("_");
+                    newEntries.put(split[1], resDatum.get(key));
+                    keysToRemove.add(key);
+                }
+            }
+            // 添加新键值对并删除旧键
+            resDatum.putAll(newEntries);
+            for (String key : keysToRemove) {
+                resDatum.remove(key);
+            }
+        }
         return resData;
     }
 
