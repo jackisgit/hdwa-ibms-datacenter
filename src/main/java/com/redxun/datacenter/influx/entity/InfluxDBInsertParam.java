@@ -6,6 +6,7 @@ import javax.validation.constraints.NotBlank;
 import java.util.Map;
 
 /**
+ * 插入数据参数
  * @author abao
  * @since 2024/10/29
  */

@@ -75,9 +75,8 @@ public class InfluxDBTemplate {
      * @param times        时间戳
      * @param fields       字段名
      * @param values       值
-     * @param dataType     数据类型 0 字符串 1 整形 2 浮点型
      */
-    public void insertBatch(List<String> measurements, List<Long> times, List<String> fields, List<String> values, int dataType) {
+    public void insertBatch(List<String> measurements, List<Long> times, List<String> fields, List<String> values) {
         try {
             List<String> lines = new ArrayList<>();
             for (int i = 0; i < measurements.size(); i++) {
@@ -85,13 +84,7 @@ public class InfluxDBTemplate {
                 //指定时间戳
                 builder.time(times.get(i) + 8 * 3600 * 1000, TimeUnit.MILLISECONDS);
                 //设置field
-                if (dataType == 0) {
-                    builder.addField(fields.get(i), values.get(i));
-                } else if (dataType == 1) {
-                    builder.addField(fields.get(i), Integer.parseInt(values.get(i)));
-                } else if (dataType == 2) {
-                    builder.addField(fields.get(i), Double.parseDouble(values.get(i)));
-                }
+                builder.addField(fields.get(i), Float.parseFloat(values.get(i)));
                 lines.add(builder.build().lineProtocol());
             }
             influxDB.write(lines);
@@ -111,9 +104,8 @@ public class InfluxDBTemplate {
      * @param tags         索引
      * @param fields       字段名
      * @param values       值
-     * @param dataType     数据类型 0 字符串 1 整形 2 浮点型
      */
-    public void insertBatch(List<String> measurements, List<Long> times, List<Map<String, String>> tags, List<String> fields, List<String> values, int dataType) {
+    public void insertBatch(List<String> measurements, List<Long> times, List<Map<String, String>> tags, List<String> fields, List<String> values) {
         try {
             List<String> lines = new ArrayList<>();
             for (int i = 0; i < measurements.size(); i++) {
@@ -123,13 +115,7 @@ public class InfluxDBTemplate {
                 //指定索引
                 builder.tag(tags.get(i));
                 //设置field
-                if (dataType == 0) {
-                    builder.addField(fields.get(i), values.get(i));
-                } else if (dataType == 1) {
-                    builder.addField(fields.get(i), Integer.parseInt(values.get(i)));
-                } else if (dataType == 2) {
-                    builder.addField(fields.get(i), Double.parseDouble(values.get(i)));
-                }
+                builder.addField(fields.get(i), Float.parseFloat(values.get(i)));
                 lines.add(builder.build().lineProtocol());
             }
             influxDB.write(lines);
