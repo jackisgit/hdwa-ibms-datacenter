@@ -59,12 +59,10 @@ public class InfluxDBQueryParam {
      */
     private String point;
 
-
     /**
      * 时间类型 5m 10m 1h
      */
     private String avgTimeType = "5m";
-
 
     /**
      * 返回时间类型 0:时间戳（13位） 1：日期格式（yyyy-MM-dd HH:mm:ss）
@@ -75,6 +73,11 @@ public class InfluxDBQueryParam {
      * 填充类型 0:不填充，1:填充0 2:前一个值填充
      */
     private Integer fillType = 2;
+
+    /**
+     * 查询类型 0:查询有数据的行 1:补全没有数据的时间片段行，启用填充数据
+     */
+    private Integer queryType = 1;
 
 
 }

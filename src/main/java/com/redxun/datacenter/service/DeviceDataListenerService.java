@@ -76,7 +76,7 @@ public class DeviceDataListenerService implements CommandLineRunner {
         while (true) {
             List<DeviceMessage> list = new ArrayList<>();
             try {
-                Queues.drain(blockingQueue, list, 20, 10, TimeUnit.SECONDS);
+                Queues.drain(blockingQueue, list, 2000, 10, TimeUnit.SECONDS);
             } catch (InterruptedException e) {
                 log.error("读取缓存队列消息异常：{}", e.getMessage());
                 throw new RuntimeException(e);

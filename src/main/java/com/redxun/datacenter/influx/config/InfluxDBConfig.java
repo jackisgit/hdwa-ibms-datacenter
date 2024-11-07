@@ -2,6 +2,7 @@ package com.redxun.datacenter.influx.config;
 
 import okhttp3.ConnectionPool;
 import okhttp3.OkHttpClient;
+import okhttp3.Request;
 import org.influxdb.InfluxDB;
 import org.influxdb.InfluxDBFactory;
 import org.springframework.beans.factory.annotation.Value;
@@ -40,6 +41,9 @@ public class InfluxDBConfig {
     @Value("${influxdb.readTimeout}")
     private Long readTimeout;
 
+    @Value("${influxdb.isShort}")
+    private boolean isShort;
+
     @Value("${influxdb.pool.isPool}")
     private boolean isPool;
 
@@ -61,11 +65,18 @@ public class InfluxDBConfig {
                 .writeTimeout(writeTimeout, TimeUnit.SECONDS)
                 .readTimeout(readTimeout, TimeUnit.SECONDS)
                 .retryOnConnectionFailure(true);
-        InfluxDB influxdb = InfluxDBFactory.connect(influxDbUrl, username, password, client);
+        //是否启用短连接,实现InfluxDB各节点负载均衡
+        if (isShort) {
+            client.addNetworkInterceptor(chain -> {
+                Request newRequest = chain.request().newBuilder().header("Connection", "close").build();
+                return chain.proceed(newRequest);
+            });
+        }
         //是否启用连接池
         if (isPool) {
             client.connectionPool(new ConnectionPool(maxIdleConnections, keepAliveDuration, TimeUnit.SECONDS));
         }
+        InfluxDB influxdb = InfluxDBFactory.connect(influxDbUrl, username, password, client);
         influxdb.setDatabase(databaseName);
         return influxdb;
     }

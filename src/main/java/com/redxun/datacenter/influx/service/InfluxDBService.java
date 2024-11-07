@@ -35,6 +35,8 @@ public class InfluxDBService {
      * @return
      */
     public List<Map<String, String>> queryLastData(InfluxDBQueryParam param) {
+        // TODO: 2024/11/7  需要限定时间范围，开发先去掉
+        //processingParam(param);
         // 拼接sql
         StringBuilder sql = new StringBuilder();
         sql.append("select ");
@@ -48,35 +50,9 @@ public class InfluxDBService {
         } else {
             sql.append("LAST(*)");
         }
-
         sql.append(" from ").append(param.getProjectId()).append("_").append(param.getObjectId());
-        return processingData(param, sql);
-    }
-
-
-
-    /**
-     * 查询多个表最后一条数据
-     *
-     * @param param
-     * @return
-     */
-    public List<Map<String, String>> queryMultipleTablesLastData(InfluxDBQueryParam param) {
-        // 拼接sql
-        StringBuilder sql = new StringBuilder();
-        sql.append("select ");
-        // 点位
-        if (param.getPointList() != null && param.getPointList().size() > 0) {
-            param.getPointList().forEach(point -> sql.append("LAST(").append(point).append(") as ").append(point).append(","));
-            //去掉最后的,
-            sql.deleteCharAt(sql.length() - 1);
-        } else if (StringUtils.isNotBlank(param.getPoint())) {
-            sql.append("LAST(").append(param.getPoint()).append(") as ").append(param.getPoint());
-        } else {
-            sql.append("LAST(*)");
-        }
-
-        sql.append(" from /").append(param.getProjectId()).append("_Eq.*/");
+        sql.append(" where time>=").append(param.getStartTime());
+        sql.append(" and time<=").append(param.getEndTime());
         log.warn("操作sql----{}", sql);
         return processingData(param, sql);
     }
@@ -93,26 +69,43 @@ public class InfluxDBService {
         // 拼接sql
         StringBuilder sql = new StringBuilder();
         sql.append("select ");
+
         // 点位
-        if (param.getPointList() != null && param.getPointList().size() > 0) {
-            param.getPointList().forEach(point -> sql.append("LAST(").append(point).append(") as ").append(point).append(","));
-            //去掉最后的,
-            sql.deleteCharAt(sql.length() - 1);
-        } else if (StringUtils.isNotBlank(param.getPoint())) {
-            sql.append("LAST(").append(param.getPoint()).append(") as ").append(param.getPoint());
-        } else {
-            sql.append("LAST(*)");
+        if (param.getQueryType() == 1) {
+            if (param.getPointList() != null && param.getPointList().size() > 0) {
+                param.getPointList().forEach(point -> sql.append("LAST(").append(point).append(") as ").append(point).append(","));
+                //去掉最后的,
+                sql.deleteCharAt(sql.length() - 1);
+            } else if (StringUtils.isNotBlank(param.getPoint())) {
+                sql.append("LAST(").append(param.getPoint()).append(") as ").append(param.getPoint());
+            } else {
+                sql.append("LAST(*)");
+            }
+        } else if (param.getQueryType() == 0) {
+            if (param.getPointList() != null && param.getPointList().size() > 0) {
+                param.getPointList().forEach(point -> sql.append(point).append(","));
+                //去掉最后的,
+                sql.deleteCharAt(sql.length() - 1);
+            } else if (StringUtils.isNotBlank(param.getPoint())) {
+                sql.append(param.getPoint());
+            } else {
+                sql.append("*");
+            }
         }
 
         sql.append(" from ").append(param.getProjectId()).append("_").append(param.getObjectId());
         sql.append(" where time>=").append(param.getStartTime());
         sql.append(" and time<=").append(param.getEndTime());
-        sql.append(" group by time(").append(param.getAvgTimeType()).append(") ");
-        if (param.getFillType() == 1) {
-            sql.append(" FILL(0)");
-        } else if (param.getFillType() == 2) {
-            sql.append(" FILL(previous)");
+
+        if (param.getQueryType() == 1) {
+            sql.append(" group by time(").append(param.getAvgTimeType()).append(") ");
+            if (param.getFillType() == 1) {
+                sql.append(" FILL(0)");
+            } else if (param.getFillType() == 2) {
+                sql.append(" FILL(previous)");
+            }
         }
+
         sql.append(" order by time ").append(param.getSortWay());
         log.warn("操作sql----{}", sql);
         return processingData(param, sql);
@@ -131,27 +124,43 @@ public class InfluxDBService {
         StringBuilder sql = new StringBuilder();
         sql.append("select ");
         // 点位
-        if (param.getPointList() != null && param.getPointList().size() > 0) {
-            param.getPointList().forEach(point -> sql.append("LAST(").append(point).append(") as ").append(point).append(","));
-            //去掉最后的,
-            sql.deleteCharAt(sql.length() - 1);
-        } else if (StringUtils.isNotBlank(param.getPoint())) {
-            sql.append("LAST(").append(param.getPoint()).append(") as ").append(param.getPoint());
-        } else {
-            sql.append("LAST(*)");
+        if (param.getQueryType() == 1) {
+            if (param.getPointList() != null && param.getPointList().size() > 0) {
+                param.getPointList().forEach(point -> sql.append("LAST(").append(point).append(") as ").append(point).append(","));
+                //去掉最后的,
+                sql.deleteCharAt(sql.length() - 1);
+            } else if (StringUtils.isNotBlank(param.getPoint())) {
+                sql.append("LAST(").append(param.getPoint()).append(") as ").append(param.getPoint());
+            } else {
+                sql.append("LAST(*)");
+            }
+        } else if (param.getQueryType() == 0) {
+            if (param.getPointList() != null && param.getPointList().size() > 0) {
+                param.getPointList().forEach(point -> sql.append(point).append(","));
+                //去掉最后的,
+                sql.deleteCharAt(sql.length() - 1);
+            } else if (StringUtils.isNotBlank(param.getPoint())) {
+                sql.append(param.getPoint());
+            } else {
+                sql.append("*");
+            }
         }
 
         sql.append(" from ").append(param.getProjectId()).append("_").append(param.getObjectId());
         sql.append(" where time>=").append(param.getStartTime());
         sql.append(" and time<=").append(param.getEndTime());
-        sql.append(" group by time(").append(param.getAvgTimeType()).append(") ");
-        if (param.getFillType() == 1) {
-            sql.append(" FILL(0)");
-        } else if (param.getFillType() == 2) {
-            sql.append(" FILL(previous)");
-        }
-        sql.append(" order by time ").append(param.getSortWay());
 
+        if (param.getQueryType() == 1) {
+            sql.append(" group by time(").append(param.getAvgTimeType()).append(") ");
+
+            if (param.getFillType() == 1) {
+                sql.append(" FILL(0)");
+            } else if (param.getFillType() == 2) {
+                sql.append(" FILL(previous)");
+            }
+        }
+
+        sql.append(" order by time ").append(param.getSortWay());
         sql.append(" limit ").append(param.getPageSize()).append(" offset ").append((param.getPageNumber() - 1) * param.getPageSize());
 
         Map<String, Object> res = new HashMap<>(16);
@@ -259,9 +268,9 @@ public class InfluxDBService {
      * @param param
      */
     private void processingParam(InfluxDBQueryParam param) {
-        // 默认开始时间为当前小时数
+        // 默认开始时间为
         if (StringUtils.isEmpty(param.getStartTime())) {
-            param.setStartTime("now()-1h");
+            param.setStartTime("now()-10m");
         } else {
             //格式转换加上T 和结尾的Z
             param.setStartTime(param.getStartTime().replaceAll(" ", "T") + ":00Z");

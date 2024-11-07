@@ -49,20 +49,6 @@ public class InfluxDBControl {
     }
 
     /**
-     * 查询最后一条数据
-     *
-     * @param param
-     * @return
-     */
-    @MethodDefine(title = "查询广场所有设备最后一条数据", path = "/queryMultipleTablesLastData", method = HttpMethodConstants.POST)
-    @PostMapping(value = "/queryMultipleTablesLastData")
-    public JsonResult queryMultipleTablesLastData(@RequestBody InfluxDBQueryParam param) {
-        JsonResult jsonResult = JsonResult.getSuccessResult("操作成功!");
-        jsonResult.setData(influxDBService.queryMultipleTablesLastData(param));
-        return jsonResult;
-    }
-
-    /**
      * 查询数据
      *
      * @param param

@@ -252,7 +252,7 @@ public class DeviceIotdbDataService {
             if (isUseInfluxDB) {
                 try {
                     influxDBTemplate.insertBatch(influxMeasurements, influxTimes, influxFields, influxValues);
-                    log.warn("批量插入influxDB成功的数据量是：{}", deviceIds.size());
+                    log.warn("批量插入influxDB成功的数据量是：{}", influxMeasurements.size());
                 } catch (Exception e) {
                     log.error("批量插入influxDB失败", e);
                 }
@@ -263,7 +263,7 @@ public class DeviceIotdbDataService {
             if (isUseInfluxDB) {
                 try {
                     influxDBTemplate.insertBatch(influxFloorMeasurements, influxFloorTimes, influxFloorTags, influxFloorFields, influxFloorValues);
-                    log.warn("批量插入influxDB-floor成功的数据量是：{}", deviceIds.size());
+                    log.warn("批量插入influxDB-floor成功的数据量是：{}", influxFloorMeasurements.size());
                 } catch (Exception e) {
                     log.error("批量插入influxDB-floor失败", e);
                 }
