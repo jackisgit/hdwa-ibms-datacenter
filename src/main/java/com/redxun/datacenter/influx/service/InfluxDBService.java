@@ -35,6 +35,33 @@ public class InfluxDBService {
      * @return
      */
     public List<Map<String, String>> queryLastData(InfluxDBQueryParam param) {
+        processingParam(param);
+        // 拼接sql
+        StringBuilder sql = new StringBuilder();
+        sql.append("select ");
+        // 点位
+        if (param.getPointList() != null && param.getPointList().size() > 0) {
+            param.getPointList().forEach(point -> sql.append("LAST(").append(point).append(") as ").append(point).append(","));
+            //去掉最后的,
+            sql.deleteCharAt(sql.length() - 1);
+        } else if (StringUtils.isNotBlank(param.getPoint())) {
+            sql.append("LAST(").append(param.getPoint()).append(") as ").append(param.getPoint());
+        } else {
+            sql.append("LAST(*)");
+        }
+        sql.append(" from ").append(param.getProjectId()).append("_").append(param.getObjectId());
+
+        if (StringUtils.isNotBlank(param.getStartTime())) {
+            sql.append(" where time>=").append(param.getStartTime());
+        }
+        if (StringUtils.isNotBlank(param.getEndTime())) {
+            sql.append(" and time<=").append(param.getEndTime());
+        }
+        return processingData(param, sql);
+    }
+
+
+    public List<Map<String, String>> queryPushDmpData(InfluxDBQueryParam param) {
         // TODO: 2024/11/7  需要限定时间范围，开发先去掉
         //processingParam(param);
         // 拼接sql
@@ -51,10 +78,14 @@ public class InfluxDBService {
             sql.append("LAST(*)");
         }
         sql.append(" from ").append(param.getProjectId()).append("_").append(param.getObjectId());
-        sql.append(" where time>=").append(param.getStartTime());
-        sql.append(" and time<=").append(param.getEndTime());
-        log.warn("操作sql----{}", sql);
-        return processingData(param, sql);
+
+        if (StringUtils.isNotBlank(param.getStartTime())) {
+            sql.append(" where time>=").append(param.getStartTime());
+        }
+        if (StringUtils.isNotBlank(param.getEndTime())) {
+            sql.append(" and time<=").append(param.getEndTime());
+        }
+        return processingData(sql);
     }
 
 
@@ -107,7 +138,6 @@ public class InfluxDBService {
         }
 
         sql.append(" order by time ").append(param.getSortWay());
-        log.warn("操作sql----{}", sql);
         return processingData(param, sql);
     }
 
@@ -170,7 +200,6 @@ public class InfluxDBService {
         List<Map<String, String>> resList = processingData(param, sql);
         res.put("list", resList);
         res.put("total", resList.size());
-        log.warn("操作sql----{}", sql);
         return res;
     }
 
@@ -206,8 +235,20 @@ public class InfluxDBService {
             sql.append(" FILL(previous)");
         }
         sql.append(" order by time ").append(param.getSortWay());
-        log.warn("操作sql----{}", sql);
+
         return processingData(param, sql);
+    }
+
+
+    /**
+     * 查询数据操作
+     *
+     * @param stringBuilder
+     * @return
+     */
+    private List<Map<String, String>> processingData(StringBuilder stringBuilder) {
+        String sql = stringBuilder.toString();
+        return influxDBTemplate.queryData(sql);
     }
 
 
@@ -220,6 +261,7 @@ public class InfluxDBService {
      */
     private List<Map<String, String>> processingData(InfluxDBQueryParam param, StringBuilder stringBuilder) {
         String sql = stringBuilder.toString();
+        log.warn("操作sql----{}", sql);
         List<Map<String, String>> resData = influxDBTemplate.queryData(sql);
         if (resData == null || resData.size() == 0) {
             return new ArrayList<>();

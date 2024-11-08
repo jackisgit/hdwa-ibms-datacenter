@@ -23,7 +23,9 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.ThreadPoolExecutor;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.Collectors;
 
 
@@ -98,19 +100,21 @@ public class InfluxDBPushJobSyncKt extends IJobHandler {
 
                 InfluxDBQueryParam param = new InfluxDBQueryParam();
                 param.setProjectId(projectId);
-                List<String> notDataList = new ArrayList<>();
-
+                List<String> notDataList = new CopyOnWriteArrayList<>();
+                AtomicInteger count = new AtomicInteger();
+                AtomicInteger notCount = new AtomicInteger();
                 //多线程操作完后在执行后面的操作
                 CompletableFuture.allOf(deviceListJs.stream()
                         .map(infoDTO -> CompletableFuture.runAsync(() -> {
                             // 推送数据的逻辑
                             BigDataDevice bigDataDevice = influxDBPushService.perfectBaseData(infoDTO, projectId, wdProjectid, deviceTypeCodeMap, null);
                             if (bigDataDevice == null) {
+                                notCount.getAndIncrement();
                                 return;
                             }
                             //查询influxDB数据
                             param.setObjectId(infoDTO.getId());
-                            List<Map<String, String>> influxData = influxDBService.queryLastData(param);
+                            List<Map<String, String>> influxData = influxDBService.queryPushDmpData(param);
 
                             if (influxData != null && influxData.size() > 0) {
                                 JSONObject jsonData = influxDBPushService.getDmpData(projectId, infoDTO, null, influxData.get(0));
@@ -125,14 +129,15 @@ public class InfluxDBPushJobSyncKt extends IJobHandler {
                                     JSONObject jsonObject = JSONObject.parseObject(json, Feature.OrderedField);
                                     kafkaProducer.send(jsonObject);
                                     log.warn("推送DMP syncKt数据:{}", jsonObject);
+                                    count.getAndIncrement();
                                 }
                             } else {
                                 notDataList.add(infoDTO.getId());
                             }
                         }, pushDmpThreadPoolExecutor)).toArray(CompletableFuture[]::new)).join();
 
-                log.warn("广场:{},influxDB数据为空-Kt设备:{},", projectId, notDataList);
-                log.warn("+++++++++++++++++++广场:{},Kt数据上传耗时:{}秒+++++++++++++++++++", projectId, (System.currentTimeMillis() - l) / 1000.0);
+                log.warn("广场:{},influxDB数据为空-Kt对象:{},", projectId, notDataList);
+                log.warn("+++++++++++++++++++广场:{},Kt数据上传耗时:{}秒,查询到对象总数:{},设备类型不匹配的对象总数:{},缺少数据总数:{},推送DMP总数:{}+++++++++++++++++++", projectId, (System.currentTimeMillis() - l) / 1000.0, deviceListJs.size(), notCount, notDataList.size(), count);
             } catch (Exception e) {
                 log.error("广场:{},Kt数据上传异常", projectId, e);
             }
