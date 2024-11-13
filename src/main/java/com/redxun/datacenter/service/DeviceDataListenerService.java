@@ -37,10 +37,6 @@ public class DeviceDataListenerService implements CommandLineRunner {
     @Autowired
     IotdbConfig iotdbConfig;
 
-
-    @Value("${iotdb.isUse}")
-    private Boolean isUseIotDB;
-
     boolean mqttStatus = false;
 
     /**
@@ -69,10 +65,6 @@ public class DeviceDataListenerService implements CommandLineRunner {
      */
     @Override
     public void run(String... args) throws Exception {
-        if (!isUseIotDB) {
-            return;
-        }
-
         while (true) {
             List<DeviceMessage> list = new ArrayList<>();
             try {

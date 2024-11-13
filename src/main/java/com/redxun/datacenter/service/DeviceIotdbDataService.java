@@ -226,8 +226,8 @@ public class DeviceIotdbDataService {
                 }
             }
         }
-        if (deviceIds.size() > 0) {
-            if (isUseIotDB) {
+        if (isUseIotDB) {
+            if (deviceIds.size() > 0) {
                 try {
                     iotdbConfig.getSessionPool().insertRecords(deviceIds, times, measurementsList, valuesList);
                     log.warn("批量插入iotdb成功的数据量是：{}", deviceIds.size());
@@ -235,9 +235,7 @@ public class DeviceIotdbDataService {
                     log.error("批量插入iotdb失败：{}，插入的deviceIds:{},measurementsList:{},valuesList:{}", e.getMessage(), deviceIds, measurementsList, valuesList);
                 }
             }
-        }
-        if (otsDeviceIds.size() > 0) {
-            if (isUseIotDB) {
+            if (otsDeviceIds.size() > 0) {
                 try {
                     iotdbConfig.getSessionPool().insertRecords(otsDeviceIds, otsTimes, otsMeasurementsList, otsValuesList);
                     log.warn("批量插入ots-iotdb成功的数据量是：{}", otsDeviceIds.size());
@@ -248,8 +246,9 @@ public class DeviceIotdbDataService {
         }
 
         //批量插入influxdb
-        if (influxMeasurements.size() > 0) {
-            if (isUseInfluxDB) {
+        if (isUseInfluxDB) {
+            if (influxMeasurements.size() > 0) {
+
                 try {
                     influxDBTemplate.insertBatch(influxMeasurements, influxTimes, influxFields, influxValues);
                     log.warn("批量插入influxDB成功的数据量是：{}", influxMeasurements.size());
@@ -257,10 +256,8 @@ public class DeviceIotdbDataService {
                     log.error("批量插入influxDB失败", e);
                 }
             }
-        }
-        //楼层下的设备环境品质数据
-        if (influxFloorMeasurements.size() > 0) {
-            if (isUseInfluxDB) {
+            //楼层下的设备环境品质数据
+            if (influxFloorMeasurements.size() > 0) {
                 try {
                     influxDBTemplate.insertBatch(influxFloorMeasurements, influxFloorTimes, influxFloorTags, influxFloorFields, influxFloorValues);
                     log.warn("批量插入influxDB-floor成功的数据量是：{}", influxFloorMeasurements.size());
@@ -269,8 +266,6 @@ public class DeviceIotdbDataService {
                 }
             }
         }
-
-
     }
 
 
