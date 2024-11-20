@@ -4,17 +4,17 @@
     <parent>
         <groupId>com.redxun</groupId>
         <artifactId>jpaas-ibms</artifactId>
-        <version>6.7.0-SNAPSHOT</version>
+        <version>6.7.1-SNAPSHOT</version>
     </parent>
 
     <packaging>jar</packaging>
     <artifactId>hdwa-ibms-datacenter</artifactId>
-    <version>6.7.0-SNAPSHOT</version>
+    <version>6.7.1-SNAPSHOT</version>
     <description>数据收集服务</description>
     <name>hdwa-ibms-datacenter</name>
 
     <properties>
-        <revision>6.7.0-SNAPSHOT</revision>
+        <revision>6.7.1-SNAPSHOT</revision>
         <!--依赖输出目录-->
         <output.dependence.file.path>../release/lib/</output.dependence.file.path>
         <!--jar输出目录-->
@@ -37,13 +37,11 @@
         <dependency>
             <groupId>com.redxun</groupId>
             <artifactId>jpaas-common-cloud</artifactId>
-            <version>6.7.1-SNAPSHOT</version>
             <!--//获取用户主岗位-代码冲突测试-->
         </dependency>
         <dependency>
             <groupId>com.redxun</groupId>
             <artifactId>jpaas-share</artifactId>
-            <version>6.7.1-SNAPSHOT</version>
         </dependency>
 
         <dependency>
