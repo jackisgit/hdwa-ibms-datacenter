@@ -81,9 +81,9 @@ seata:
       application: seata-server
       namespace: ${nacos.namespace:local}
       server-addr: ${nacos.address:localhost:8848}
-      group : DEFAULT_GROUP
-      userName:
-      password:
+      group: DEFAULT_GROUP
+      userName: ${nacos.username:nacos}
+      password: ${nacos.password:nacos}
 
   config:
     type: nacos
@@ -92,8 +92,8 @@ seata:
       namespace: ${nacos.namespace:local}
       group: SEATA_GROUP
       cluster: default
-      userName:
-      password:
+      userName: ${nacos.username:nacos}
+      password: ${nacos.password:nacos}
       data-id: seataServer.properties
 # 普罗米修斯监控
 management:

@@ -31,17 +31,19 @@
         <dependency>
             <groupId>com.hdwa</groupId>
             <artifactId>hdwa-core-common</artifactId>
-            <version>1.0.0</version>
+            <version>1.1.0</version>
         </dependency>
         <!-- 公共实体类模块 -->
         <dependency>
             <groupId>com.redxun</groupId>
             <artifactId>jpaas-common-cloud</artifactId>
+            <version>6.7.1-SNAPSHOT</version>
             <!--//获取用户主岗位-代码冲突测试-->
         </dependency>
         <dependency>
             <groupId>com.redxun</groupId>
             <artifactId>jpaas-share</artifactId>
+            <version>6.7.1-SNAPSHOT</version>
         </dependency>
 
         <dependency>
