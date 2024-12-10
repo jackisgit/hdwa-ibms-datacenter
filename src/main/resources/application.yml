@@ -41,6 +41,7 @@ xxl-job:
     #port: 7678 #默认为 9999
 
 redxun:
+  dblog: true
   #审计日志
   #audit-log:
   #  enabled: true
@@ -144,3 +145,9 @@ spring:
       key-serializer: org.apache.kafka.common.serialization.StringSerializer
       value-serializer: org.apache.kafka.common.serialization.StringSerializer
       acks: 0
+
+
+logging:
+  level:
+    # Mapper所在包路径（如果想单独设置个别的包或者设置多个包也是可以的）
+    com.redxun.datacenter.mapper: debug
