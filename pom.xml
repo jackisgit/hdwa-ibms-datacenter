@@ -16,11 +16,11 @@
     <properties>
         <revision>6.7.1-SNAPSHOT</revision>
         <!--依赖输出目录-->
-        <output.dependence.file.path>../release/lib/</output.dependence.file.path>
+        <output.dependence.file.path>./release/lib/</output.dependence.file.path>
         <!--jar输出目录-->
-        <output.jar.file.path>../release/fastjar/</output.jar.file.path>
+        <output.jar.file.path>./release/fastjar/</output.jar.file.path>
         <!--配置文件输出目录-->
-        <output.resource.file.path>../release/conf/jpaas/user/</output.resource.file.path>
+        <output.resource.file.path>./release/conf/jpaas/user/</output.resource.file.path>
         <iotdb.version>1.1.1</iotdb.version>
         <mqttv3.version>1.2.5</mqttv3.version>
     </properties>
