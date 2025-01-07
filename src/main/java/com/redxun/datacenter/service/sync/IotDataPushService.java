@@ -11,7 +11,8 @@ import com.redxun.core.entity.DmpInParam;
 import com.redxun.core.entity.DmpResult;
 import com.redxun.core.feign.ConfigFeignClient;
 import com.redxun.core.feign.DmpFeignClient;
-import com.redxun.datacenter.config.KafkaProducer;
+import com.redxun.core.kafka.KafkaXinkeCloudProducer;
+import com.redxun.core.kafka.KafkaXinkeProducer;
 import com.redxun.datacenter.dto.ObjectInfoDTO;
 import com.redxun.datacenter.entity.BigDataDevice;
 import com.redxun.datacenter.service.DevicePointRelationService;
@@ -39,8 +40,11 @@ import java.util.stream.Collectors;
 @RefreshScope
 public class IotDataPushService {
 
-    @Autowired
-    KafkaProducer kafkaProducer;
+    @Resource
+    private KafkaXinkeProducer kafkaXinkeProducer;
+
+    @Resource
+    private KafkaXinkeCloudProducer kafkaXinkeCloudProducer;
 
     @Autowired
     private DevicePointRelationService devicePointRelationService;
@@ -64,6 +68,9 @@ public class IotDataPushService {
 
     @Value("${data.projectId}")
     private String projectIds;
+
+    @Value("${spring.kafka.xinke.producer.topics}")
+    private String topics;
 
     /***
      * @description 冷源数据同步
@@ -105,7 +112,8 @@ public class IotDataPushService {
                         if (jsonData != null && jsonData.size() > 0) {
                             bigDataDevice.setData(jsonData);
                             String json = new ObjectMapper().writeValueAsString(bigDataDevice);
-                            kafkaProducer.send(JSONObject.parseObject(json, Feature.OrderedField));
+                            kafkaXinkeProducer.send(topics, JSONObject.parseObject(json, Feature.OrderedField));
+                            kafkaXinkeCloudProducer.send(topics, JSONObject.parseObject(json, Feature.OrderedField));
                             log.warn("推送DMP syncLy数据:{}", JSONObject.parseObject(json, Feature.OrderedField));
                         }
                     }
@@ -161,7 +169,8 @@ public class IotDataPushService {
                             bigDataDevice.setData(jsonData);
                             String json = new ObjectMapper().writeValueAsString(bigDataDevice);
                             JSONObject jsonObject = JSONObject.parseObject(json, Feature.OrderedField);
-                            kafkaProducer.send(jsonObject);
+                            kafkaXinkeProducer.send(topics, jsonObject);
+                            kafkaXinkeCloudProducer.send(topics, jsonObject);
                             log.warn("推送DMP syncKt数据:{}", jsonObject);
                         }
                     }
@@ -209,7 +218,8 @@ public class IotDataPushService {
                         if (jsonData != null && jsonData.size() > 0) {
                             bigDataDevice.setData(jsonData);
                             String json = new ObjectMapper().writeValueAsString(bigDataDevice);
-                            kafkaProducer.send(JSONObject.parseObject(json, Feature.OrderedField));
+                            kafkaXinkeProducer.send(topics, JSONObject.parseObject(json, Feature.OrderedField));
+                            kafkaXinkeCloudProducer.send(topics, JSONObject.parseObject(json, Feature.OrderedField));
                             log.warn("推送DMP syncZm数据:{}", JSONObject.parseObject(json, Feature.OrderedField));
                         }
                     }
@@ -301,7 +311,8 @@ public class IotDataPushService {
                 if (jsonData != null && jsonData.size() > 0) {
                     bigDataDevice.setData(jsonData);
                     String json = new ObjectMapper().writeValueAsString(bigDataDevice);
-                    kafkaProducer.send(JSONObject.parseObject(json, Feature.OrderedField));
+                    kafkaXinkeProducer.send(topics, JSONObject.parseObject(json, Feature.OrderedField));
+                    kafkaXinkeCloudProducer.send(topics, JSONObject.parseObject(json, Feature.OrderedField));
                     log.warn("推送DMP XT{}数据: {}", msg, JSONObject.parseObject(json, Feature.OrderedField));
                 }
             }
@@ -366,7 +377,8 @@ public class IotDataPushService {
                         if (jsonData != null && jsonData.size() > 0) {
                             bigDataDevice.setData(jsonData);
                             String json = new ObjectMapper().writeValueAsString(bigDataDevice);
-                            kafkaProducer.send(JSONObject.parseObject(json, Feature.OrderedField));
+                            kafkaXinkeProducer.send(topics, JSONObject.parseObject(json, Feature.OrderedField));
+                            kafkaXinkeCloudProducer.send(topics, JSONObject.parseObject(json, Feature.OrderedField));
                             log.warn("推送DMP syncOther数据:{}", JSONObject.parseObject(json, Feature.OrderedField));
                         }
                     }
