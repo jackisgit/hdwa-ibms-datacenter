@@ -24,7 +24,7 @@ public class IotDataPushCloud {
 
     @RequestMapping("/pushDataToCloud")
     public void pushDataToCloud() {
-        log.warn("发送数据开始");
+        log.warn("发送数据开始：{}", cloudTopics);
         kafkaXinkeCloudProducer.send(cloudTopics, "testData");
         log.warn("发送数据结束");
     }
