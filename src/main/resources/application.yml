@@ -41,7 +41,6 @@ xxl-job:
     #port: 7678 #默认为 9999
 
 redxun:
-  dblog: true
   #审计日志
   #audit-log:
   #  enabled: true
@@ -123,31 +122,3 @@ spring:
           developer: ray
     stream:
       default-binder: kafka
-  kafka:
-    enable: true
-    bootstrapServers: ${kafka.bootstrapServers}
-    producer:
-      # 发生错误后，消息重发的次数。
-      retries: 2
-      #当有多个消息需要被发送到同一个分区时，生产者会把它们放在同一个批次里。该参数指定了一个批次可以使用的内存大小，按照字节数计算。
-      batch-size: 65536
-      # 设置生产者内存缓冲区的大小。
-      buffer-memory: 33554432
-      # acks=0 ： 生产者在成功写入消息之前不会等待任何来自服务器的响应。
-      # acks=1 ： 只要集群的首领节点收到消息，生产者就会收到一个来自服务器成功响应。
-      # acks=all ：只有当所有参与复制的节点全部收到消息时，生产者才会收到一个来自服务器的成功响应。
-      #      properties:
-      #        max.request.size: 50000000
-      #        security.protocol: SSL
-      #        ssl.endpoint.identification.algorithm:
-      linger-ms: 500
-      topics: ${kafka.topics}
-      key-serializer: org.apache.kafka.common.serialization.StringSerializer
-      value-serializer: org.apache.kafka.common.serialization.StringSerializer
-      acks: 0
-
-
-logging:
-  level:
-    # Mapper所在包路径（如果想单独设置个别的包或者设置多个包也是可以的）
-    com.redxun.datacenter.mapper: debug

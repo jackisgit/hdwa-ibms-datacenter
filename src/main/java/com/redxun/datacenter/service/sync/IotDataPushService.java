@@ -11,7 +11,8 @@ import com.redxun.core.entity.DmpInParam;
 import com.redxun.core.entity.DmpResult;
 import com.redxun.core.feign.ConfigFeignClient;
 import com.redxun.core.feign.DmpFeignClient;
-import com.redxun.datacenter.config.KafkaProducer;
+import com.redxun.core.kafka.KafkaXinkeCloudProducer;
+import com.redxun.core.kafka.KafkaXinkeProducer;
 import com.redxun.datacenter.dto.ObjectInfoDTO;
 import com.redxun.datacenter.entity.BigDataDevice;
 import com.redxun.datacenter.service.DevicePointRelationService;
@@ -39,8 +40,11 @@ import java.util.stream.Collectors;
 @RefreshScope
 public class IotDataPushService {
 
-    @Autowired
-    KafkaProducer kafkaProducer;
+    @Resource
+    private KafkaXinkeProducer kafkaXinkeProducer;
+
+    @Resource
+    private KafkaXinkeCloudProducer kafkaXinkeCloudProducer;
 
     @Autowired
     private DevicePointRelationService devicePointRelationService;
@@ -65,14 +69,36 @@ public class IotDataPushService {
     @Value("${data.projectId}")
     private String projectIds;
 
+    @Value("${spring.kafka.xinke.producer.topics}")
+    private String topics;
+
+    @Value("${spring.kafka.xinke.cloud.producer.topics}")
+    private String cloudTopics;
+
+    @Autowired
+    RedisTemplate<String, String> redisTemplateString;
+
     /***
      * @description 冷源数据同步
      * @throws Exception
      */
     public void syncLy() {
+        // 查询是否打印日志
+        boolean isPrint = false;
+        try {
+            String value = redisTemplateString.opsForValue().get("pushDmpData-Ly");
+            if (StringUtils.isNotBlank(value)) {
+                 isPrint = "true".equals(value);
+            }
+        } catch (Exception e) {
+            log.error("查询日志打印状态失败", e);
+        }
+        boolean finalIsPrint = isPrint;
+
         Map<String, String> deviceTypeCodeMap = devicePointRelationService.deviceTypeCodeMap();
         //获取项目id
         Map<String, String> projectMap = configFeignClient.getProjectRelationMap();
+
         projectMap.forEach((projectId, wdProjectid) -> {
             dmpThreadPoolExecutor.execute(() -> {
                 long l = System.currentTimeMillis();
@@ -96,6 +122,8 @@ public class IotDataPushService {
                     List<ObjectInfoDTO> deviceList = this.queryEquipByClassCode(groupCode, projectId, "ACCC");
                     log.warn("广场:{},获取Ly设备数据:{}", projectId, JSONObject.toJSONString(deviceList.stream().map(ObjectInfoDTO::getId).collect(Collectors.toList())));
 
+                    int count = 0;
+                    int count2 = 0;
                     for (ObjectInfoDTO infoDTO : deviceList) {
                         BigDataDevice bigDataDevice = perfectBaseData(infoDTO, projectId, wdProjectid, deviceTypeCodeMap, null);
                         if (bigDataDevice == null) {
@@ -105,11 +133,16 @@ public class IotDataPushService {
                         if (jsonData != null && jsonData.size() > 0) {
                             bigDataDevice.setData(jsonData);
                             String json = new ObjectMapper().writeValueAsString(bigDataDevice);
-                            kafkaProducer.send(JSONObject.parseObject(json, Feature.OrderedField));
-                            log.warn("推送DMP syncLy数据:{}", JSONObject.parseObject(json, Feature.OrderedField));
+                            count++;
+                            kafkaXinkeProducer.send(topics, JSONObject.parseObject(json, Feature.OrderedField));
+                            kafkaXinkeCloudProducer.send(cloudTopics, JSONObject.parseObject(json, Feature.OrderedField));
+                            if (finalIsPrint) {
+                                log.warn("推送DMP syncLy数据:{}", JSONObject.parseObject(json, Feature.OrderedField));
+                            }
+                            count2++;
                         }
                     }
-                    log.warn("+++++++++++++++++++广场:{},Ly数据上传耗时:{}秒+++++++++++++++++++", projectId, (System.currentTimeMillis() - l) / 1000.0);
+                    log.warn("+++++++++++++++++++广场:{},Ly数据上传耗时:{}秒,预计发送数据:{},发送成功数据:{}+++++++++++++++++++", projectId, (System.currentTimeMillis() - l) / 1000.0, count, count2);
                 } catch (Exception e) {
                     log.error("广场:{},Ly数据上传异常", projectId, e);
                 }
@@ -122,6 +155,18 @@ public class IotDataPushService {
      * @throws Exception
      */
     public void syncKt() {
+        // 查询是否打印日志
+        boolean isPrint = false;
+        try {
+            String value = redisTemplateString.opsForValue().get("pushDmpData-Kt");
+            if (StringUtils.isNotBlank(value)) {
+                isPrint = "true".equals(value);
+            }
+        } catch (Exception e) {
+            log.error("查询日志打印状态失败", e);
+        }
+        boolean finalIsPrint = isPrint;
+
         Map<String, String> deviceTypeCodeMap = devicePointRelationService.deviceTypeCodeMap();
         //获取项目id
         Map<String, String> projectMap = configFeignClient.getProjectRelationMap();
@@ -151,6 +196,8 @@ public class IotDataPushService {
 
                     log.warn("广场:{},获取Kt设备数据:{}", projectId, JSONObject.toJSONString(deviceListJs.stream().map(ObjectInfoDTO::getId).collect(Collectors.toList())));
 
+                    int count = 0;
+                    int count2 = 0;
                     for (ObjectInfoDTO infoDTO : deviceListJs) {
                         BigDataDevice bigDataDevice = perfectBaseData(infoDTO, projectId, wdProjectid, deviceTypeCodeMap, null);
                         if (bigDataDevice == null) {
@@ -161,11 +208,16 @@ public class IotDataPushService {
                             bigDataDevice.setData(jsonData);
                             String json = new ObjectMapper().writeValueAsString(bigDataDevice);
                             JSONObject jsonObject = JSONObject.parseObject(json, Feature.OrderedField);
-                            kafkaProducer.send(jsonObject);
-                            log.warn("推送DMP syncKt数据:{}", jsonObject);
+                            count++;
+                            kafkaXinkeProducer.send(topics, jsonObject);
+                            kafkaXinkeCloudProducer.send(cloudTopics, jsonObject);
+                            if (finalIsPrint) {
+                                log.warn("推送DMP syncKt数据:{}", jsonObject);
+                            }
+                            count2++;
                         }
                     }
-                    log.warn("+++++++++++++++++++广场:{},Kt数据上传耗时:{}秒+++++++++++++++++++", projectId, (System.currentTimeMillis() - l) / 1000.0);
+                    log.warn("+++++++++++++++++++广场:{},Kt数据上传耗时:{}秒,预计发送数据:{},发送成功数据:{}+++++++++++++++++++", projectId, (System.currentTimeMillis() - l) / 1000.0, count, count2);
                 } catch (Exception e) {
                     log.error("广场:{},Kt数据上传异常", projectId, e);
                 }
@@ -178,6 +230,18 @@ public class IotDataPushService {
      * @throws Exception
      */
     public void syncZm() {
+        // 查询是否打印日志
+        boolean isPrint = false;
+        try {
+            String value = redisTemplateString.opsForValue().get("pushDmpData-Zm");
+            if (StringUtils.isNotBlank(value)) {
+                 isPrint = "true".equals(value);
+            }
+        } catch (Exception e) {
+            log.error("查询日志打印状态失败", e);
+        }
+        boolean finalIsPrint = isPrint;
+
         Map<String, String> deviceTypeCodeMap = devicePointRelationService.deviceTypeCodeMap();
         //获取项目id
         Map<String, String> projectMap = configFeignClient.getProjectRelationMap();
@@ -199,7 +263,8 @@ public class IotDataPushService {
                     List<ObjectInfoDTO> deviceListYjzm = this.queryEquipByClassCode(groupCode, projectId, "SEYJ");
                     deviceListZm.addAll(deviceListYjzm);
                     log.warn("广场:{},获取Zm设备数据:{}", projectId, JSONObject.toJSONString(deviceListZm.stream().map(ObjectInfoDTO::getId).collect(Collectors.toList())));
-
+                    int count = 0;
+                    int count2 = 0;
                     for (ObjectInfoDTO infoDTO : deviceListZm) {
                         BigDataDevice bigDataDevice = perfectBaseData(infoDTO, projectId, wdProjectid, deviceTypeCodeMap, null);
                         if (bigDataDevice == null) {
@@ -209,11 +274,16 @@ public class IotDataPushService {
                         if (jsonData != null && jsonData.size() > 0) {
                             bigDataDevice.setData(jsonData);
                             String json = new ObjectMapper().writeValueAsString(bigDataDevice);
-                            kafkaProducer.send(JSONObject.parseObject(json, Feature.OrderedField));
-                            log.warn("推送DMP syncZm数据:{}", JSONObject.parseObject(json, Feature.OrderedField));
+                            count++;
+                            kafkaXinkeProducer.send(topics, JSONObject.parseObject(json, Feature.OrderedField));
+                            kafkaXinkeCloudProducer.send(cloudTopics, JSONObject.parseObject(json, Feature.OrderedField));
+                            if (finalIsPrint) {
+                                log.warn("推送DMP syncZm数据:{}", JSONObject.parseObject(json, Feature.OrderedField));
+                            }
+                            count2++;
                         }
                     }
-                    log.warn("+++++++++++++++++++广场:{},Zm数据上传耗时:{}秒+++++++++++++++++++", projectId, (System.currentTimeMillis() - l) / 1000.0);
+                    log.warn("+++++++++++++++++++广场:{},Zm数据上传耗时:{}秒,预计发送数据:{},发送成功数据:{}+++++++++++++++++++", projectId, (System.currentTimeMillis() - l) / 1000.0, count, count2);
                 } catch (Exception e) {
                     log.error("广场:{},Zm数据上传异常", projectId, e);
                 }
@@ -255,7 +325,6 @@ public class IotDataPushService {
                 sendXt(projectId, wdProjectid, "WSDW", "慧云给排水系统", "HYWSD", objectDataMap);
                 //客流
                 sendXt(projectId, wdProjectid, "WEPM", "慧云客流统计系统", "HYPFS", objectDataMap);
-
                 //公共照明
                 sendXt(projectId, wdProjectid, "SELT", "慧云公共照明系统", "HYPL", objectDataMap);
                 //夜景照明
@@ -290,6 +359,18 @@ public class IotDataPushService {
      * @param objectDataMap 设备点位数据
      */
     private void sendXt(String projectId, String wdProjectId, String deviceCode, String msg, String deviceType, Map<String, Map<String, String>> objectDataMap) {
+        // 查询是否打印日志
+        boolean isPrint = false;
+        try {
+            String value = redisTemplateString.opsForValue().get("pushDmpData-Ly");
+            if (StringUtils.isNotBlank(value)) {
+                isPrint = "true".equals(value);
+            }
+        } catch (Exception e) {
+            log.error("查询日志打印状态失败", e);
+        }
+        boolean finalIsPrint = isPrint;
+
         try {
             List<ObjectInfoDTO> objectInfoDTOList = querySubSystemList(groupCode, projectId, deviceCode);
             for (ObjectInfoDTO infoDTO : objectInfoDTOList) {
@@ -301,8 +382,11 @@ public class IotDataPushService {
                 if (jsonData != null && jsonData.size() > 0) {
                     bigDataDevice.setData(jsonData);
                     String json = new ObjectMapper().writeValueAsString(bigDataDevice);
-                    kafkaProducer.send(JSONObject.parseObject(json, Feature.OrderedField));
-                    log.warn("推送DMP XT{}数据: {}", msg, JSONObject.parseObject(json, Feature.OrderedField));
+                    kafkaXinkeProducer.send(topics, JSONObject.parseObject(json, Feature.OrderedField));
+                    kafkaXinkeCloudProducer.send(cloudTopics, JSONObject.parseObject(json, Feature.OrderedField));
+                    if (finalIsPrint) {
+                        log.warn("推送DMP XT{}数据: {}", msg, JSONObject.parseObject(json, Feature.OrderedField));
+                    }
                 }
             }
         } catch (Exception e) {
@@ -315,6 +399,18 @@ public class IotDataPushService {
      * @throws Exception
      */
     public void syncOther() {
+        // 查询是否打印日志
+        boolean isPrint = false;
+        try {
+            String value = redisTemplateString.opsForValue().get("pushDmpData-Other");
+            if (StringUtils.isNotBlank(value)) {
+                 isPrint = "true".equals(value);
+            }
+        } catch (Exception e) {
+            log.error("查询日志打印状态失败", e);
+        }
+        boolean finalIsPrint = isPrint;
+
         Map<String, String> deviceTypeCodeMap = devicePointRelationService.deviceTypeCodeMap();
         //获取项目id
         Map<String, String> projectMap = configFeignClient.getProjectRelationMap();
@@ -356,7 +452,8 @@ public class IotDataPushService {
 
                     List<ObjectInfoDTO> deviceListPdjk = this.queryEquipByClassCode(groupCode, projectId, "SETD");
                     deviceList.addAll(deviceListPdjk);
-
+                    int count = 0;
+                    int count2 = 0;
                     for (ObjectInfoDTO infoDTO : deviceList) {
                         BigDataDevice bigDataDevice = perfectBaseData(infoDTO, projectId, wdProjectid, deviceTypeCodeMap, null);
                         if (bigDataDevice == null) {
@@ -366,34 +463,22 @@ public class IotDataPushService {
                         if (jsonData != null && jsonData.size() > 0) {
                             bigDataDevice.setData(jsonData);
                             String json = new ObjectMapper().writeValueAsString(bigDataDevice);
-                            kafkaProducer.send(JSONObject.parseObject(json, Feature.OrderedField));
-                            log.warn("推送DMP syncOther数据:{}", JSONObject.parseObject(json, Feature.OrderedField));
+                            count++;
+                            kafkaXinkeProducer.send(topics, JSONObject.parseObject(json, Feature.OrderedField));
+                            kafkaXinkeCloudProducer.send(cloudTopics, JSONObject.parseObject(json, Feature.OrderedField));
+                            if (finalIsPrint) {
+                                log.warn("推送DMP syncOther数据:{}", JSONObject.parseObject(json, Feature.OrderedField));
+                            }
+                            count2++;
                         }
                     }
-                    log.warn("+++++++++++++++++++广场:{},Other数据上传耗时:{}秒+++++++++++++++++++", projectId, (System.currentTimeMillis() - l) / 1000.0);
+                    log.warn("+++++++++++++++++++广场:{},Other数据上传耗时:{}秒,预计发送数据:{},发送成功数据:{}+++++++++++++++++++", projectId, (System.currentTimeMillis() - l) / 1000.0, count, count2);
                 } catch (Exception e) {
                     log.error("广场:{},Other数据上传异常", projectId, e);
                 }
             });
         });
     }
-
-
-//    private JSONObject querySubSystem(String groupCode, String projectId, String classCode) throws Exception {
-//        DmpInParam param = new DmpInParam();
-//        param.setGroupCode(groupCode);
-//        param.setProjectId(projectId);
-//        param.setClassCode(classCode);
-//        DmpResult<JSONArray> dmpResult = dmpFeignClient.listObjectDataFeign(param);
-//        if (dmpResult != null && !CollectionUtils.isEmpty(dmpResult.getData())) {
-//            log.warn("查询DMP获取设备系统信息,项目id:{},返回结果:{}", projectId, dmpResult);
-//            return dmpResult.getData().getJSONObject(0);
-//        }
-//        return null;
-//        String result = "{\"classCode\":\"WSDW\",\"manualAutoSet\":\"manualAutoSet_WSDW_ef17ec2e-903\",\"updateTime\":1690163376000,\"localId\":\"WSDW\",\"virtualInfoCodes\":[],\"grouping\":1,\"ibmsxianshimingcheng\":\"给水\",\"valid\":1,\"localName\":\"给水\",\"createTime\":1690163376000,\"name\":\"系统-FW2R2\",\"ibmsxianshibianma\":\"WSDW\",\"id\":\"Sy33060400508e948743fb4647df9d13aa0fef17ec2e\",\"objType\":\"system\",\"projectId\":\"Pj3306040050\"}";
-//        return JSONObject.parseObject(result);
-//    }
-
 
     private List<ObjectInfoDTO> querySubSystemList(String groupCode, String projectId, String classCode) {
         List<ObjectInfoDTO> result = new ArrayList<>();

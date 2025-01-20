@@ -4,19 +4,21 @@ import com.alibaba.fastjson.JSONObject;
 import com.alibaba.fastjson.parser.Feature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.redxun.core.feign.ConfigFeignClient;
-import com.redxun.datacenter.config.KafkaProducer;
+import com.redxun.core.kafka.KafkaXinkeCloudProducer;
+import com.redxun.core.kafka.KafkaXinkeProducer;
 import com.redxun.datacenter.dto.ObjectInfoDTO;
 import com.redxun.datacenter.entity.BigDataDevice;
 import com.redxun.datacenter.influx.config.Constant;
 import com.redxun.datacenter.influx.entity.InfluxDBQueryParam;
 import com.redxun.datacenter.influx.service.InfluxDBService;
-import com.redxun.datacenter.service.DevicePointRelationService;
 import com.xxl.job.core.handler.IJobHandler;
 import com.xxl.job.core.handler.annotation.XxlJob;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.cloud.context.config.annotation.RefreshScope;
+import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
@@ -35,7 +37,11 @@ import java.util.concurrent.ThreadPoolExecutor;
 public class InfluxDBPushJobSyncXt extends IJobHandler {
 
     @Autowired
-    private KafkaProducer kafkaProducer;
+    private KafkaXinkeProducer kafkaXinkeProducer;
+
+    @Autowired
+    private KafkaXinkeCloudProducer kafkaXinkeCloudProducer;
+
 
     @Autowired
     private ConfigFeignClient configFeignClient;
@@ -48,6 +54,15 @@ public class InfluxDBPushJobSyncXt extends IJobHandler {
 
     @Autowired
     private InfluxDBPushService influxDBPushService;
+
+    @Value("${spring.kafka.xinke.producer.topics}")
+    private String topics;
+
+    @Value("${spring.kafka.xinke.cloud.producer.topics}")
+    private String cloudTopics;
+
+    @Autowired
+    RedisTemplate<String, String> redisTemplateString;
 
     @Value("${data.projectId}")
     private String projectIds;
@@ -124,6 +139,17 @@ public class InfluxDBPushJobSyncXt extends IJobHandler {
      * @param deviceType 信科子系统编码
      */
     public void sendXt(String projectId, String wdProjectId, String deviceCode, String msg, String deviceType) {
+        // 查询是否打印日志
+        boolean isPrint = false;
+        try {
+            String value = redisTemplateString.opsForValue().get("pushDmpData-Ly");
+            if (StringUtils.isNotBlank(value)) {
+                isPrint = "true".equals(value);
+            }
+        } catch (Exception e) {
+            log.error("查询日志打印状态失败", e);
+        }
+        boolean finalIsPrint = isPrint;
         try {
             List<ObjectInfoDTO> objectInfoDTOList = influxDBPushService.querySubSystemList(Constant.GROUP_CODE, projectId, deviceCode);
 
@@ -146,8 +172,11 @@ public class InfluxDBPushJobSyncXt extends IJobHandler {
                         bigDataDevice.setData(jsonData);
                         String json = new ObjectMapper().writeValueAsString(bigDataDevice);
                         JSONObject jsonObject = JSONObject.parseObject(json, Feature.OrderedField);
-                        kafkaProducer.send(jsonObject);
-                        log.warn("推送DMP syncXt数据:{}-{}", msg, jsonObject);
+                        kafkaXinkeProducer.send(topics, jsonObject);
+                        kafkaXinkeCloudProducer.send(cloudTopics, jsonObject);
+                        if (finalIsPrint) {
+                            log.warn("推送DMP XT{}数据: {}", msg, JSONObject.parseObject(json, Feature.OrderedField));
+                        }
                     }
                 } else {
                     log.warn("广场:{},influxDB数据为空-Xt设备:{}", projectId, infoDTO.getId());

@@ -5,7 +5,8 @@ import com.alibaba.fastjson.parser.Feature;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.redxun.core.feign.ConfigFeignClient;
-import com.redxun.datacenter.config.KafkaProducer;
+import com.redxun.core.kafka.KafkaXinkeCloudProducer;
+import com.redxun.core.kafka.KafkaXinkeProducer;
 import com.redxun.datacenter.dto.ObjectInfoDTO;
 import com.redxun.datacenter.entity.BigDataDevice;
 import com.redxun.datacenter.influx.config.Constant;
@@ -15,12 +16,13 @@ import com.redxun.datacenter.service.DevicePointRelationService;
 import com.xxl.job.core.handler.IJobHandler;
 import com.xxl.job.core.handler.annotation.XxlJob;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.cloud.context.config.annotation.RefreshScope;
+import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Component;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.CompletableFuture;
@@ -41,7 +43,11 @@ import java.util.stream.Collectors;
 public class InfluxDBPushJobSyncLy extends IJobHandler {
 
     @Autowired
-    private KafkaProducer kafkaProducer;
+    private KafkaXinkeProducer kafkaXinkeProducer;
+
+    @Autowired
+    private KafkaXinkeCloudProducer kafkaXinkeCloudProducer;
+
 
     @Autowired
     private DevicePointRelationService devicePointRelationService;
@@ -67,6 +73,14 @@ public class InfluxDBPushJobSyncLy extends IJobHandler {
     @Value("${data.projectId}")
     private String projectIds;
 
+    @Value("${spring.kafka.xinke.producer.topics}")
+    private String topics;
+
+    @Value("${spring.kafka.xinke.cloud.producer.topics}")
+    private String cloudTopics;
+
+    @Autowired
+    RedisTemplate<String, String> redisTemplateString;
 
     @XxlJob("influxDBSyncLy")
     @Override
@@ -80,6 +94,17 @@ public class InfluxDBPushJobSyncLy extends IJobHandler {
      * @throws Exception
      */
     public void syncLy() {
+        // 查询是否打印日志
+        boolean isPrint = false;
+        try {
+            String value = redisTemplateString.opsForValue().get("pushDmpData-Ly");
+            if (StringUtils.isNotBlank(value)) {
+                isPrint = "true".equals(value);
+            }
+        } catch (Exception e) {
+            log.error("查询日志打印状态失败", e);
+        }
+        boolean finalIsPrint = isPrint;
         Map<String, String> deviceTypeCodeMap = devicePointRelationService.deviceTypeCodeMap();
         //获取项目id
         Map<String, String> projectMap = configFeignClient.getProjectRelationMap();
@@ -130,8 +155,11 @@ public class InfluxDBPushJobSyncLy extends IJobHandler {
                                             throw new RuntimeException(e);
                                         }
                                         JSONObject jsonObject = JSONObject.parseObject(json, Feature.OrderedField);
-                                        kafkaProducer.send(jsonObject);
-                                        log.warn("推送DMP syncLy数据:{}", jsonObject);
+                                        kafkaXinkeProducer.send(topics, jsonObject);
+                                        kafkaXinkeCloudProducer.send(cloudTopics, jsonObject);
+                                        if (finalIsPrint) {
+                                            log.warn("推送DMP syncLy数据:{}", jsonObject);
+                                        }
                                         count.getAndIncrement();
                                     }
                                 } else {
