@@ -80,7 +80,7 @@ public class InfluxDBPushJobSyncOther extends IJobHandler {
     private String cloudTopics;
 
     @Autowired
-    RedisTemplate<String, String> redisTemplateString;
+    private RedisTemplate<String, String> redisTemplateString;
 
     @XxlJob("influxDBSyncOther")
     @Override
@@ -172,10 +172,10 @@ public class InfluxDBPushJobSyncOther extends IJobHandler {
                                             throw new RuntimeException(e);
                                         }
                                         JSONObject jsonObject = JSONObject.parseObject(json, Feature.OrderedField);
-                                        kafkaXinkeProducer.send(topics, JSONObject.parseObject(json, Feature.OrderedField));
-                                        kafkaXinkeCloudProducer.send(cloudTopics, JSONObject.parseObject(json, Feature.OrderedField));
+                                        kafkaXinkeProducer.send(topics, jsonObject);
+                                        kafkaXinkeCloudProducer.send(cloudTopics, jsonObject);
                                         if (finalIsPrint) {
-                                            log.warn("推送DMP syncOther数据:{}", JSONObject.parseObject(json, Feature.OrderedField));
+                                            log.warn("推送DMP syncOther数据:{}", jsonObject);
                                         }
                                         count.getAndIncrement();
                                     }

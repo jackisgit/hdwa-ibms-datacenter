@@ -39,6 +39,9 @@ public class InfluxDBPushService {
     @Autowired
     private RedisTemplate redisTemplate;
 
+    @Autowired
+    private RedisTemplate<String, String> redisTemplateString;
+
 
     /**
      * 查询子系统下的设备
@@ -81,6 +84,16 @@ public class InfluxDBPushService {
      * @return
      */
     public List<ObjectInfoDTO> queryEquipByClassCode(String groupCode, String projectId, String classCode) {
+        // 查询是否打印日志
+        boolean isPrint = false;
+        try {
+            String value = redisTemplateString.opsForValue().get("pushDmpData-showDMPData");
+            if (StringUtils.isNotBlank(value)) {
+                isPrint = "true".equals(value);
+            }
+        } catch (Exception e) {
+            log.error("查询日志打印状态失败", e);
+        }
         List<ObjectInfoDTO> result = new ArrayList<>();
         DmpInParam dmpInParam = new DmpInParam();
         dmpInParam.setGroupCode(groupCode);
@@ -91,8 +104,11 @@ public class InfluxDBPushService {
         condition.put("criteria", criteria);
         dmpInParam.setCondition(condition);
         DmpResult<JSONArray> dmpResult = dmpFeignClient.listObjectDataFeign(dmpInParam);
-        log.warn("广场:{},classCode:{},DMP返回数据:{}", projectId, classCode, JSONObject.toJSONString(dmpResult));
-
+        if (isPrint) {
+            log.warn("广场:{},classCode:{},DMP返回数据:{}", projectId, classCode, JSONObject.toJSONString(dmpResult));
+        } else {
+            log.warn("广场:{},classCode:{},DMP返回数据:{}", projectId, classCode, dmpResult.getData().size());
+        }
         if (dmpResult != null && !CollectionUtils.isEmpty(dmpResult.getData())) {
             JSONArray objArr = dmpResult.getData();
             for (int i = 0; i < objArr.size(); i++) {
@@ -105,8 +121,11 @@ public class InfluxDBPushService {
                 result.addAll(changeToObjectInfoDTOList(dmpFeignClient.listObjectDataFeign(dmpInParam)));
             }
         }
-        log.warn("广场:{},classCode:{},DMP返回数据1:{}", projectId, classCode, JSONObject.toJSONString(result));
-
+        if (isPrint) {
+            log.warn("广场:{},classCode:{},DMP返回数据1:{}", projectId, classCode, JSONObject.toJSONString(result));
+        } else {
+            log.warn("广场:{},classCode:{},DMP返回数据1:{}", projectId, classCode, result.size());
+        }
         return result;
     }
 
