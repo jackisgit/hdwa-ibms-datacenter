@@ -37,7 +37,7 @@ public class InfluxDBService {
     public List<Map<String, String>> queryLastData(InfluxDBQueryParam param) {
         processingParam(param);
         // 拼接sql
-        StringBuilder sql = new StringBuilder();
+        StringBuffer sql = new StringBuffer();
         sql.append("select ");
         // 点位
         if (param.getPointList() != null && param.getPointList().size() > 0) {
@@ -70,7 +70,7 @@ public class InfluxDBService {
         // TODO: 2024/11/7  需要限定时间范围，开发先去掉
         processingParam(param);
         // 拼接sql
-        StringBuilder sql = new StringBuilder();
+        StringBuffer sql = new StringBuffer();
         sql.append("select ");
         // 点位
         if (param.getPointList() != null && param.getPointList().size() > 0) {
@@ -103,7 +103,7 @@ public class InfluxDBService {
     public List<Map<String, String>> queryData(InfluxDBQueryParam param) {
         processingParam(param);
         // 拼接sql
-        StringBuilder sql = new StringBuilder();
+        StringBuffer sql = new StringBuffer();
         sql.append("select ");
 
         // 点位
@@ -156,7 +156,7 @@ public class InfluxDBService {
     public Map<String, Object> queryDataPage(InfluxDBQueryPageParam param) {
         processingParam(param);
         // 拼接sql
-        StringBuilder sql = new StringBuilder();
+        StringBuffer sql = new StringBuffer();
         sql.append("select ");
         // 点位
         if (param.getQueryType() == 1) {
@@ -218,7 +218,7 @@ public class InfluxDBService {
     public List<Map<String, String>> queryDataAvgGroupByTime(InfluxDBQueryParam param) {
         processingParam(param);
         // 拼接sql
-        StringBuilder sql = new StringBuilder();
+        StringBuffer sql = new StringBuffer();
         sql.append("select ");
 
         if (param.getPointList() != null && param.getPointList().size() > 0) {
@@ -248,11 +248,11 @@ public class InfluxDBService {
     /**
      * 查询数据操作
      *
-     * @param stringBuilder
+     * @param StringBuffer
      * @return
      */
-    private List<Map<String, String>> processingData(StringBuilder stringBuilder) {
-        String sql = stringBuilder.toString();
+    private List<Map<String, String>> processingData(StringBuffer StringBuffer) {
+        String sql = StringBuffer.toString();
         return influxDBTemplate.queryData(sql);
     }
 
@@ -261,11 +261,11 @@ public class InfluxDBService {
      * 查询数据操作
      *
      * @param param
-     * @param stringBuilder
+     * @param StringBuffer
      * @return
      */
-    private List<Map<String, String>> processingData(InfluxDBQueryParam param, StringBuilder stringBuilder) {
-        String sql = stringBuilder.toString();
+    private List<Map<String, String>> processingData(InfluxDBQueryParam param, StringBuffer StringBuffer) {
+        String sql = StringBuffer.toString();
         log.warn("操作sql----{}", sql);
         List<Map<String, String>> resData = influxDBTemplate.queryData(sql);
         if (resData == null || resData.size() == 0) {
