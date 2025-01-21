@@ -123,7 +123,11 @@ public class InfluxDBPushJobSyncLy extends IJobHandler {
 
                     //获取冷源下所有设备
                     List<ObjectInfoDTO> deviceList = influxDBPushService.queryEquipByClassCode(Constant.GROUP_CODE, projectId, "ACCC");
-                    log.warn("广场:{},获取Ly设备数据:{}", projectId, JSONObject.toJSONString(deviceList.stream().map(ObjectInfoDTO::getId).collect(Collectors.toList())));
+                    if (finalIsPrint) {
+                        log.warn("广场:{},获取Ly设备数据:{}", projectId, JSONObject.toJSONString(deviceList.stream().map(ObjectInfoDTO::getId).collect(Collectors.toList())));
+                    } else {
+                        log.warn("广场:{},获取Ly设备数据:{}", projectId, deviceList.size());
+                    }
 
                     InfluxDBQueryParam param = new InfluxDBQueryParam();
                     param.setProjectId(projectId);

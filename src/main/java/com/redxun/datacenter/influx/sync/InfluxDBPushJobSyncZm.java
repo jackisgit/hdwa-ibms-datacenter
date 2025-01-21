@@ -122,7 +122,11 @@ public class InfluxDBPushJobSyncZm extends IJobHandler {
                     List<ObjectInfoDTO> deviceListZm = influxDBPushService.queryEquipByClassCode(Constant.GROUP_CODE, projectId, "SELT");
                     List<ObjectInfoDTO> deviceListYjzm = influxDBPushService.queryEquipByClassCode(Constant.GROUP_CODE, projectId, "SEYJ");
                     deviceListZm.addAll(deviceListYjzm);
-                    log.warn("广场:{},获取Zm设备数据:{}", projectId, JSONObject.toJSONString(deviceListZm.stream().map(ObjectInfoDTO::getId).collect(Collectors.toList())));
+                    if (finalIsPrint) {
+                        log.warn("广场:{},获取Zm设备数据:{}", projectId, JSONObject.toJSONString(deviceListZm.stream().map(ObjectInfoDTO::getId).collect(Collectors.toList())));
+                    } else {
+                        log.warn("广场:{},获取Zm设备数据:{}", projectId, deviceListZm.size());
+                    }
 
                     InfluxDBQueryParam param = new InfluxDBQueryParam();
                     param.setProjectId(projectId);

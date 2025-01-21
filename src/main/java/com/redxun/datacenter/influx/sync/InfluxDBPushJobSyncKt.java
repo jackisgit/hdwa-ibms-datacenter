@@ -121,9 +121,11 @@ public class InfluxDBPushJobSyncKt extends IJobHandler {
                 deviceListJs.addAll(deviceListDdc);
                 deviceListJs.addAll(deviceListHjpz);
                 deviceListJs.addAll(deviceListKtmd);
-
-                log.warn("广场:{},获取Kt设备数据:{}", projectId, JSONObject.toJSONString(deviceListJs.stream().map(ObjectInfoDTO::getId).collect(Collectors.toList())));
-
+                if (finalIsPrint) {
+                    log.warn("广场:{},获取Kt设备数据:{}", projectId, JSONObject.toJSONString(deviceListJs.stream().map(ObjectInfoDTO::getId).collect(Collectors.toList())));
+                } else {
+                    log.warn("广场:{},获取Kt设备数据:{}", projectId, deviceListJs.size());
+                }
                 InfluxDBQueryParam param = new InfluxDBQueryParam();
                 param.setProjectId(projectId);
                 List<String> notDataList = new CopyOnWriteArrayList<>();

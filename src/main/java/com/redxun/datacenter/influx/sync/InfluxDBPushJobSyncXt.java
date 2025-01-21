@@ -24,6 +24,7 @@ import org.springframework.stereotype.Component;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ThreadPoolExecutor;
+import java.util.stream.Collectors;
 
 
 /**
@@ -152,7 +153,11 @@ public class InfluxDBPushJobSyncXt extends IJobHandler {
         boolean finalIsPrint = isPrint;
         try {
             List<ObjectInfoDTO> objectInfoDTOList = influxDBPushService.querySubSystemList(Constant.GROUP_CODE, projectId, deviceCode);
-
+            if (finalIsPrint) {
+                log.warn("广场:{},获取Xt设备数据:{}", projectId, JSONObject.toJSONString(objectInfoDTOList.stream().map(ObjectInfoDTO::getId).collect(Collectors.toList())));
+            } else {
+                log.warn("广场:{},获取Xt设备数据:{}", projectId, objectInfoDTOList.size());
+            }
             InfluxDBQueryParam param = new InfluxDBQueryParam();
             param.setProjectId(projectId);
 

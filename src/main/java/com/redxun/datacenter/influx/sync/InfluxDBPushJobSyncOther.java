@@ -30,6 +30,7 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.ThreadPoolExecutor;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.stream.Collectors;
 
 
 /**
@@ -143,6 +144,11 @@ public class InfluxDBPushJobSyncOther extends IJobHandler {
                     List<ObjectInfoDTO> deviceListPdjk = influxDBPushService.queryEquipByClassCode(Constant.GROUP_CODE, projectId, "SETD");
                     deviceList.addAll(deviceListPdjk);
 
+                    if (finalIsPrint) {
+                        log.warn("广场:{},获取Other设备数据:{}", projectId, JSONObject.toJSONString(deviceList.stream().map(ObjectInfoDTO::getId).collect(Collectors.toList())));
+                    } else {
+                        log.warn("广场:{},获取Other设备数据:{}", projectId, deviceList.size());
+                    }
                     InfluxDBQueryParam param = new InfluxDBQueryParam();
                     param.setProjectId(projectId);
                     List<String> notDataList = new CopyOnWriteArrayList<>();
