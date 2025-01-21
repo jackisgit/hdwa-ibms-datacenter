@@ -105,9 +105,9 @@ public class InfluxDBPushService {
         dmpInParam.setCondition(condition);
         DmpResult<JSONArray> dmpResult = dmpFeignClient.listObjectDataFeign(dmpInParam);
         if (isPrint) {
-            log.warn("广场:{},classCode:{},DMP返回数据:{}", projectId, classCode, JSONObject.toJSONString(dmpResult));
+            log.warn("广场:{},classCode:{},DMP返回-系统数据:{}", projectId, classCode, JSONObject.toJSONString(dmpResult));
         } else {
-            log.warn("广场:{},classCode:{},DMP返回数据:{}", projectId, classCode, dmpResult.getData().size());
+            log.warn("广场:{},classCode:{},DMP返回-系统数据:{}", projectId, classCode, dmpResult.getData().size());
         }
         if (dmpResult != null && !CollectionUtils.isEmpty(dmpResult.getData())) {
             JSONArray objArr = dmpResult.getData();
@@ -122,9 +122,9 @@ public class InfluxDBPushService {
             }
         }
         if (isPrint) {
-            log.warn("广场:{},classCode:{},DMP返回数据1:{}", projectId, classCode, JSONObject.toJSONString(result));
+            log.warn("广场:{},classCode:{},DMP返回-设备数据:{}", projectId, classCode, JSONObject.toJSONString(result));
         } else {
-            log.warn("广场:{},classCode:{},DMP返回数据1:{}", projectId, classCode, result.size());
+            log.warn("广场:{},classCode:{},DMP返回-设备数据:{}", projectId, classCode, result.size());
         }
         return result;
     }
