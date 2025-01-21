@@ -129,8 +129,6 @@ public class InfluxDBPushJobSyncLy extends IJobHandler {
                         log.warn("广场:{},获取Ly设备数据:{}", projectId, deviceList.size());
                     }
 
-                    InfluxDBQueryParam param = new InfluxDBQueryParam();
-                    param.setProjectId(projectId);
                     List<String> notDataList = new CopyOnWriteArrayList<>();
                     AtomicInteger count = new AtomicInteger();
                     AtomicInteger notCount = new AtomicInteger();
@@ -145,6 +143,8 @@ public class InfluxDBPushJobSyncLy extends IJobHandler {
                                     return;
                                 }
                                 //查询influxDB数据
+                                InfluxDBQueryParam param = new InfluxDBQueryParam();
+                                param.setProjectId(projectId);
                                 param.setObjectId(infoDTO.getId());
                                 List<Map<String, String>> influxData = influxDBService.queryPushDmpData(param);
 

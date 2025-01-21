@@ -158,8 +158,6 @@ public class InfluxDBPushJobSyncXt extends IJobHandler {
             } else {
                 log.warn("广场:{},获取Xt设备数据:{}", projectId, objectInfoDTOList.size());
             }
-            InfluxDBQueryParam param = new InfluxDBQueryParam();
-            param.setProjectId(projectId);
 
             for (ObjectInfoDTO infoDTO : objectInfoDTOList) {
                 BigDataDevice bigDataDevice = influxDBPushService.perfectBaseData(infoDTO, projectId, wdProjectId, null, deviceType);
@@ -168,6 +166,8 @@ public class InfluxDBPushJobSyncXt extends IJobHandler {
                 }
 
                 //查询influxDB数据
+                InfluxDBQueryParam param = new InfluxDBQueryParam();
+                param.setProjectId(projectId);
                 param.setObjectId(infoDTO.getId());
                 List<Map<String, String>> influxData = influxDBService.queryPushDmpData(param);
 

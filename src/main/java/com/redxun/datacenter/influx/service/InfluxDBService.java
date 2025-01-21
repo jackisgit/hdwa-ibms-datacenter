@@ -67,7 +67,6 @@ public class InfluxDBService {
      * @return
      */
     public List<Map<String, String>> queryPushDmpData(InfluxDBQueryParam param) {
-        // TODO: 2024/11/7  需要限定时间范围，开发先去掉
         processingParam(param);
         // 拼接sql
         StringBuffer sql = new StringBuffer();
