@@ -185,7 +185,7 @@ public class InfluxDBPushService {
             String classCode = info.getClassCode();
             // 不包含的设备类型进行过滤
             if (CollectionUtil.isNotEmpty(deviceTypeCodeMap) && StringUtils.isBlank(deviceTypeCodeMap.get(classCode))) {
-                log.warn("广场:{},设备类型{}不存在,info:{}", projectId, classCode, JSONUtil.toJsonStr(info));
+                //log.warn("广场:{},设备类型{}不存在,info:{}", projectId, classCode, JSONUtil.toJsonStr(info));
                 return null;
             }
             deviceType = deviceTypeCodeMap.get(classCode);

@@ -151,6 +151,7 @@ public class InfluxDBPushJobSyncOther extends IJobHandler {
                     }
 
                     List<String> notDataList = new CopyOnWriteArrayList<>();
+                    List<String> notClassCodeList = new CopyOnWriteArrayList<>();
                     AtomicInteger count = new AtomicInteger();
                     AtomicInteger notCount = new AtomicInteger();
                     //多线程操作完后在执行后面的操作
@@ -159,6 +160,7 @@ public class InfluxDBPushJobSyncOther extends IJobHandler {
                                 // 推送数据的逻辑
                                 BigDataDevice bigDataDevice = influxDBPushService.perfectBaseData(infoDTO, projectId, wdProjectid, deviceTypeCodeMap, null);
                                 if (bigDataDevice == null) {
+                                    notClassCodeList.add(infoDTO.getClassCode() + "," + infoDTO.getId());
                                     notCount.getAndIncrement();
                                     return;
                                 }
@@ -192,6 +194,7 @@ public class InfluxDBPushJobSyncOther extends IJobHandler {
                             }, pushDmpThreadPoolExecutor)).toArray(CompletableFuture[]::new)).join();
 
                     log.warn("广场:{},influxDB数据为空-Other对象:{},", projectId, notDataList);
+                    log.warn("广场:{},设备类型不存在的-Other对象:{}", projectId, notClassCodeList);
                     log.warn("+++++++++++++++++++广场:{},Other数据上传耗时:{}秒,查询到对象总数:{},设备类型不匹配的对象总数:{},缺少数据总数:{},推送DMP总数:{}+++++++++++++++++++", projectId, (System.currentTimeMillis() - l) / 1000.0, deviceList.size(), notCount, notDataList.size(), count);
                 } catch (Exception e) {
                     log.error("广场:{},Other数据上传异常", projectId, e);
