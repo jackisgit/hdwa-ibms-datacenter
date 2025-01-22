@@ -40,6 +40,11 @@
             <!--//获取用户主岗位-代码冲突测试-->
         </dependency>
         <dependency>
+            <groupId>org.influxdb</groupId>
+            <artifactId>influxdb-java</artifactId>
+            <version>2.21</version>
+        </dependency>
+        <dependency>
             <groupId>com.redxun</groupId>
             <artifactId>jpaas-share</artifactId>
         </dependency>
