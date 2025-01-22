@@ -160,7 +160,7 @@ public class InfluxDBPushJobSyncOther extends IJobHandler {
                                 // 推送数据的逻辑
                                 BigDataDevice bigDataDevice = influxDBPushService.perfectBaseData(infoDTO, projectId, wdProjectid, deviceTypeCodeMap, null);
                                 if (bigDataDevice == null) {
-                                    notClassCodeList.add(infoDTO.getClassCode() + "," + infoDTO.getId());
+                                    notClassCodeList.add(infoDTO.getClassCode() + "-" + infoDTO.getId());
                                     notCount.getAndIncrement();
                                     return;
                                 }
