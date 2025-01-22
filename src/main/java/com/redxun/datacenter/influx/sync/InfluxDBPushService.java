@@ -1,7 +1,6 @@
 package com.redxun.datacenter.influx.sync;
 
 import cn.hutool.core.collection.CollectionUtil;
-import cn.hutool.json.JSONUtil;
 import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.JSONObject;
@@ -94,6 +93,7 @@ public class InfluxDBPushService {
         } catch (Exception e) {
             log.error("查询日志打印状态失败", e);
         }
+        //查询系统
         List<ObjectInfoDTO> result = new ArrayList<>();
         DmpInParam dmpInParam = new DmpInParam();
         dmpInParam.setGroupCode(groupCode);
@@ -104,11 +104,7 @@ public class InfluxDBPushService {
         condition.put("criteria", criteria);
         dmpInParam.setCondition(condition);
         DmpResult<JSONArray> dmpResult = dmpFeignClient.listObjectDataFeign(dmpInParam);
-        if (isPrint) {
-            log.warn("广场:{},classCode:{},DMP返回-系统数据:{}", projectId, classCode, JSONObject.toJSONString(dmpResult));
-        } else {
-            log.warn("广场:{},classCode:{},DMP返回-系统数据:{}", projectId, classCode, dmpResult.getData().size());
-        }
+        //查询系统下的设备
         if (dmpResult != null && !CollectionUtils.isEmpty(dmpResult.getData())) {
             JSONArray objArr = dmpResult.getData();
             for (int i = 0; i < objArr.size(); i++) {
@@ -122,9 +118,10 @@ public class InfluxDBPushService {
             }
         }
         if (isPrint) {
-            log.warn("广场:{},classCode:{},DMP返回-设备数据:{}", projectId, classCode, JSONObject.toJSONString(result));
+            log.warn("广场:{},classCode:{},DMP-系统数据:{}", projectId, classCode, JSONObject.toJSONString(dmpResult));
+            log.warn("广场:{},classCode:{},DMP-设备数据:{}", projectId, classCode, JSONObject.toJSONString(result));
         } else {
-            log.warn("广场:{},classCode:{},DMP返回-设备数据:{}", projectId, classCode, result.size());
+            log.warn("广场:{},classCode:{},DMP-系统数据:{},设备数据:{}", projectId, classCode, dmpResult == null ? 0 : dmpResult.getData().size(), result.size());
         }
         return result;
     }
