@@ -80,14 +80,14 @@ public class DeviceDataListenerService implements CommandLineRunner {
                     mqttStatus = true;
                 }
             } catch (Exception e) {
-                log.error("缓存队列批量消费异常：{}", e);
+                log.error("缓存队列批量消费异常", e);
             }
         }
     }
 
     @Scheduled(cron = "0 0/5 * * * ?")
     public void sendHeartbeat() {
-        if (mqttStatus == true) {
+        if (mqttStatus) {
             log.info("消费机电mqtt数据正常");
             mqttStatus = false;
         } else {
