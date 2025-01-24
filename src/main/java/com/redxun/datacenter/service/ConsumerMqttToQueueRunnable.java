@@ -35,9 +35,8 @@ public class ConsumerMqttToQueueRunnable implements Runnable {
                 DeviceMessage deviceMessage = JSON.toJavaObject(JSONObject.parseObject(message), DeviceMessage.class);
                 blockingQueue.put(deviceMessage);
             }
-        } catch (Throwable ex) {
-            log.error("解析emqx数据异常:{}", ex);
-            ex.printStackTrace();
+        } catch (Exception ex) {
+            log.error("iotDB-解析emqx数据异常", ex);
         }
     }
 }

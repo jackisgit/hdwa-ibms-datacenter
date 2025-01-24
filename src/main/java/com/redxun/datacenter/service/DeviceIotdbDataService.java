@@ -127,21 +127,11 @@ public class DeviceIotdbDataService {
         List<Long> times = new ArrayList<>(2000);
         List<List<String>> measurementsList = new ArrayList<>(2000);
         List<List<String>> valuesList = new ArrayList<>(2000);
+
         List<String> otsDeviceIds = new ArrayList<>(2000);
         List<Long> otsTimes = new ArrayList<>(2000);
         List<List<String>> otsMeasurementsList = new ArrayList<>(2000);
         List<List<String>> otsValuesList = new ArrayList<>(2000);
-
-        //influxDB
-        List<String> influxMeasurements = new ArrayList<>(2000);
-        List<Long> influxTimes = new ArrayList<>(2000);
-        List<String> influxFields = new ArrayList<>(2000);
-        List<String> influxValues = new ArrayList<>(2000);
-        List<String> influxFloorMeasurements = new ArrayList<>(2000);
-        List<Long> influxFloorTimes = new ArrayList<>(2000);
-        List<String> influxFloorFields = new ArrayList<>(2000);
-        List<String> influxFloorValues = new ArrayList<>(2000);
-        List<Map<String, String>> influxFloorTags = new ArrayList<>(2000);
 
         for (DeviceMessage data : list) {
             if (data == null) {
@@ -163,35 +153,30 @@ public class DeviceIotdbDataService {
 
             List<String> measurements = new ArrayList<>();
             List<String> measurementsValue = new ArrayList<>();
-            Map<String, String> map = new HashMap<>(1);
 
             for (DeviceContent content : contentList) {
                 String meter = content.getMeter();
                 if (CommonUtil.containsChinese(meter)) {
-                    log.warn("IOT数据入库设备名称包含非法字符 设备名：'{}'", meter);
+                    log.warn("iotDB-IOT数据入库设备名称包含非法字符 设备名：'{}'", meter);
                     continue;
                 }
                 String time = content.getTime();
                 String paramName = content.getParamName();
                 if (CommonUtil.containsChinese(paramName)) {
-                    log.warn("IOT数据入库参数名包含非法字符 参数名：'{}'", paramName);
+                    log.warn("iotDB-IOT数据入库参数名包含非法字符 参数名：'{}'", paramName);
                     continue;
                 }
                 long timeMillis = ConvertUtil.roundFive(time);
                 String value = content.getValue();
                 //如果值长度大于25位，不合理数据，不保存
                 if (!CommonUtil.checkIsFloat(value) || value.length() > 40) {
-                    log.warn("IOT数据入库包含非法数据 项目id:Pj{}, eqid:{},参数名:{}，值为:{}", gcId, meter, paramName, value);
+                    log.warn("iotDB-IOT数据入库包含非法数据 项目id:Pj{}, eqid:{},参数名:{}，值为:{}", gcId, meter, paramName, value);
                     continue;
                 }
                 JSONObject objJson = jsonObjectMap.get(meter);
                 String otsTableName = "";
-                String floorTableName = "";
                 if (objJson != null) {
                     otsTableName = queryObject(objJson, gcId, meter);
-
-                    //influxDB
-                    floorTableName = getFloorObject(objJson, gcId);
                 }
                 if (StringUtils.isNotEmpty(value) && StringUtils.isNotEmpty(paramName)) {
                     measurements.add(paramName);
@@ -209,63 +194,27 @@ public class DeviceIotdbDataService {
                         otsValuesList.add(measurementsValue);
                     }
 
-                    //influxDB
-                    influxTimes.add(timeMillis);
-                    influxFields.add(paramName);
-                    influxValues.add(value);
-                    influxMeasurements.add("Pj" + gcId + "_" + meter);
-                    //楼层下的设备环境品质数据
-                    if (StringUtils.isNotEmpty(floorTableName)) {
-                        influxFloorMeasurements.add(floorTableName);
-                        influxFloorTimes.add(timeMillis);
-                        influxFloorFields.add(paramName);
-                        influxFloorValues.add(value);
-                        map.put("equipment", meter);
-                        influxFloorTags.add(map);
-                    }
-                }
-            }
-        }
-        if (isUseIotDB) {
-            if (deviceIds.size() > 0) {
-                try {
-                    iotdbConfig.getSessionPool().insertRecords(deviceIds, times, measurementsList, valuesList);
-                    log.warn("批量插入iotdb成功的数据量是：{}", deviceIds.size());
-                } catch (Exception e) {
-                    log.error("批量插入iotdb失败：{}，插入的deviceIds:{},measurementsList:{},valuesList:{}", e.getMessage(), deviceIds, measurementsList, valuesList);
-                }
-            }
-            if (otsDeviceIds.size() > 0) {
-                try {
-                    iotdbConfig.getSessionPool().insertRecords(otsDeviceIds, otsTimes, otsMeasurementsList, otsValuesList);
-                    log.warn("批量插入ots-iotdb成功的数据量是：{}", otsDeviceIds.size());
-                } catch (Exception e) {
-                    log.error("批量插入ots-iotd失败", e);
                 }
             }
         }
 
-        //批量插入influxdb
-        if (isUseInfluxDB) {
-            if (influxMeasurements.size() > 0) {
-
-                try {
-                    influxDBTemplate.insertBatch(influxMeasurements, influxTimes, influxFields, influxValues);
-                    log.warn("批量插入influxDB成功的数据量是：{}", influxMeasurements.size());
-                } catch (Exception e) {
-                    log.error("批量插入influxDB失败", e);
-                }
-            }
-            //楼层下的设备环境品质数据
-            if (influxFloorMeasurements.size() > 0) {
-                try {
-                    influxDBTemplate.insertBatch(influxFloorMeasurements, influxFloorTimes, influxFloorTags, influxFloorFields, influxFloorValues);
-                    log.warn("批量插入influxDB-floor成功的数据量是：{}", influxFloorMeasurements.size());
-                } catch (Exception e) {
-                    log.error("批量插入influxDB-floor失败", e);
-                }
+        if (deviceIds.size() > 0) {
+            try {
+                iotdbConfig.getSessionPool().insertRecords(deviceIds, times, measurementsList, valuesList);
+                log.warn("iotDB-批量插入iotdb成功的数据量是：{}", deviceIds.size());
+            } catch (Exception e) {
+                log.error("iotDB-批量插入iotdb失败：{}，插入的deviceIds:{},measurementsList:{},valuesList:{}", e.getMessage(), deviceIds, measurementsList, valuesList);
             }
         }
+        if (otsDeviceIds.size() > 0) {
+            try {
+                iotdbConfig.getSessionPool().insertRecords(otsDeviceIds, otsTimes, otsMeasurementsList, otsValuesList);
+                log.warn("iotDB-批量插入ots-iotdb成功的数据量是：{}", otsDeviceIds.size());
+            } catch (Exception e) {
+                log.error("iotDB-批量插入ots-iotd失败", e);
+            }
+        }
+
     }
 
 
