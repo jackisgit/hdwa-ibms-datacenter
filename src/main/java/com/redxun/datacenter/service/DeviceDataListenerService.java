@@ -71,7 +71,7 @@ public class DeviceDataListenerService implements CommandLineRunner {
 
             if (isUseInfluxDB) {
                 try {
-                    poolInfluxDB.execute(new ConsumerMqttToQueueRunnable(mqttMessage, blockingQueueInfluxDB));
+                    poolInfluxDB.execute(new ConsumerMqttToQueueRunnableInfluxDB(mqttMessage, blockingQueueInfluxDB));
                 } catch (Exception ex) {
                     log.error("poolInfluxDB-ConsumerMqttToQueueRunnable error!!", ex);
                 }
