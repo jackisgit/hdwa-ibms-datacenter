@@ -1,5 +1,6 @@
 package com.redxun.datacenter.influx.service;
 
+import com.ibm.icu.math.BigDecimal;
 import lombok.extern.slf4j.Slf4j;
 import org.influxdb.InfluxDB;
 import org.influxdb.dto.Point;
@@ -84,7 +85,7 @@ public class InfluxDBTemplate {
                 //指定时间戳
                 builder.time(times.get(i) + 8 * 3600 * 1000, TimeUnit.MILLISECONDS);
                 //设置field
-                builder.addField(fields.get(i), Float.parseFloat(values.get(i)));
+                builder.addField(fields.get(i), new BigDecimal(values.get(i)).setScale(2, BigDecimal.ROUND_HALF_UP).floatValue());
                 lines.add(builder.build().lineProtocol());
             }
             influxDB.write(lines);
@@ -115,7 +116,7 @@ public class InfluxDBTemplate {
                 //指定索引
                 builder.tag(tags.get(i));
                 //设置field
-                builder.addField(fields.get(i), Float.parseFloat(values.get(i)));
+                builder.addField(fields.get(i), new BigDecimal(values.get(i)).setScale(2, BigDecimal.ROUND_HALF_UP).floatValue());
                 lines.add(builder.build().lineProtocol());
             }
             influxDB.write(lines);
