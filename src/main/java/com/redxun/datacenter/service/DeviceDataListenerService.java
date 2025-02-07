@@ -34,10 +34,6 @@ public class DeviceDataListenerService implements CommandLineRunner {
     @Autowired
     private DeviceIotdbDataServiceInfluxDB deviceIotdbDataServiceInfluxDB;
 
-    @Autowired
-    IotdbConfig iotdbConfig;
-
-
     @Value("${iotdb.isUse}")
     private Boolean isUseIotDB;
 
