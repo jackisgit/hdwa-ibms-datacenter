@@ -43,25 +43,17 @@ import java.util.Map;
 @Slf4j
 @RefreshScope
 public class DeviceIotdbDataService {
+
     @Autowired
     IotdbConfig iotdbConfig;
-
-    private Map<String, JSONObject> jsonObjectMap = new HashMap<>();
 
     @Value("${data.projectId}")
     private String projectId;
 
-    @Value("${iotdb.isUse}")
-    private Boolean isUseIotDB;
-
-    @Value("${influxdb.isUse}")
-    private Boolean isUseInfluxDB;
-
     @Autowired
     private DmpFeignClient dmpFeignClient;
 
-    @Autowired
-    private InfluxDBTemplate influxDBTemplate;
+    private Map<String, JSONObject> jsonObjectMap = new HashMap<>();
 
     /**
      * @param data
