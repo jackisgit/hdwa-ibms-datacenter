@@ -7,7 +7,6 @@ import com.alibaba.fastjson.JSONObject;
 import com.redxun.core.entity.DmpInParam;
 import com.redxun.core.feign.DmpFeignClient;
 import com.redxun.datacenter.config.IotdbConfig;
-import com.redxun.datacenter.constant.Constant;
 import com.redxun.datacenter.entity.DeviceContent;
 import com.redxun.datacenter.entity.DeviceMessage;
 import com.redxun.datacenter.influx.service.InfluxDBTemplate;
@@ -36,7 +35,7 @@ import java.util.Map;
 @Service
 @Slf4j
 @RefreshScope
-public class DeviceIotdbDataServiceInfluxDB {
+public class DeviceDataServiceInfluxDB {
     @Autowired
     IotdbConfig iotdbConfig;
 

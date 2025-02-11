@@ -32,7 +32,7 @@ public class DeviceDataListenerService implements CommandLineRunner {
     private DeviceIotdbDataService deviceIotdbDataService;
 
     @Autowired
-    private DeviceIotdbDataServiceInfluxDB deviceIotdbDataServiceInfluxDB;
+    private DeviceDataServiceInfluxDB deviceDataServiceInfluxDB;
 
     @Autowired
     IotdbConfig iotdbConfig;
@@ -120,7 +120,7 @@ public class DeviceDataListenerService implements CommandLineRunner {
 
                     try {
                         if (listInfluxDB.size() != 0) {
-                            deviceIotdbDataServiceInfluxDB.batchSaveDeviceDataToInfluxDB(listInfluxDB);
+                            deviceDataServiceInfluxDB.batchSaveDeviceDataToInfluxDB(listInfluxDB);
                             log.warn("influxDB-批量从队列读取到的数据量是：{}，队列剩余数据是:{}", listInfluxDB.size(), blockingQueueInfluxDB.size());
                             mqttStatus = true;
                         }
