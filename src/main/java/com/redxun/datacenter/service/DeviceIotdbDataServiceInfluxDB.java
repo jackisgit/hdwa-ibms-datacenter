@@ -42,8 +42,8 @@ public class DeviceIotdbDataServiceInfluxDB {
 
     private Map<String, JSONObject> jsonObjectMap = new HashMap<>();
 
-    @Value("${data.projectId}")
-    private String projectId;
+    @Value("${influxDB.projectId}")
+    private String influxDBProjectId;
 
     @Autowired
     private DmpFeignClient dmpFeignClient;
@@ -80,7 +80,7 @@ public class DeviceIotdbDataServiceInfluxDB {
                 continue;
             }
             String gcId = mqttSplit[2];
-            if (!projectId.contains(gcId)) {
+            if (!influxDBProjectId.contains(gcId)) {
                 continue;
             }
 
@@ -177,7 +177,7 @@ public class DeviceIotdbDataServiceInfluxDB {
     @PostConstruct
     public void queryAllObject() {
         Map<String, JSONObject> tempJsonObjectMap = new HashMap<>(16);
-        String[] split = projectId.split("#");
+        String[] split = influxDBProjectId.split("#");
         for (String id : split) {
             try {
                 DmpInParam param = new DmpInParam();
