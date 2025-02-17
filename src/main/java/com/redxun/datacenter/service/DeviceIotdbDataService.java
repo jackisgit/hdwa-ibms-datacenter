@@ -12,7 +12,6 @@ import com.redxun.datacenter.config.IotdbConfig;
 import com.redxun.datacenter.constant.Constant;
 import com.redxun.datacenter.entity.DeviceContent;
 import com.redxun.datacenter.entity.DeviceMessage;
-import com.redxun.datacenter.influx.service.InfluxDBTemplate;
 import com.redxun.datacenter.util.CommonUtil;
 import com.redxun.datacenter.util.ConvertUtil;
 import lombok.extern.slf4j.Slf4j;
@@ -51,17 +50,9 @@ public class DeviceIotdbDataService {
     @Value("${data.projectId}")
     private String projectId;
 
-    @Value("${iotdb.isUse}")
-    private Boolean isUseIotDB;
-
-    @Value("${influxdb.isUse}")
-    private Boolean isUseInfluxDB;
-
     @Autowired
     private DmpFeignClient dmpFeignClient;
 
-    @Autowired
-    private InfluxDBTemplate influxDBTemplate;
 
     /**
      * @param data
