@@ -14,10 +14,7 @@ import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.concurrent.ArrayBlockingQueue;
-import java.util.concurrent.BlockingQueue;
-import java.util.concurrent.ThreadPoolExecutor;
-import java.util.concurrent.TimeUnit;
+import java.util.concurrent.*;
 
 /***
  * @title: TimeSeriesDBService
@@ -35,7 +32,18 @@ public class DeviceDataListenerService implements CommandLineRunner {
     private DeviceIotdbDataService deviceIotdbDataService;
 
     @Autowired
+    private DeviceDataServiceInfluxDB deviceDataServiceInfluxDB;
+
+    @Autowired
     IotdbConfig iotdbConfig;
+
+
+    @Value("${iotdb.isUse}")
+    private Boolean isUseIotDB;
+
+    @Value("${influxdb.isUse}")
+    private Boolean isUseInfluxDB;
+
 
     boolean mqttStatus = false;
 
@@ -43,17 +51,30 @@ public class DeviceDataListenerService implements CommandLineRunner {
      * 10万条数据内存估算在40M左右
      */
     private BlockingQueue<DeviceMessage> blockingQueue = new ArrayBlockingQueue<>(1000000, true);
+    private BlockingQueue<DeviceMessage> blockingQueueInfluxDB = new ArrayBlockingQueue<>(1000000, true);
 
     private ThreadPoolExecutor pool = new ThreadPoolExecutor(8, 50, 5L,
-            TimeUnit.MILLISECONDS, new ArrayBlockingQueue<Runnable>(80000), new ThreadPoolExecutor.CallerRunsPolicy());
+            TimeUnit.MILLISECONDS, new ArrayBlockingQueue<>(80000), new ThreadPoolExecutor.CallerRunsPolicy());
+
+    private ThreadPoolExecutor poolInfluxDB = new ThreadPoolExecutor(8, 50, 5L,
+            TimeUnit.MILLISECONDS, new ArrayBlockingQueue<>(80000), new ThreadPoolExecutor.CallerRunsPolicy());
 
     public void listen(MqttMessage mqttMessage) {
         if (null != mqttMessage.getPayload() && mqttMessage.getPayload().length > 0) {
-            try {
-                pool.execute(new ConsumerMqttToQueueRunnable(mqttMessage, blockingQueue));
-            } catch (Exception ex) {
-                log.error("ConsumerMqttToQueueRunnable error!!", ex);
-                ex.printStackTrace();
+            if (isUseIotDB) {
+                try {
+                    pool.execute(new ConsumerMqttToQueueRunnable(mqttMessage, blockingQueue));
+                } catch (Exception ex) {
+                    log.error("iotDB-ConsumerMqttToQueueRunnable error!!", ex);
+                }
+            }
+
+            if (isUseInfluxDB) {
+                try {
+                    poolInfluxDB.execute(new ConsumerMqttToQueueRunnableInfluxDB(mqttMessage, blockingQueueInfluxDB));
+                } catch (Exception ex) {
+                    log.error("poolInfluxDB-ConsumerMqttToQueueRunnable error!!", ex);
+                }
             }
         }
     }
@@ -64,27 +85,53 @@ public class DeviceDataListenerService implements CommandLineRunner {
      * @date 2023/5/6 3:57 PM
      */
     @Override
-    public void run(String... args) throws Exception {
-        while (true) {
-            List<DeviceMessage> list = new ArrayList<>();
-            try {
-                Queues.drain(blockingQueue, list, 2000, 10, TimeUnit.SECONDS);
-            } catch (InterruptedException e) {
-                log.error("读取缓存队列消息异常：{}", e.getMessage());
-                throw new RuntimeException(e);
-            }
+    public void run(String... args) {
+        if (isUseIotDB) {
+            CompletableFuture.runAsync(() -> {
+                while (true) {
+                    List<DeviceMessage> list = new ArrayList<>();
+                    try {
+                        Queues.drain(blockingQueue, list, 2000, 10, TimeUnit.SECONDS);
+                    } catch (InterruptedException e) {
+                        log.error("iotDB-读取缓存队列消息异常", e);
+                    }
 
-            try {
-                if (list.size() != 0) {
-                    deviceIotdbDataService.batchSaveDeviceDataToIotdb(list);
-                    log.info("批量从队列读取到的数据量是：{}，队列剩余数据是:{}", list.size(), blockingQueue.size());
-                    mqttStatus = true;
+                    try {
+                        if (list.size() != 0) {
+                            deviceIotdbDataService.batchSaveDeviceDataToIotdb(list);
+                            log.warn("iotDB-批量从队列读取到的数据量是：{}，队列剩余数据是:{}", list.size(), blockingQueue.size());
+                            mqttStatus = true;
+                        }
+                    } catch (Exception e) {
+                        log.error("iotDB-缓存队列批量消费异常", e);
+                    }
                 }
-            } catch (Exception e) {
-                log.error("缓存队列批量消费异常", e);
-            }
+            });
+        }
+        if (isUseInfluxDB) {
+            CompletableFuture.runAsync(() -> {
+                while (true) {
+                    List<DeviceMessage> listInfluxDB = new ArrayList<>();
+                    try {
+                        Queues.drain(blockingQueueInfluxDB, listInfluxDB, 2000, 10, TimeUnit.SECONDS);
+                    } catch (InterruptedException e) {
+                        log.error("influxDB-读取缓存队列消息异常", e);
+                    }
+
+                    try {
+                        if (listInfluxDB.size() != 0) {
+                            deviceDataServiceInfluxDB.batchSaveDeviceDataToInfluxDB(listInfluxDB);
+                            log.warn("influxDB-批量从队列读取到的数据量是：{}，队列剩余数据是:{}", listInfluxDB.size(), blockingQueueInfluxDB.size());
+                            mqttStatus = true;
+                        }
+                    } catch (Exception e) {
+                        log.error("influxDB-缓存队列批量消费异常", e);
+                    }
+                }
+            });
         }
     }
+
 
     @Scheduled(cron = "0 0/5 * * * ?")
     public void sendHeartbeat() {

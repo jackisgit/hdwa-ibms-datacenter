@@ -24,7 +24,7 @@ public class DevicePointRelationServiceImpl extends ServiceImpl<DevicePointRelat
     RedisTemplate<String, String> redisTemplate;
 
     @Override
-    public synchronized List<DevicePointRelation> selectList() {
+    public List<DevicePointRelation> selectList() {
         if (DevicePointContainer.devicePointList.size() < 1) {
             DevicePointContainer.devicePointList = baseMapper.selectList(new QueryWrapper<>());
             redisTemplate.opsForValue().set("DEVICE_POINT_RELATION", JSONArray.toJSONString(DevicePointContainer.devicePointList));

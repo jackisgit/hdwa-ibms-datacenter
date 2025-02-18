@@ -41,7 +41,6 @@ xxl-job:
     #port: 7678 #默认为 9999
 
 redxun:
-  dblog: true
   #审计日志
   #audit-log:
   #  enabled: true
