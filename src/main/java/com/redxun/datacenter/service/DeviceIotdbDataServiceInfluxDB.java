@@ -121,6 +121,7 @@ public class DeviceIotdbDataServiceInfluxDB {
                         influxFloorFields.add(paramName);
                         influxFloorValues.add(value);
                         map.put("equipment", meter);
+                        map.put("classCode", objJson.getString("classCode"));
                         influxFloorTags.add(map);
                     }
                 }
