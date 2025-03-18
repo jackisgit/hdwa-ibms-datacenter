@@ -208,10 +208,10 @@ public class InfluxDBPushJobSyncOther extends IJobHandler {
                 } catch (Exception e) {
                     log.error("广场:{},Other数据上传异常", projectId, e);
                 }
-                long endTime = System.currentTimeMillis();
-                log.warn("=========所有Other数据上传耗时:{}秒", (endTime - startTime) / 1000.0);
             });
         });
+        long endTime = System.currentTimeMillis();
+        log.warn("=========所有Other数据上传耗时:{}秒", (endTime - startTime) / 1000.0);
     }
 
 }
