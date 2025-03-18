@@ -131,8 +131,58 @@ public class InfluxDBPushJobSyncKt extends IJobHandler {
                 List<String> notClassCodeList = new CopyOnWriteArrayList<>();
                 AtomicInteger count = new AtomicInteger();
                 AtomicInteger notCount = new AtomicInteger();
-                //多线程操作完后在执行后面的操作
-                CompletableFuture.allOf(deviceListJs.stream()
+
+                List<CompletableFuture<Void>> futures = deviceListJs.stream()
+                        .map(infoDTO -> CompletableFuture.runAsync(() -> {
+                            // 推送数据的逻辑
+                            BigDataDevice bigDataDevice = influxDBPushService.perfectBaseData(infoDTO, projectId, wdProjectid, deviceTypeCodeMap, null);
+                            if (bigDataDevice == null) {
+                                notClassCodeList.add(infoDTO.getClassCode() + "-" + infoDTO.getId());
+                                notCount.getAndIncrement();
+                                return;
+                            }
+                            //查询influxDB数据
+                            InfluxDBQueryParam param = new InfluxDBQueryParam();
+                            param.setProjectId(projectId);
+                            param.setObjectId(infoDTO.getId());
+                            List<Map<String, String>> influxData = influxDBService.queryPushDmpData(param);
+
+                            if (influxData != null && influxData.size() > 0) {
+                                JSONObject jsonData = influxDBPushService.getDmpData(projectId, infoDTO, null, influxData.get(0));
+                                if (jsonData != null && jsonData.size() > 0) {
+                                    bigDataDevice.setData(jsonData);
+                                    String json;
+                                    try {
+                                        json = new ObjectMapper().writeValueAsString(bigDataDevice);
+                                    } catch (JsonProcessingException e) {
+                                        throw new RuntimeException(e);
+                                    }
+                                    JSONObject jsonObject = JSONObject.parseObject(json, Feature.OrderedField);
+                                    kafkaXinkeProducer.send(topics, jsonObject);
+                                    kafkaXinkeCloudProducer.send(cloudTopics, jsonObject);
+                                    if (finalIsPrint) {
+                                        log.warn("推送DMP syncKt数据:{}", jsonObject);
+                                    }
+                                    count.getAndIncrement();
+                                }
+                            } else {
+                                notDataList.add(infoDTO.getId());
+                            }
+                        }, pushDmpThreadPoolExecutor))
+                        .collect(Collectors.toList());
+
+                // 异步等待所有任务完成，并记录最终耗时
+                CompletableFuture.allOf(futures.toArray(new CompletableFuture[0]))
+                        .whenComplete((result, throwable) -> {
+                            long finishTime = System.currentTimeMillis();
+                            double durationSeconds = (finishTime - l) / 1000.0;
+                            log.warn("广场:{},influxDB数据为空-Kt对象:{}", projectId, notDataList);
+                            log.warn("广场:{},设备类型不存在-Kt对象:{}", projectId, notClassCodeList);
+                            log.warn("+++++++++++++++++++广场:{},Kt数据上传耗时:{}秒,查询到对象总数:{},设备类型不匹配的对象总数:{},缺少数据总数:{},推送DMP总数:{}+++++++++++++++++++", projectId, durationSeconds, deviceListJs.size(), notCount, notDataList.size(), count);
+                        })
+                        .join(); // 保持阻塞防止主线程提前退出
+
+              /*  CompletableFuture.allOf(deviceListJs.stream()
                         .map(infoDTO -> CompletableFuture.runAsync(() -> {
                             // 推送数据的逻辑
                             BigDataDevice bigDataDevice = influxDBPushService.perfectBaseData(infoDTO, projectId, wdProjectid, deviceTypeCodeMap, null);
@@ -172,7 +222,7 @@ public class InfluxDBPushJobSyncKt extends IJobHandler {
 
                 log.warn("广场:{},influxDB数据为空-Kt对象:{},", projectId, notDataList);
                 log.warn("广场:{},设备类型不存在-Kt对象:{},", projectId, notClassCodeList);
-                log.warn("+++++++++++++++++++广场:{},Kt数据上传耗时:{}秒,查询到对象总数:{},设备类型不匹配的对象总数:{},缺少数据总数:{},推送DMP总数:{}+++++++++++++++++++", projectId, (System.currentTimeMillis() - l) / 1000.0, deviceListJs.size(), notCount, notDataList.size(), count);
+                log.warn("+++++++++++++++++++广场:{},Kt数据上传耗时:{}秒,查询到对象总数:{},设备类型不匹配的对象总数:{},缺少数据总数:{},推送DMP总数:{}+++++++++++++++++++", projectId, (System.currentTimeMillis() - l) / 1000.0, deviceListJs.size(), notCount, notDataList.size(), count);*/
             } catch (Exception e) {
                 log.error("广场:{},Kt数据上传异常", projectId, e);
             }
