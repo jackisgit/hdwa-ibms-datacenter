@@ -94,6 +94,7 @@ public class InfluxDBPushJobSyncLy extends IJobHandler {
      * @throws Exception
      */
     public void syncLy() {
+        long startTime = System.currentTimeMillis();
         // 查询是否打印日志
         boolean isPrint = false;
         try {
@@ -134,7 +135,7 @@ public class InfluxDBPushJobSyncLy extends IJobHandler {
                     AtomicInteger count = new AtomicInteger();
                     AtomicInteger notCount = new AtomicInteger();
                     //多线程操作完后在执行后面的操作
-                    CompletableFuture.allOf(deviceList.stream()
+                    List<CompletableFuture<Void>> futures = deviceList.stream()
                             .map(infoDTO -> CompletableFuture.runAsync(() -> {
                                 // 推送数据的逻辑
                                 BigDataDevice bigDataDevice = influxDBPushService.perfectBaseData(infoDTO, projectId, wdProjectid, deviceTypeCodeMap, null);
@@ -170,13 +171,24 @@ public class InfluxDBPushJobSyncLy extends IJobHandler {
                                 } else {
                                     notDataList.add(infoDTO.getId());
                                 }
-                            }, pushDmpThreadPoolExecutor)).toArray(CompletableFuture[]::new)).join();
-                    log.warn("广场:{},influxDB数据为空-Ly对象:{},", projectId, notDataList);
-                    log.warn("广场:{},设备类型不存在的-Ly对象:{},", projectId, notClassCodeList);
-                    log.warn("+++++++++++++++++++广场:{},Ly数据上传耗时:{}秒,查询到对象总数:{},设备类型不匹配的对象总数:{},缺少数据总数:{},推送DMP总数:{}+++++++++++++++++++", projectId, (System.currentTimeMillis() - l) / 1000.0, deviceList.size(), notCount, notDataList.size(), count);
+                            }, pushDmpThreadPoolExecutor))
+                            .collect(Collectors.toList());
+
+                    // 异步等待所有任务完成，并记录最终耗时
+                    CompletableFuture.allOf(futures.toArray(new CompletableFuture[0]))
+                            .whenComplete((result, throwable) -> {
+                                long finishTime = System.currentTimeMillis();
+                                double durationSeconds = (finishTime - l) / 1000.0;
+                                log.warn("广场:{},influxDB数据为空-Ly对象:{}", projectId, notDataList);
+                                log.warn("广场:{},设备类型不存在的-Ly对象:{},", projectId, notClassCodeList);
+                                log.warn("+++++++++++++++++++广场:{},Ly数据上传耗时:{}秒,查询到对象总数:{},设备类型不匹配的对象总数:{},缺少数据总数:{},推送DMP总数:{}+++++++++++++++++++", projectId, durationSeconds, deviceList.size(), notCount, notDataList.size(), count);
+                            })
+                            .join();
                 } catch (Exception e) {
                     log.error("广场:{},Ly数据上传异常", projectId, e);
                 }
+                long endTime = System.currentTimeMillis();
+                log.warn("=========所有Ly数据上传耗时:{}秒", (endTime - startTime) / 1000.0);
             });
         });
     }

@@ -91,6 +91,7 @@ public class InfluxDBPushJobSyncKt extends IJobHandler {
      * @description 给水、排水、DDC、环境品质、空调末端
      */
     public void syncKt() {
+        long startTime = System.currentTimeMillis();
         // 查询是否打印日志
         boolean isPrint = false;
         try {
@@ -180,7 +181,7 @@ public class InfluxDBPushJobSyncKt extends IJobHandler {
                             log.warn("广场:{},设备类型不存在-Kt对象:{}", projectId, notClassCodeList);
                             log.warn("+++++++++++++++++++广场:{},Kt数据上传耗时:{}秒,查询到对象总数:{},设备类型不匹配的对象总数:{},缺少数据总数:{},推送DMP总数:{}+++++++++++++++++++", projectId, durationSeconds, deviceListJs.size(), notCount, notDataList.size(), count);
                         })
-                        .join(); // 保持阻塞防止主线程提前退出
+                        .join();
 
               /*  CompletableFuture.allOf(deviceListJs.stream()
                         .map(infoDTO -> CompletableFuture.runAsync(() -> {
@@ -227,5 +228,7 @@ public class InfluxDBPushJobSyncKt extends IJobHandler {
                 log.error("广场:{},Kt数据上传异常", projectId, e);
             }
         }));
+        long endTime = System.currentTimeMillis();
+        log.warn("=========所有Kt数据上传耗时:{}秒", (endTime - startTime) / 1000.0);
     }
 }
