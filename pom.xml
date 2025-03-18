@@ -31,7 +31,7 @@
         <dependency>
             <groupId>com.hdwa</groupId>
             <artifactId>hdwa-core-common</artifactId>
-            <version>1.1.0</version>
+            <version>1.2.0</version>
         </dependency>
         <!-- 公共实体类模块 -->
         <dependency>

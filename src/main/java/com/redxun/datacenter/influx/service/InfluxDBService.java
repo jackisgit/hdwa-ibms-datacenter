@@ -67,7 +67,7 @@ public class InfluxDBService {
      * @return
      */
     public List<Map<String, String>> queryPushDmpData(InfluxDBQueryParam param) {
-        processingParam(param);
+        processingParamDmp(param);
         // 拼接sql
         StringBuffer sql = new StringBuffer();
         sql.append("select ");
@@ -316,7 +316,7 @@ public class InfluxDBService {
     private void processingParam(InfluxDBQueryParam param) {
         // 默认开始时间为
         if (StringUtils.isEmpty(param.getStartTime())) {
-            param.setStartTime("now()-10m");
+            param.setStartTime("now()+7h");
         } else {
             //格式转换加上T 和结尾的Z
             param.setStartTime(param.getStartTime().replaceAll(" ", "T") + ":00Z");
@@ -326,7 +326,34 @@ public class InfluxDBService {
 
         // 默认结束时间为当前时间
         if (StringUtils.isEmpty(param.getEndTime())) {
-            param.setEndTime("now()");
+            param.setEndTime("now()+8h");
+        } else {
+            //格式转换加上T 和结尾的Z
+            param.setEndTime(param.getEndTime().replaceAll(" ", "T") + ":00Z");
+            param.setEndTime("'" + param.getEndTime() + "'");
+        }
+    }
+
+
+    /**
+     * 处理参数
+     *
+     * @param param
+     */
+    private void processingParamDmp(InfluxDBQueryParam param) {
+        // 默认开始时间为
+        if (StringUtils.isEmpty(param.getStartTime())) {
+            param.setStartTime("now()+7h");
+        } else {
+            //格式转换加上T 和结尾的Z
+            param.setStartTime(param.getStartTime().replaceAll(" ", "T") + ":00Z");
+            //加上''
+            param.setStartTime("'" + param.getStartTime() + "'");
+        }
+
+        // 默认结束时间为当前时间
+        if (StringUtils.isEmpty(param.getEndTime())) {
+            param.setEndTime("now()+8h");
         } else {
             //格式转换加上T 和结尾的Z
             param.setEndTime(param.getEndTime().replaceAll(" ", "T") + ":00Z");
