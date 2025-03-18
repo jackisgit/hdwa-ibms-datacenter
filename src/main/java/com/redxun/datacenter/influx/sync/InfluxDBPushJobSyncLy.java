@@ -109,11 +109,12 @@ public class InfluxDBPushJobSyncLy extends IJobHandler {
         //获取项目id
         Map<String, String> projectMap = configFeignClient.getProjectRelationMap();
         projectMap.forEach((projectId, wdProjectid) -> {
-            dmpThreadPoolExecutor.execute(() -> {
+            if (!projectIds.contains(projectId)) {
+                return;
+            }
+
+            CompletableFuture.runAsync(() -> {
                 long l = System.currentTimeMillis();
-                if (!projectIds.contains(projectId)) {
-                    return;
-                }
                 log.warn("------------------广场:{},开始Ly数据上传--------------------", projectId);
                 try {
                     //冷站系统

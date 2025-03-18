@@ -111,14 +111,14 @@ public class InfluxDBPushJobSyncOther extends IJobHandler {
         //获取项目id
         Map<String, String> projectMap = configFeignClient.getProjectRelationMap();
         projectMap.forEach((projectId, wdProjectid) -> {
-            dmpThreadPoolExecutor.execute(() -> {
-                if (!projectIds.contains(projectId)) {
-                    return;
-                }
+            if (!projectIds.contains(projectId)) {
+                return;
+            }
+
+            CompletableFuture.runAsync(() -> {
                 long l = System.currentTimeMillis();
                 log.warn("------------------广场:{},开始Other数据上传--------------------", projectId);
                 try {
-
                     //获取设备
                     List<ObjectInfoDTO> deviceListJsxt = influxDBPushService.queryEquipByClassCode(Constant.GROUP_CODE, projectId, "WSDW");
                     List<ObjectInfoDTO> deviceList = new ArrayList<>(deviceListJsxt);

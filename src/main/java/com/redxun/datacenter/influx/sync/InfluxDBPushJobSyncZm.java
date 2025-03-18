@@ -110,14 +110,14 @@ public class InfluxDBPushJobSyncZm extends IJobHandler {
         //获取项目id
         Map<String, String> projectMap = configFeignClient.getProjectRelationMap();
         projectMap.forEach((projectId, wdProjectid) -> {
-            dmpThreadPoolExecutor.execute(() -> {
+            if (!projectIds.contains(projectId)) {
+                return;
+            }
+
+            CompletableFuture.runAsync(() -> {
                 long l = System.currentTimeMillis();
-                if (!projectIds.contains(projectId)) {
-                    return;
-                }
                 log.warn("------------------广场:{},开始Zm数据上传--------------------", projectId);
                 try {
-
                     //获取公共照明、夜景照明下所有设备
                     List<ObjectInfoDTO> deviceListZm = influxDBPushService.queryEquipByClassCode(Constant.GROUP_CODE, projectId, "SELT");
                     List<ObjectInfoDTO> deviceListYjzm = influxDBPushService.queryEquipByClassCode(Constant.GROUP_CODE, projectId, "SEYJ");
