@@ -23,20 +23,20 @@ public class ThreadPoolConfig {
     @Bean(name = "dmpThreadPoolExecutor")
     public ThreadPoolExecutor threadPoolExecutor() {
         return new ThreadPoolExecutor(8, 16, 60L,
-                TimeUnit.SECONDS, new ArrayBlockingQueue<>(1000), new ThreadPoolExecutor.CallerRunsPolicy());
+                TimeUnit.SECONDS, new ArrayBlockingQueue<>(1000), new ThreadPoolExecutor.AbortPolicy());
     }
 
 
     @Bean(name = "logThreadPoolExecutor")
     public ThreadPoolExecutor logThreadPoolExecutor() {
         return new ThreadPoolExecutor(10, 16, 300L,
-                TimeUnit.SECONDS, new ArrayBlockingQueue<>(1000), new ThreadPoolExecutor.CallerRunsPolicy());
+                TimeUnit.SECONDS, new ArrayBlockingQueue<>(1000), new ThreadPoolExecutor.AbortPolicy());
     }
 
     @Bean(name = "pushDmpThreadPoolExecutor")
     public ThreadPoolExecutor pushDmpThreadPoolExecutor() {
         return new ThreadPoolExecutor(60, 120, 120L,
-                TimeUnit.SECONDS, new ArrayBlockingQueue<>(20000), new ThreadPoolExecutor.CallerRunsPolicy());
+                TimeUnit.SECONDS, new ArrayBlockingQueue<>(20000), new ThreadPoolExecutor.AbortPolicy());
     }
 
 
