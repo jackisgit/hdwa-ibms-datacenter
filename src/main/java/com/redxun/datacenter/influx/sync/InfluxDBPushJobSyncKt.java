@@ -91,7 +91,6 @@ public class InfluxDBPushJobSyncKt extends IJobHandler {
      * @description 给水、排水、DDC、环境品质、空调末端
      */
     public void syncKt() {
-        long startTime = System.currentTimeMillis();
         // 查询是否打印日志
         boolean isPrint = false;
         try {
@@ -182,53 +181,9 @@ public class InfluxDBPushJobSyncKt extends IJobHandler {
                             log.warn("+++++++++++++++++++广场:{},Kt数据上传耗时:{}秒,查询到对象总数:{},设备类型不匹配的对象总数:{},缺少数据总数:{},推送DMP总数:{}+++++++++++++++++++", projectId, durationSeconds, deviceListJs.size(), notCount, notDataList.size(), count);
                         })
                         .join();
-
-              /*  CompletableFuture.allOf(deviceListJs.stream()
-                        .map(infoDTO -> CompletableFuture.runAsync(() -> {
-                            // 推送数据的逻辑
-                            BigDataDevice bigDataDevice = influxDBPushService.perfectBaseData(infoDTO, projectId, wdProjectid, deviceTypeCodeMap, null);
-                            if (bigDataDevice == null) {
-                                notClassCodeList.add(infoDTO.getClassCode() + "-" + infoDTO.getId());
-                                notCount.getAndIncrement();
-                                return;
-                            }
-                            //查询influxDB数据
-                            InfluxDBQueryParam param = new InfluxDBQueryParam();
-                            param.setProjectId(projectId);
-                            param.setObjectId(infoDTO.getId());
-                            List<Map<String, String>> influxData = influxDBService.queryPushDmpData(param);
-
-                            if (influxData != null && influxData.size() > 0) {
-                                JSONObject jsonData = influxDBPushService.getDmpData(projectId, infoDTO, null, influxData.get(0));
-                                if (jsonData != null && jsonData.size() > 0) {
-                                    bigDataDevice.setData(jsonData);
-                                    String json;
-                                    try {
-                                        json = new ObjectMapper().writeValueAsString(bigDataDevice);
-                                    } catch (JsonProcessingException e) {
-                                        throw new RuntimeException(e);
-                                    }
-                                    JSONObject jsonObject = JSONObject.parseObject(json, Feature.OrderedField);
-                                    kafkaXinkeProducer.send(topics, jsonObject);
-                                    kafkaXinkeCloudProducer.send(cloudTopics, jsonObject);
-                                    if (finalIsPrint) {
-                                        log.warn("推送DMP syncKt数据:{}", jsonObject);
-                                    }
-                                    count.getAndIncrement();
-                                }
-                            } else {
-                                notDataList.add(infoDTO.getId());
-                            }
-                        }, pushDmpThreadPoolExecutor)).toArray(CompletableFuture[]::new)).join();
-
-                log.warn("广场:{},influxDB数据为空-Kt对象:{},", projectId, notDataList);
-                log.warn("广场:{},设备类型不存在-Kt对象:{},", projectId, notClassCodeList);
-                log.warn("+++++++++++++++++++广场:{},Kt数据上传耗时:{}秒,查询到对象总数:{},设备类型不匹配的对象总数:{},缺少数据总数:{},推送DMP总数:{}+++++++++++++++++++", projectId, (System.currentTimeMillis() - l) / 1000.0, deviceListJs.size(), notCount, notDataList.size(), count);*/
             } catch (Exception e) {
                 log.error("广场:{},Kt数据上传异常", projectId, e);
             }
         }));
-        long endTime = System.currentTimeMillis();
-        log.warn("=========所有Kt数据上传耗时:{}秒", (endTime - startTime) / 1000.0);
     }
 }

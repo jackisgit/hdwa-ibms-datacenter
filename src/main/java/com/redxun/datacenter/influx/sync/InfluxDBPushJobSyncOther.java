@@ -96,7 +96,6 @@ public class InfluxDBPushJobSyncOther extends IJobHandler {
      * @throws Exception
      */
     public void syncOther() {
-        long startTime = System.currentTimeMillis();
         // 查询是否打印日志
         boolean isPrint = false;
         try {
@@ -210,8 +209,6 @@ public class InfluxDBPushJobSyncOther extends IJobHandler {
                 }
             });
         });
-        long endTime = System.currentTimeMillis();
-        log.warn("=========所有Other数据上传耗时:{}秒", (endTime - startTime) / 1000.0);
     }
 
 }

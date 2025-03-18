@@ -21,7 +21,6 @@ import org.springframework.cloud.context.config.annotation.RefreshScope;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Component;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.CompletableFuture;
@@ -97,14 +96,12 @@ public class InfluxDBPushJobSyncXt extends IJobHandler {
         long globalStartTime = System.currentTimeMillis();
         Map<String, String> projectMap = configFeignClient.getProjectRelationMap();
         // 收集所有广场任务的 CompletableFuture
-        List<CompletableFuture<Void>> allProjectFutures = new ArrayList<>();
         projectMap.forEach((projectId, wdProjectid) -> {
             if (!projectIds.contains(projectId)) {
                 return;
             }
             try {
-                // 将每个广场任务包装为 CompletableFuture
-                CompletableFuture<Void> future = CompletableFuture.runAsync(() -> {
+                CompletableFuture.runAsync(() -> {
                     long startTime = System.currentTimeMillis();
                     log.warn("------------------广场:{},开始Xt数据上传--------------------", projectId);
                     //给水系统
@@ -133,17 +130,10 @@ public class InfluxDBPushJobSyncXt extends IJobHandler {
                     sendXt(projectId, wdProjectid, "WEEM", "慧云能源管理系统", "HYEM");
                     log.warn("+++++++++++++++++++广场:{},Xt数据上传耗时:{}秒+++++++++++++++++++", projectId, (System.currentTimeMillis() - startTime) / 1000.0);
                 }, dmpThreadPoolExecutor);
-                allProjectFutures.add(future);
             } catch (Exception e) {
                 log.error("广场:{},Xt数据上传异常", projectId, e);
             }
         });
-        // 等待所有广场任务完成，并记录总耗时
-        CompletableFuture.allOf(allProjectFutures.toArray(new CompletableFuture[0]))
-                .whenComplete((result, throwable) -> {
-                    double totalDuration = (System.currentTimeMillis() - globalStartTime) / 1000.0;
-                    log.warn("=========所有Xt数据上传耗时:{}秒", totalDuration);
-                });
     }
 
 

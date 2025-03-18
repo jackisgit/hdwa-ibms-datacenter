@@ -94,7 +94,6 @@ public class InfluxDBPushJobSyncLy extends IJobHandler {
      * @throws Exception
      */
     public void syncLy() {
-        long startTime = System.currentTimeMillis();
         // 查询是否打印日志
         boolean isPrint = false;
         try {
@@ -189,7 +188,5 @@ public class InfluxDBPushJobSyncLy extends IJobHandler {
                 }
             });
         });
-        long endTime = System.currentTimeMillis();
-        log.warn("=========所有Ly数据上传耗时:{}秒", (endTime - startTime) / 1000.0);
     }
 }
