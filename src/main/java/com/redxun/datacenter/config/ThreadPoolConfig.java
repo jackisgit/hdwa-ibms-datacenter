@@ -19,27 +19,10 @@ import java.util.concurrent.TimeUnit;
 @EnableAsync
 public class ThreadPoolConfig {
 
-    @Value("${dmpThread.core}")
-    private int dmpThreadCore;
-
-    @Value("${dmpThread.max}")
-    private int dmpThreadMax;
-
-    @Value("${dmpThread.KeepAive}")
-    private int dmpThreadKeepAive;
-
-    @Value("${pushDmpThread.core}")
-    private int pushDmpThreadCore;
-
-    @Value("${pushDmpThread.max}")
-    private int pushDmpThreadMax;
-
-    @Value("${pushDmpThread.KeepAive}")
-    private int pushDmpThreadKeepAive;
 
     @Bean(name = "dmpThreadPoolExecutor")
     public ThreadPoolExecutor threadPoolExecutor() {
-        return new ThreadPoolExecutor(dmpThreadCore, dmpThreadMax, dmpThreadKeepAive,
+        return new ThreadPoolExecutor(8, 16, 60L,
                 TimeUnit.SECONDS, new ArrayBlockingQueue<>(1000), new ThreadPoolExecutor.AbortPolicy());
     }
 
@@ -52,7 +35,7 @@ public class ThreadPoolConfig {
 
     @Bean(name = "pushDmpThreadPoolExecutor")
     public ThreadPoolExecutor pushDmpThreadPoolExecutor() {
-        return new ThreadPoolExecutor(pushDmpThreadCore, pushDmpThreadMax, pushDmpThreadKeepAive,
+        return new ThreadPoolExecutor(60, 120, 120L,
                 TimeUnit.SECONDS, new ArrayBlockingQueue<>(20000), new ThreadPoolExecutor.AbortPolicy());
     }
 
