@@ -186,7 +186,7 @@ public class InfluxDBPushJobSyncZm extends IJobHandler {
                 } catch (Exception e) {
                     log.error("广场:{},Zm数据上传异常", projectId, e);
                 }
-            });
+            }, dmpThreadPoolExecutor);
         });
     }
 }

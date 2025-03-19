@@ -1,6 +1,6 @@
 package com.redxun.datacenter.config;
 
-import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.scheduling.annotation.EnableAsync;
@@ -17,12 +17,29 @@ import java.util.concurrent.TimeUnit;
  */
 @Configuration
 @EnableAsync
-@Slf4j
 public class ThreadPoolConfig {
+
+    @Value("${dmpThread.core}")
+    private int dmpThreadCore;
+
+    @Value("${dmpThread.max}")
+    private int dmpThreadMax;
+
+    @Value("${dmpThread.KeepAive}")
+    private int dmpThreadKeepAive;
+
+    @Value("${pushDmpThread.core}")
+    private int pushDmpThreadCore;
+
+    @Value("${pushDmpThread.max}")
+    private int pushDmpThreadMax;
+
+    @Value("${pushDmpThread.KeepAive}")
+    private int pushDmpThreadKeepAive;
 
     @Bean(name = "dmpThreadPoolExecutor")
     public ThreadPoolExecutor threadPoolExecutor() {
-        return new ThreadPoolExecutor(8, 16, 60L,
+        return new ThreadPoolExecutor(dmpThreadCore, dmpThreadMax, dmpThreadKeepAive,
                 TimeUnit.SECONDS, new ArrayBlockingQueue<>(1000), new ThreadPoolExecutor.AbortPolicy());
     }
 
@@ -35,7 +52,7 @@ public class ThreadPoolConfig {
 
     @Bean(name = "pushDmpThreadPoolExecutor")
     public ThreadPoolExecutor pushDmpThreadPoolExecutor() {
-        return new ThreadPoolExecutor(60, 120, 120L,
+        return new ThreadPoolExecutor(pushDmpThreadCore, pushDmpThreadMax, pushDmpThreadKeepAive,
                 TimeUnit.SECONDS, new ArrayBlockingQueue<>(20000), new ThreadPoolExecutor.AbortPolicy());
     }
 
