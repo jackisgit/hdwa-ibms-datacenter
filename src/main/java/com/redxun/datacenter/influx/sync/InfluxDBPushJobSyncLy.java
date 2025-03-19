@@ -187,7 +187,7 @@ public class InfluxDBPushJobSyncLy extends IJobHandler {
                 } catch (Exception e) {
                     log.error("广场:{},Ly数据上传异常", projectId, e);
                 }
-            }, dmpThreadPoolExecutor);
+            });
         });
     }
 }
