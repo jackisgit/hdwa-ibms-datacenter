@@ -42,8 +42,8 @@ import java.util.stream.Collectors;
 @RefreshScope
 public class InfluxDBPushJobSyncLy extends IJobHandler {
 
-    //@Autowired
-    //private KafkaXinkeProducer kafkaXinkeProducer;
+    @Autowired
+    private KafkaXinkeProducer kafkaXinkeProducer;
 
     @Autowired
     private KafkaXinkeCloudProducer kafkaXinkeCloudProducer;
@@ -59,10 +59,10 @@ public class InfluxDBPushJobSyncLy extends IJobHandler {
     private ThreadPoolExecutor logThreadPoolExecutor;
 
     @Autowired
-    private ThreadPoolExecutor pushDmpThreadPoolExecutorLy;
+    private ThreadPoolExecutor pushDmpThreadPoolExecutor;
 
     @Autowired
-    private ThreadPoolExecutor dmpThreadPoolExecutorLy;
+    private ThreadPoolExecutor dmpThreadPoolExecutor;
 
     @Autowired
     private InfluxDBService influxDBService;
@@ -173,7 +173,7 @@ public class InfluxDBPushJobSyncLy extends IJobHandler {
                                 } else {
                                     notDataList.add(infoDTO.getId());
                                 }
-                            }, pushDmpThreadPoolExecutorLy))
+                            }, pushDmpThreadPoolExecutor))
                             .toArray(CompletableFuture[]::new));
 
                     //统计日志
@@ -187,7 +187,7 @@ public class InfluxDBPushJobSyncLy extends IJobHandler {
                 } catch (Exception e) {
                     log.error("广场:{},Ly数据上传异常", projectId, e);
                 }
-            }, dmpThreadPoolExecutorLy);
+            }, dmpThreadPoolExecutor);
         });
     }
 }

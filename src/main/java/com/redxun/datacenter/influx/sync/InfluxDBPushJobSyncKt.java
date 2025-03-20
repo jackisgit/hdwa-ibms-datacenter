@@ -42,8 +42,8 @@ import java.util.stream.Collectors;
 @RefreshScope
 public class InfluxDBPushJobSyncKt extends IJobHandler {
 
-    //@Autowired
-    //private KafkaXinkeProducer kafkaXinkeProducer;
+    @Autowired
+    private KafkaXinkeProducer kafkaXinkeProducer;
 
     @Autowired
     private KafkaXinkeCloudProducer kafkaXinkeCloudProducer;
@@ -55,19 +55,16 @@ public class InfluxDBPushJobSyncKt extends IJobHandler {
     private ConfigFeignClient configFeignClient;
 
     @Autowired
-    private ThreadPoolExecutor dmpThreadPoolExecutorKt;
+    private ThreadPoolExecutor dmpThreadPoolExecutor;
 
     @Autowired
-    private ThreadPoolExecutor pushDmpThreadPoolExecutorKt;
+    private ThreadPoolExecutor pushDmpThreadPoolExecutor;
 
     @Autowired
     private InfluxDBService influxDBService;
 
     @Autowired
     private InfluxDBPushService influxDBPushService;
-
-    @Autowired
-    private ThreadPoolExecutor logThreadPoolExecutor;
 
     @Value("${data.projectId}")
     private String projectIds;
@@ -137,7 +134,7 @@ public class InfluxDBPushJobSyncKt extends IJobHandler {
                     AtomicInteger count = new AtomicInteger();
                     AtomicInteger notCount = new AtomicInteger();
 
-                    CompletableFuture<Void> allFutures = CompletableFuture.allOf(deviceListJs.stream()
+                    List<CompletableFuture<Void>> futures = deviceListJs.stream()
                             .map(infoDTO -> CompletableFuture.runAsync(() -> {
                                 // 推送数据的逻辑
                                 BigDataDevice bigDataDevice = influxDBPushService.perfectBaseData(infoDTO, projectId, wdProjectid, deviceTypeCodeMap, null);
@@ -173,21 +170,23 @@ public class InfluxDBPushJobSyncKt extends IJobHandler {
                                 } else {
                                     notDataList.add(infoDTO.getId());
                                 }
-                            }, pushDmpThreadPoolExecutorKt))
-                            .toArray(CompletableFuture[]::new));
+                            }, pushDmpThreadPoolExecutor))
+                            .collect(Collectors.toList());
 
-                    //统计日志
-                    allFutures.whenCompleteAsync((result, throwable) -> {
-                        long finishTime = System.currentTimeMillis();
-                        double durationSeconds = (finishTime - l) / 1000.0;
-                        log.warn("广场:{},influxDB数据为空-Kt对象:{}", projectId, notDataList);
-                        log.warn("广场:{},设备类型不存在-Kt对象:{}", projectId, notClassCodeList);
-                        log.warn("+++++++++++++++++++广场:{},Kt数据上传耗时:{}秒,查询到对象总数:{},设备类型不匹配的对象总数:{},缺少数据总数:{},推送DMP总数:{}+++++++++++++++++++", projectId, durationSeconds, deviceListJs.size(), notCount, notDataList.size(), count);
-                    }, logThreadPoolExecutor); // 使用独立的线程池处理日志
+                    // 异步等待所有任务完成，并记录最终耗时
+                    CompletableFuture.allOf(futures.toArray(new CompletableFuture[0]))
+                            .whenComplete((result, throwable) -> {
+                                long finishTime = System.currentTimeMillis();
+                                double durationSeconds = (finishTime - l) / 1000.0;
+                                log.warn("广场:{},influxDB数据为空-Kt对象:{}", projectId, notDataList);
+                                log.warn("广场:{},设备类型不存在-Kt对象:{}", projectId, notClassCodeList);
+                                log.warn("+++++++++++++++++++广场:{},Kt数据上传耗时:{}秒,查询到对象总数:{},设备类型不匹配的对象总数:{},缺少数据总数:{},推送DMP总数:{}+++++++++++++++++++", projectId, durationSeconds, deviceListJs.size(), notCount, notDataList.size(), count);
+                            })
+                            .join();
                 } catch (Exception e) {
                     log.error("广场:{},Kt数据上传异常", projectId, e);
                 }
-            }, dmpThreadPoolExecutorKt);
+            });
         });
     }
 }

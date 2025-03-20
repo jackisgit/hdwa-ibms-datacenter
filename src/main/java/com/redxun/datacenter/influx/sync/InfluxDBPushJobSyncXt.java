@@ -38,8 +38,8 @@ import java.util.stream.Collectors;
 @RefreshScope
 public class InfluxDBPushJobSyncXt extends IJobHandler {
 
-    //@Autowired
-    //private KafkaXinkeProducer kafkaXinkeProducer;
+    @Autowired
+    private KafkaXinkeProducer kafkaXinkeProducer;
 
     @Autowired
     private KafkaXinkeCloudProducer kafkaXinkeCloudProducer;
@@ -49,7 +49,7 @@ public class InfluxDBPushJobSyncXt extends IJobHandler {
     private ConfigFeignClient configFeignClient;
 
     @Autowired
-    private ThreadPoolExecutor pushDmpThreadPoolExecutorXt;
+    private ThreadPoolExecutor dmpThreadPoolExecutor;
 
     @Autowired
     private InfluxDBService influxDBService;
@@ -129,7 +129,7 @@ public class InfluxDBPushJobSyncXt extends IJobHandler {
                     //能源
                     sendXt(projectId, wdProjectid, "WEEM", "慧云能源管理系统", "HYEM");
                     log.warn("+++++++++++++++++++广场:{},Xt数据上传耗时:{}秒+++++++++++++++++++", projectId, (System.currentTimeMillis() - startTime) / 1000.0);
-                }, pushDmpThreadPoolExecutorXt);
+                }, dmpThreadPoolExecutor);
             } catch (Exception e) {
                 log.error("广场:{},Xt数据上传异常", projectId, e);
             }
