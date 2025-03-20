@@ -71,6 +71,9 @@ public class InfluxDBPushJobSyncOther extends IJobHandler {
     @Autowired
     private InfluxDBPushJobSyncXt influxDBPushJobSyncXt;
 
+    @Autowired
+    private ThreadPoolExecutor logThreadPoolExecutor;
+
     @Value("${data.projectId}")
     private String projectIds;
 
@@ -155,7 +158,7 @@ public class InfluxDBPushJobSyncOther extends IJobHandler {
                     AtomicInteger count = new AtomicInteger();
                     AtomicInteger notCount = new AtomicInteger();
 
-                    List<CompletableFuture<Void>> futures = deviceList.stream()
+                    CompletableFuture<Void> allFutures = CompletableFuture.allOf(deviceList.stream()
                             .map(infoDTO -> CompletableFuture.runAsync(() -> {
                                 // 推送数据的逻辑
                                 BigDataDevice bigDataDevice = influxDBPushService.perfectBaseData(infoDTO, projectId, wdProjectid, deviceTypeCodeMap, null);
@@ -192,22 +195,20 @@ public class InfluxDBPushJobSyncOther extends IJobHandler {
                                     notDataList.add(infoDTO.getId());
                                 }
                             }, pushDmpThreadPoolExecutor))
-                            .collect(Collectors.toList());
+                            .toArray(CompletableFuture[]::new));
 
-                    // 异步等待所有任务完成，并记录最终耗时
-                    CompletableFuture.allOf(futures.toArray(new CompletableFuture[0]))
-                            .whenComplete((result, throwable) -> {
-                                long finishTime = System.currentTimeMillis();
-                                double durationSeconds = (finishTime - l) / 1000.0;
-                                log.warn("广场:{},influxDB数据为空-Other对象:{}", projectId, notDataList);
-                                log.warn("广场:{},设备类型不存在的-Other对象:{}", projectId, notClassCodeList);
-                                log.warn("+++++++++++++++++++广场:{},Other数据上传耗时:{}秒,查询到对象总数:{},设备类型不匹配的对象总数:{},缺少数据总数:{},推送DMP总数:{}+++++++++++++++++++", projectId, durationSeconds, deviceList.size(), notCount, notDataList.size(), count);
-                            })
-                            .join();
+                    //统计日志
+                    allFutures.whenCompleteAsync((result, throwable) -> {
+                        long finishTime = System.currentTimeMillis();
+                        double durationSeconds = (finishTime - l) / 1000.0;
+                        log.warn("广场:{},influxDB数据为空-Other对象:{}", projectId, notDataList);
+                        log.warn("广场:{},设备类型不存在的-Other对象:{}", projectId, notClassCodeList);
+                        log.warn("+++++++++++++++++++广场:{},Other数据上传耗时:{}秒,查询到对象总数:{},设备类型不匹配的对象总数:{},缺少数据总数:{},推送DMP总数:{}+++++++++++++++++++", projectId, durationSeconds, deviceList.size(), notCount, notDataList.size(), count);
+                    }, logThreadPoolExecutor); // 使用独立的线程池处理日志
                 } catch (Exception e) {
                     log.error("广场:{},Other数据上传异常", projectId, e);
                 }
-            });
+            }, dmpThreadPoolExecutor);
         });
     }
 
