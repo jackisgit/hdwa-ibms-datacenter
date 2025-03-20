@@ -19,10 +19,17 @@ import java.util.concurrent.TimeUnit;
 public class ThreadPoolConfig {
 
 
+    @Bean(name = "dmpThreadPoolExecutorLy")
+    public ThreadPoolExecutor dmpThreadPoolExecutorLy() {
+        return new ThreadPoolExecutor(4, 8, 60L,
+                TimeUnit.SECONDS, new ArrayBlockingQueue<>(100), new ThreadPoolExecutor.CallerRunsPolicy());
+    }
+
+
     @Bean(name = "dmpThreadPoolExecutor")
     public ThreadPoolExecutor threadPoolExecutor() {
         return new ThreadPoolExecutor(4, 8, 60L,
-                TimeUnit.SECONDS, new ArrayBlockingQueue<>(10000), new ThreadPoolExecutor.CallerRunsPolicy());
+                TimeUnit.SECONDS, new ArrayBlockingQueue<>(1000), new ThreadPoolExecutor.CallerRunsPolicy());
     }
 
 
