@@ -54,6 +54,9 @@ public class InfluxDBPushJobSyncKt extends IJobHandler {
     private ConfigFeignClient configFeignClient;
 
     @Autowired
+    private ThreadPoolExecutor dmpThreadPoolExecutor;
+
+    @Autowired
     private ThreadPoolExecutor pushDmpThreadPoolExecutor;
 
     @Autowired
@@ -104,7 +107,7 @@ public class InfluxDBPushJobSyncKt extends IJobHandler {
         Map<String, String> projectMap = configFeignClient.getProjectRelationMap();
         projectMap.forEach((projectId, wdProjectid) -> {
 
-            pushDmpThreadPoolExecutor.execute(() -> {
+            dmpThreadPoolExecutor.execute(() -> {
                 if (!projectIds.contains(projectId)) {
                     return;
                 }
@@ -131,7 +134,7 @@ public class InfluxDBPushJobSyncKt extends IJobHandler {
                     AtomicInteger count = new AtomicInteger();
                     AtomicInteger notCount = new AtomicInteger();
 
-                    deviceListJs.forEach(infoDTO -> {
+                    deviceListJs.forEach(infoDTO -> pushDmpThreadPoolExecutor.execute(() -> {
                         // 推送数据的逻辑
                         BigDataDevice bigDataDevice = influxDBPushService.perfectBaseData(infoDTO, projectId, wdProjectid, deviceTypeCodeMap, null);
                         if (bigDataDevice == null) {
@@ -166,7 +169,7 @@ public class InfluxDBPushJobSyncKt extends IJobHandler {
                         } else {
                             notDataList.add(infoDTO.getId());
                         }
-                    });
+                    }));
                     //统计日志
                     long finishTime = System.currentTimeMillis();
                     double durationSeconds = (finishTime - l) / 1000.0;
