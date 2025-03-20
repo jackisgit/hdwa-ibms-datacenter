@@ -55,7 +55,7 @@ public class InfluxDBPushJobSyncKt extends IJobHandler {
     private ConfigFeignClient configFeignClient;
 
     @Autowired
-    private ThreadPoolExecutor dmpThreadPoolExecutor;
+    private ThreadPoolExecutor dmpThreadPoolExecutorKt;
 
     @Autowired
     private ThreadPoolExecutor pushDmpThreadPoolExecutorKt;
@@ -187,7 +187,7 @@ public class InfluxDBPushJobSyncKt extends IJobHandler {
                 } catch (Exception e) {
                     log.error("广场:{},Kt数据上传异常", projectId, e);
                 }
-            }, dmpThreadPoolExecutor);
+            }, dmpThreadPoolExecutorKt);
         });
     }
 }

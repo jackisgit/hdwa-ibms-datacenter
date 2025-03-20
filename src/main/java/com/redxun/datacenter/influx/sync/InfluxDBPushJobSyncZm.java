@@ -54,7 +54,7 @@ public class InfluxDBPushJobSyncZm extends IJobHandler {
     private ConfigFeignClient configFeignClient;
 
     @Autowired
-    private ThreadPoolExecutor dmpThreadPoolExecutor;
+    private ThreadPoolExecutor dmpThreadPoolExecutorZm;
 
     @Autowired
     private ThreadPoolExecutor pushDmpThreadPoolExecutorZm;
@@ -183,7 +183,7 @@ public class InfluxDBPushJobSyncZm extends IJobHandler {
                 } catch (Exception e) {
                     log.error("广场:{},Zm数据上传异常", projectId, e);
                 }
-            }, dmpThreadPoolExecutor);
+            }, dmpThreadPoolExecutorZm);
         });
     }
 }

@@ -56,7 +56,7 @@ public class InfluxDBPushJobSyncOther extends IJobHandler {
     private ConfigFeignClient configFeignClient;
 
     @Autowired
-    private ThreadPoolExecutor dmpThreadPoolExecutor;
+    private ThreadPoolExecutor dmpThreadPoolExecutorOther;
 
     @Autowired
     private ThreadPoolExecutor pushDmpThreadPoolExecutorOther;
@@ -204,7 +204,7 @@ public class InfluxDBPushJobSyncOther extends IJobHandler {
                 } catch (Exception e) {
                     log.error("广场:{},Other数据上传异常", projectId, e);
                 }
-            }, dmpThreadPoolExecutor);
+            }, dmpThreadPoolExecutorOther);
         });
     }
 
