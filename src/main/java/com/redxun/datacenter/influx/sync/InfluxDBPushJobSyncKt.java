@@ -54,9 +54,6 @@ public class InfluxDBPushJobSyncKt extends IJobHandler {
     private ConfigFeignClient configFeignClient;
 
     @Autowired
-    private ThreadPoolExecutor dmpThreadPoolExecutor;
-
-    @Autowired
     private ThreadPoolExecutor pushDmpThreadPoolExecutor;
 
     @Autowired
@@ -65,8 +62,6 @@ public class InfluxDBPushJobSyncKt extends IJobHandler {
     @Autowired
     private InfluxDBPushService influxDBPushService;
 
-    @Autowired
-    private ThreadPoolExecutor logThreadPoolExecutor;
 
     @Value("${data.projectId}")
     private String projectIds;
@@ -109,7 +104,7 @@ public class InfluxDBPushJobSyncKt extends IJobHandler {
         Map<String, String> projectMap = configFeignClient.getProjectRelationMap();
         projectMap.forEach((projectId, wdProjectid) -> {
 
-            dmpThreadPoolExecutor.execute(() -> {
+            pushDmpThreadPoolExecutor.execute(() -> {
                 if (!projectIds.contains(projectId)) {
                     return;
                 }
