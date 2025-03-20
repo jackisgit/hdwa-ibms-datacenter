@@ -1,6 +1,5 @@
 package com.redxun.datacenter.config;
 
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.scheduling.annotation.EnableAsync;
@@ -27,15 +26,9 @@ public class ThreadPoolConfig {
     }
 
 
-    @Bean(name = "logThreadPoolExecutor")
-    public ThreadPoolExecutor logThreadPoolExecutor() {
-        return new ThreadPoolExecutor(10, 16, 300L,
-                TimeUnit.SECONDS, new ArrayBlockingQueue<>(1000), new ThreadPoolExecutor.CallerRunsPolicy());
-    }
-
     @Bean(name = "pushDmpThreadPoolExecutor")
     public ThreadPoolExecutor pushDmpThreadPoolExecutor() {
-        return new ThreadPoolExecutor(60, 120, 120L,
-                TimeUnit.SECONDS, new ArrayBlockingQueue<>(20000), new ThreadPoolExecutor.CallerRunsPolicy());
+        return new ThreadPoolExecutor(80, 160, 350L,
+                TimeUnit.SECONDS, new ArrayBlockingQueue<>(80000), new ThreadPoolExecutor.CallerRunsPolicy());
     }
 }

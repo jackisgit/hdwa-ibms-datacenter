@@ -23,7 +23,6 @@ import org.springframework.stereotype.Component;
 
 import java.util.List;
 import java.util.Map;
-import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ThreadPoolExecutor;
 import java.util.stream.Collectors;
 
@@ -101,7 +100,7 @@ public class InfluxDBPushJobSyncXt extends IJobHandler {
                 return;
             }
             try {
-                CompletableFuture.runAsync(() -> {
+                dmpThreadPoolExecutor.execute(() -> {
                     long startTime = System.currentTimeMillis();
                     log.warn("------------------广场:{},开始Xt数据上传--------------------", projectId);
                     //给水系统
@@ -129,7 +128,7 @@ public class InfluxDBPushJobSyncXt extends IJobHandler {
                     //能源
                     sendXt(projectId, wdProjectid, "WEEM", "慧云能源管理系统", "HYEM");
                     log.warn("+++++++++++++++++++广场:{},Xt数据上传耗时:{}秒+++++++++++++++++++", projectId, (System.currentTimeMillis() - startTime) / 1000.0);
-                }, dmpThreadPoolExecutor);
+                });
             } catch (Exception e) {
                 log.error("广场:{},Xt数据上传异常", projectId, e);
             }
