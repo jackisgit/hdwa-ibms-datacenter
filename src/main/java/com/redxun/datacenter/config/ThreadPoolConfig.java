@@ -1,6 +1,5 @@
 package com.redxun.datacenter.config;
 
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.scheduling.annotation.EnableAsync;
@@ -33,10 +32,38 @@ public class ThreadPoolConfig {
                 TimeUnit.SECONDS, new ArrayBlockingQueue<>(10000), new ThreadPoolExecutor.CallerRunsPolicy());
     }
 
-    @Bean(name = "pushDmpThreadPoolExecutor")
-    public ThreadPoolExecutor pushDmpThreadPoolExecutor() {
-        return new ThreadPoolExecutor(60, 120, 120L,
-                TimeUnit.SECONDS, new ArrayBlockingQueue<>(80000), new ThreadPoolExecutor.CallerRunsPolicy());
+    @Bean(name = "pushDmpThreadPoolExecutorLy")
+    public ThreadPoolExecutor pushDmpThreadPoolExecutorLy() {
+        return new ThreadPoolExecutor(20, 40, 120L,
+                TimeUnit.SECONDS, new ArrayBlockingQueue<>(30000), new ThreadPoolExecutor.CallerRunsPolicy());
+    }
+
+
+    @Bean(name = "pushDmpThreadPoolExecutorKt")
+    public ThreadPoolExecutor pushDmpThreadPoolExecutorKt() {
+        return new ThreadPoolExecutor(20, 40, 120L,
+                TimeUnit.SECONDS, new ArrayBlockingQueue<>(30000), new ThreadPoolExecutor.CallerRunsPolicy());
+    }
+
+
+    @Bean(name = "pushDmpThreadPoolExecutorZm")
+    public ThreadPoolExecutor pushDmpThreadPoolExecutorZm() {
+        return new ThreadPoolExecutor(20, 40, 120L,
+                TimeUnit.SECONDS, new ArrayBlockingQueue<>(30000), new ThreadPoolExecutor.CallerRunsPolicy());
+    }
+
+
+    @Bean(name = "pushDmpThreadPoolExecutorOther")
+    public ThreadPoolExecutor pushDmpThreadPoolExecutorOther() {
+        return new ThreadPoolExecutor(20, 40, 120L,
+                TimeUnit.SECONDS, new ArrayBlockingQueue<>(30000), new ThreadPoolExecutor.CallerRunsPolicy());
+    }
+
+
+    @Bean(name = "pushDmpThreadPoolExecutorXt")
+    public ThreadPoolExecutor pushDmpThreadPoolExecutorXt() {
+        return new ThreadPoolExecutor(4, 8, 60L,
+                TimeUnit.SECONDS, new ArrayBlockingQueue<>(10000), new ThreadPoolExecutor.CallerRunsPolicy());
     }
 
 
