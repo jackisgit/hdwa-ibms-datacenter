@@ -61,7 +61,7 @@ public class ThreadPoolConfig {
 
     @Bean(name = "pushDmpThreadPoolExecutorKt")
     public ThreadPoolExecutor pushDmpThreadPoolExecutorKt() {
-        return new ThreadPoolExecutor(20, 40, 120L,
+        return new ThreadPoolExecutor(30, 60, 120L,
                 TimeUnit.SECONDS, new ArrayBlockingQueue<>(30000), new ThreadPoolExecutor.CallerRunsPolicy());
     }
 
