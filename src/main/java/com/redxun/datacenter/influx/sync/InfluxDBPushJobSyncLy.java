@@ -55,7 +55,7 @@ public class InfluxDBPushJobSyncLy extends IJobHandler {
     private ConfigFeignClient configFeignClient;
 
     @Autowired
-    private ThreadPoolExecutor pushDmpThreadPoolExecutor;
+    private ThreadPoolExecutor pushDmpThreadPoolExecutor2;
 
     @Autowired
     private ThreadPoolExecutor dmpThreadPoolExecutor;
@@ -109,7 +109,7 @@ public class InfluxDBPushJobSyncLy extends IJobHandler {
         Map<String, String> projectMap = configFeignClient.getProjectRelationMap();
         projectMap.forEach((projectId, wdProjectid) -> {
 
-            dmpThreadPoolExecutor.execute(() -> {
+            //dmpThreadPoolExecutor.execute(() -> {
                 if (!projectIds.contains(projectId)) {
                     return;
                 }
@@ -135,7 +135,7 @@ public class InfluxDBPushJobSyncLy extends IJobHandler {
                     AtomicInteger notCount = new AtomicInteger();
 
 
-                    deviceList.forEach(infoDTO -> pushDmpThreadPoolExecutor.execute(() -> {
+                    deviceList.forEach(infoDTO -> pushDmpThreadPoolExecutor2.execute(() -> {
                         // 推送数据的逻辑
                         BigDataDevice bigDataDevice = influxDBPushService.perfectBaseData(infoDTO, projectId, wdProjectid, deviceTypeCodeMap, null);
                         if (bigDataDevice == null) {
@@ -180,6 +180,6 @@ public class InfluxDBPushJobSyncLy extends IJobHandler {
                     log.error("广场:{},Ly数据上传异常", projectId, e);
                 }
             });
-        });
+        //});
     }
 }

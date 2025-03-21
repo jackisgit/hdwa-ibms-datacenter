@@ -109,7 +109,7 @@ public class InfluxDBPushJobSyncOther extends IJobHandler {
         Map<String, String> projectMap = configFeignClient.getProjectRelationMap();
         projectMap.forEach((projectId, wdProjectid) -> {
 
-            dmpThreadPoolExecutor.execute(() -> {
+            //dmpThreadPoolExecutor.execute(() -> {
                 if (!projectIds.contains(projectId)) {
                     return;
                 }
@@ -199,7 +199,7 @@ public class InfluxDBPushJobSyncOther extends IJobHandler {
                     log.error("广场:{},Other数据上传异常", projectId, e);
                 }
             });
-        });
+        //});
     }
 
 }

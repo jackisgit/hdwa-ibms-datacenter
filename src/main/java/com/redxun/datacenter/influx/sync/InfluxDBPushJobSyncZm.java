@@ -65,7 +65,6 @@ public class InfluxDBPushJobSyncZm extends IJobHandler {
     @Autowired
     private InfluxDBPushService influxDBPushService;
 
-
     @Value("${spring.kafka.xinke.producer.topics}")
     private String topics;
 
@@ -108,7 +107,7 @@ public class InfluxDBPushJobSyncZm extends IJobHandler {
         Map<String, String> projectMap = configFeignClient.getProjectRelationMap();
         projectMap.forEach((projectId, wdProjectid) -> {
 
-            dmpThreadPoolExecutor.execute(() -> {
+            //dmpThreadPoolExecutor.execute(() -> {
                 if (!projectIds.contains(projectId)) {
                     return;
                 }
@@ -175,6 +174,6 @@ public class InfluxDBPushJobSyncZm extends IJobHandler {
                     log.error("广场:{},Zm数据上传异常", projectId, e);
                 }
             });
-        });
+        //});
     }
 }
