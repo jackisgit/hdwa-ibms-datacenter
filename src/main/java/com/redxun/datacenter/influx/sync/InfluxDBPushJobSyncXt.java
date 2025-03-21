@@ -48,7 +48,7 @@ public class InfluxDBPushJobSyncXt extends IJobHandler {
     private ConfigFeignClient configFeignClient;
 
     @Autowired
-    private ThreadPoolExecutor dmpThreadPoolExecutor;
+    private ThreadPoolExecutor pushDmpThreadPoolExecutorXt;
 
     @Autowired
     private InfluxDBService influxDBService;
@@ -95,44 +95,42 @@ public class InfluxDBPushJobSyncXt extends IJobHandler {
         long globalStartTime = System.currentTimeMillis();
         Map<String, String> projectMap = configFeignClient.getProjectRelationMap();
         // 收集所有广场任务的 CompletableFuture
-        projectMap.forEach((projectId, wdProjectid) -> {
+        projectMap.forEach((projectId, wdProjectid) -> pushDmpThreadPoolExecutorXt.execute(() -> {
             if (!projectIds.contains(projectId)) {
                 return;
             }
             try {
-                dmpThreadPoolExecutor.execute(() -> {
-                    long startTime = System.currentTimeMillis();
-                    log.warn("------------------广场:{},开始Xt数据上传--------------------", projectId);
-                    //给水系统
-                    sendXt(projectId, wdProjectid, "WSDW", "慧云给排水系统", "HYWSD");
-                    //客流
-                    sendXt(projectId, wdProjectid, "WEPM", "慧云客流统计系统", "HYPFS");
-                    //公共照明
-                    sendXt(projectId, wdProjectid, "SELT", "慧云公共照明系统", "HYPL");
-                    //夜景照明
-                    sendXt(projectId, wdProjectid, "SEYJ", "慧云夜景照明系统", "HYNL");
-                    //暖通空调
-                    sendXt(projectId, wdProjectid, "HVAC", "慧云暖通空调系统", "HYHVAC");
-                    //电梯
-                    sendXt(projectId, wdProjectid, "SEEL", "慧云电HVAC梯运行系统", "HYELEV");
-                    //视频监控
-                    sendXt(projectId, wdProjectid, "SPVS", "慧云视频监控系统", "HYVS");
-                    //停车
-                    sendXt(projectId, wdProjectid, "WEGM", "慧云停车管理系统", "HYGM");
-                    //防盗报警
-                    sendXt(projectId, wdProjectid, "SPIA", "慧云防盗报警系统", "HYSA");
-                    //门禁
-                    sendXt(projectId, wdProjectid, "SPEG", "慧云门禁管理系统", "HYAC");
-                    //变配电
-                    sendXt(projectId, wdProjectid, "SETD", "慧云变配电监测系统", "HYETD");
-                    //能源
-                    sendXt(projectId, wdProjectid, "WEEM", "慧云能源管理系统", "HYEM");
-                    log.warn("+++++++++++++++++++广场:{},Xt数据上传耗时:{}秒+++++++++++++++++++", projectId, (System.currentTimeMillis() - startTime) / 1000.0);
-                });
+                long startTime = System.currentTimeMillis();
+                log.warn("------------------广场:{},开始Xt数据上传--------------------", projectId);
+                //给水系统
+                sendXt(projectId, wdProjectid, "WSDW", "慧云给排水系统", "HYWSD");
+                //客流
+                sendXt(projectId, wdProjectid, "WEPM", "慧云客流统计系统", "HYPFS");
+                //公共照明
+                sendXt(projectId, wdProjectid, "SELT", "慧云公共照明系统", "HYPL");
+                //夜景照明
+                sendXt(projectId, wdProjectid, "SEYJ", "慧云夜景照明系统", "HYNL");
+                //暖通空调
+                sendXt(projectId, wdProjectid, "HVAC", "慧云暖通空调系统", "HYHVAC");
+                //电梯
+                sendXt(projectId, wdProjectid, "SEEL", "慧云电HVAC梯运行系统", "HYELEV");
+                //视频监控
+                sendXt(projectId, wdProjectid, "SPVS", "慧云视频监控系统", "HYVS");
+                //停车
+                sendXt(projectId, wdProjectid, "WEGM", "慧云停车管理系统", "HYGM");
+                //防盗报警
+                sendXt(projectId, wdProjectid, "SPIA", "慧云防盗报警系统", "HYSA");
+                //门禁
+                sendXt(projectId, wdProjectid, "SPEG", "慧云门禁管理系统", "HYAC");
+                //变配电
+                sendXt(projectId, wdProjectid, "SETD", "慧云变配电监测系统", "HYETD");
+                //能源
+                sendXt(projectId, wdProjectid, "WEEM", "慧云能源管理系统", "HYEM");
+                log.warn("+++++++++++++++++++广场:{},Xt数据上传耗时:{}秒+++++++++++++++++++", projectId, (System.currentTimeMillis() - startTime) / 1000.0);
             } catch (Exception e) {
                 log.error("广场:{},Xt数据上传异常", projectId, e);
             }
-        });
+        }));
     }
 
 
