@@ -54,7 +54,7 @@ public class InfluxDBPushJobSyncZm extends IJobHandler {
     private ConfigFeignClient configFeignClient;
 
     @Autowired
-    private ThreadPoolExecutor pushDmpThreadPoolExecutorZm;
+    private ThreadPoolExecutor pushDmpThreadPoolExecutor;
 
     @Autowired
     private InfluxDBService influxDBService;
@@ -103,7 +103,7 @@ public class InfluxDBPushJobSyncZm extends IJobHandler {
         //获取项目id
         Map<String, String> projectMap = configFeignClient.getProjectRelationMap();
 
-        projectMap.forEach((projectId, wdProjectid) -> pushDmpThreadPoolExecutorZm.execute(() -> {
+        projectMap.forEach((projectId, wdProjectid) -> pushDmpThreadPoolExecutor.execute(() -> {
             if (!projectIds.contains(projectId)) {
                 return;
             }
