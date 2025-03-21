@@ -57,8 +57,6 @@ public class InfluxDBPushJobSyncLy extends IJobHandler {
     @Autowired
     private ThreadPoolExecutor pushDmpThreadPoolExecutorLy;
 
-    @Autowired
-    private ThreadPoolExecutor dmpThreadPoolExecutor;
 
     @Autowired
     private InfluxDBService influxDBService;

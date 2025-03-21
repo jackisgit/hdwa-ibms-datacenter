@@ -92,7 +92,6 @@ public class InfluxDBPushJobSyncXt extends IJobHandler {
      * @throws Exception
      */
     public void syncXt() {
-        long globalStartTime = System.currentTimeMillis();
         Map<String, String> projectMap = configFeignClient.getProjectRelationMap();
         // 收集所有广场任务的 CompletableFuture
         projectMap.forEach((projectId, wdProjectid) -> {

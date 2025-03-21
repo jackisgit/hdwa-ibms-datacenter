@@ -54,9 +54,6 @@ public class InfluxDBPushJobSyncKt extends IJobHandler {
     private ConfigFeignClient configFeignClient;
 
     @Autowired
-    private ThreadPoolExecutor dmpThreadPoolExecutor;
-
-    @Autowired
     private ThreadPoolExecutor pushDmpThreadPoolExecutor;
 
     @Autowired
