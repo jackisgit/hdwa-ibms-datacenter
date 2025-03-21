@@ -48,7 +48,7 @@ public class InfluxDBPushJobSyncXt extends IJobHandler {
     private ConfigFeignClient configFeignClient;
 
     @Autowired
-    private ThreadPoolExecutor pushDmpThreadPoolExecutorXt;
+    private ThreadPoolExecutor pushDmpThreadPoolExecutor;
 
     @Autowired
     private InfluxDBService influxDBService;
@@ -92,10 +92,9 @@ public class InfluxDBPushJobSyncXt extends IJobHandler {
      * @throws Exception
      */
     public void syncXt() {
-        long globalStartTime = System.currentTimeMillis();
         Map<String, String> projectMap = configFeignClient.getProjectRelationMap();
         // 收集所有广场任务的 CompletableFuture
-        projectMap.forEach((projectId, wdProjectid) -> pushDmpThreadPoolExecutorXt.execute(() -> {
+        projectMap.forEach((projectId, wdProjectid) -> pushDmpThreadPoolExecutor.execute(() -> {
             if (!projectIds.contains(projectId)) {
                 return;
             }

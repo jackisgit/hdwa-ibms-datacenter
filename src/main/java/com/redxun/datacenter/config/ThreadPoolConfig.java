@@ -19,11 +19,11 @@ import java.util.concurrent.TimeUnit;
 public class ThreadPoolConfig {
 
 
-    @Bean(name = "pushDmpThreadPoolExecutorXt")
+  /*  @Bean(name = "pushDmpThreadPoolExecutorXt")
     public ThreadPoolExecutor pushDmpThreadPoolExecutorXt() {
         return new ThreadPoolExecutor(4, 8, 350L,
                 TimeUnit.SECONDS, new ArrayBlockingQueue<>(1000), new ThreadPoolExecutor.CallerRunsPolicy());
-    }
+    }*/
 
 
     @Bean(name = "pushDmpThreadPoolExecutor")
