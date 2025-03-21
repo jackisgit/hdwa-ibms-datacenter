@@ -85,7 +85,7 @@ public class InfluxDBPushService {
     public List<ObjectInfoDTO> queryEquipByClassCode(String groupCode, String projectId, String classCode) {
         // 查询是否打印日志
         boolean isPrint = false;
-        /*try {
+       /* try {
             String value = redisTemplateString.opsForValue().get("pushDmpData-showDMPData");
             if (StringUtils.isNotBlank(value)) {
                 isPrint = "true".equals(value);

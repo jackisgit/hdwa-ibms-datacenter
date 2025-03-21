@@ -54,6 +54,9 @@ public class InfluxDBPushJobSyncZm extends IJobHandler {
     private ConfigFeignClient configFeignClient;
 
     @Autowired
+    private ThreadPoolExecutor dmpThreadPoolExecutor;
+
+    @Autowired
     private ThreadPoolExecutor pushDmpThreadPoolExecutorZm;
 
     @Autowired

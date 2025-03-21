@@ -55,9 +55,11 @@ public class InfluxDBPushJobSyncOther extends IJobHandler {
     @Autowired
     private ConfigFeignClient configFeignClient;
 
+    @Autowired
+    private ThreadPoolExecutor dmpThreadPoolExecutor;
 
     @Autowired
-    private ThreadPoolExecutor pushDmpThreadPoolExecutorOther;
+    private ThreadPoolExecutor pushDmpThreadPoolExecutor;
 
     @Autowired
     private InfluxDBService influxDBService;
@@ -105,96 +107,99 @@ public class InfluxDBPushJobSyncOther extends IJobHandler {
         Map<String, String> deviceTypeCodeMap = devicePointRelationService.deviceTypeCodeMap();
         //获取项目id
         Map<String, String> projectMap = configFeignClient.getProjectRelationMap();
+        projectMap.forEach((projectId, wdProjectid) -> {
 
-        projectMap.forEach((projectId, wdProjectid) -> pushDmpThreadPoolExecutorOther.execute(() -> {
-            if (!projectIds.contains(projectId)) {
-                return;
-            }
-            long l = System.currentTimeMillis();
-            log.warn("------------------广场:{},开始Other数据上传--------------------", projectId);
-            try {
-                //获取设备
-                List<ObjectInfoDTO> deviceListJsxt = influxDBPushService.queryEquipByClassCode(Constant.GROUP_CODE, projectId, "WSDW");
-                List<ObjectInfoDTO> deviceList = new ArrayList<>(deviceListJsxt);
-
-                List<ObjectInfoDTO> deviceListPsxt = influxDBPushService.queryEquipByClassCode(Constant.GROUP_CODE, projectId, "WSST");
-                deviceList.addAll(deviceListPsxt);
-
-                List<ObjectInfoDTO> deviceListDtxt = influxDBPushService.queryEquipByClassCode(Constant.GROUP_CODE, projectId, "SEEL");
-                deviceList.addAll(deviceListDtxt);
-
-                List<ObjectInfoDTO> deviceListSpjk = influxDBPushService.queryEquipByClassCode(Constant.GROUP_CODE, projectId, "SPVS");
-                deviceList.addAll(deviceListSpjk);
-
-                List<ObjectInfoDTO> deviceListTcgl = influxDBPushService.queryEquipByClassCode(Constant.GROUP_CODE, projectId, "WEGM");
-                deviceList.addAll(deviceListTcgl);
-
-                List<ObjectInfoDTO> deviceListFdbj = influxDBPushService.queryEquipByClassCode(Constant.GROUP_CODE, projectId, "SPIA");
-                deviceList.addAll(deviceListFdbj);
-
-                List<ObjectInfoDTO> deviceListMjgl = influxDBPushService.queryEquipByClassCode(Constant.GROUP_CODE, projectId, "SPEG");
-                deviceList.addAll(deviceListMjgl);
-
-                List<ObjectInfoDTO> deviceListPdjk = influxDBPushService.queryEquipByClassCode(Constant.GROUP_CODE, projectId, "SETD");
-                deviceList.addAll(deviceListPdjk);
-
-                if (finalIsPrint) {
-                    log.warn("广场:{},获取Other设备数据:{}", projectId, JSONObject.toJSONString(deviceList.stream().map(ObjectInfoDTO::getId).collect(Collectors.toList())));
-                } else {
-                    log.warn("广场:{},获取Other设备数据:{}", projectId, deviceList.size());
+            //dmpThreadPoolExecutor.execute(() -> {
+                if (!projectIds.contains(projectId)) {
+                    return;
                 }
+                long l = System.currentTimeMillis();
+                log.warn("------------------广场:{},开始Other数据上传--------------------", projectId);
+                try {
+                    //获取设备
+                    List<ObjectInfoDTO> deviceListJsxt = influxDBPushService.queryEquipByClassCode(Constant.GROUP_CODE, projectId, "WSDW");
+                    List<ObjectInfoDTO> deviceList = new ArrayList<>(deviceListJsxt);
 
-                List<String> notDataList = new CopyOnWriteArrayList<>();
-                List<String> notClassCodeList = new CopyOnWriteArrayList<>();
-                AtomicInteger count = new AtomicInteger();
-                AtomicInteger notCount = new AtomicInteger();
+                    List<ObjectInfoDTO> deviceListPsxt = influxDBPushService.queryEquipByClassCode(Constant.GROUP_CODE, projectId, "WSST");
+                    deviceList.addAll(deviceListPsxt);
 
-                deviceList.forEach(infoDTO -> {
-                    // 推送数据的逻辑
-                    BigDataDevice bigDataDevice = influxDBPushService.perfectBaseData(infoDTO, projectId, wdProjectid, deviceTypeCodeMap, null);
-                    if (bigDataDevice == null) {
-                        notClassCodeList.add(infoDTO.getClassCode() + "-" + infoDTO.getId());
-                        notCount.getAndIncrement();
-                        return;
-                    }
-                    //查询influxDB数据
-                    InfluxDBQueryParam param = new InfluxDBQueryParam();
-                    param.setProjectId(projectId);
-                    param.setObjectId(infoDTO.getId());
-                    List<Map<String, String>> influxData = influxDBService.queryPushDmpData(param);
+                    List<ObjectInfoDTO> deviceListDtxt = influxDBPushService.queryEquipByClassCode(Constant.GROUP_CODE, projectId, "SEEL");
+                    deviceList.addAll(deviceListDtxt);
 
-                    if (influxData != null && influxData.size() > 0) {
-                        JSONObject jsonData = influxDBPushService.getDmpData(projectId, infoDTO, null, influxData.get(0));
-                        if (jsonData != null && jsonData.size() > 0) {
-                            bigDataDevice.setData(jsonData);
-                            String json;
-                            try {
-                                json = new ObjectMapper().writeValueAsString(bigDataDevice);
-                            } catch (JsonProcessingException e) {
-                                throw new RuntimeException(e);
-                            }
-                            JSONObject jsonObject = JSONObject.parseObject(json, Feature.OrderedField);
-                            //kafkaXinkeProducer.send(topics, jsonObject);
-                            kafkaXinkeCloudProducer.send(cloudTopics, jsonObject);
-                            if (finalIsPrint) {
-                                log.warn("推送DMP syncOther数据:{}", jsonObject);
-                            }
-                            count.getAndIncrement();
-                        }
+                    List<ObjectInfoDTO> deviceListSpjk = influxDBPushService.queryEquipByClassCode(Constant.GROUP_CODE, projectId, "SPVS");
+                    deviceList.addAll(deviceListSpjk);
+
+                    List<ObjectInfoDTO> deviceListTcgl = influxDBPushService.queryEquipByClassCode(Constant.GROUP_CODE, projectId, "WEGM");
+                    deviceList.addAll(deviceListTcgl);
+
+                    List<ObjectInfoDTO> deviceListFdbj = influxDBPushService.queryEquipByClassCode(Constant.GROUP_CODE, projectId, "SPIA");
+                    deviceList.addAll(deviceListFdbj);
+
+                    List<ObjectInfoDTO> deviceListMjgl = influxDBPushService.queryEquipByClassCode(Constant.GROUP_CODE, projectId, "SPEG");
+                    deviceList.addAll(deviceListMjgl);
+
+                    List<ObjectInfoDTO> deviceListPdjk = influxDBPushService.queryEquipByClassCode(Constant.GROUP_CODE, projectId, "SETD");
+                    deviceList.addAll(deviceListPdjk);
+
+                    if (finalIsPrint) {
+                        log.warn("广场:{},获取Other设备数据:{}", projectId, JSONObject.toJSONString(deviceList.stream().map(ObjectInfoDTO::getId).collect(Collectors.toList())));
                     } else {
-                        notDataList.add(infoDTO.getId());
+                        log.warn("广场:{},获取Other设备数据:{}", projectId, deviceList.size());
                     }
-                });
 
-                double durationSeconds = (System.currentTimeMillis() - l) / 1000.0;
-                log.warn("广场:{},influxDB数据为空-Other对象:{}", projectId, notDataList);
-                log.warn("广场:{},设备类型不存在的-Other对象:{}", projectId, notClassCodeList);
-                log.warn("+++++++++++++++++++广场:{},Other数据上传耗时:{}秒,查询到对象总数:{},设备类型不匹配的对象总数:{},缺少数据总数:{},推送DMP总数:{}+++++++++++++++++++", projectId, durationSeconds, deviceList.size(), notCount, notDataList.size(), count);
+                    List<String> notDataList = new CopyOnWriteArrayList<>();
+                    List<String> notClassCodeList = new CopyOnWriteArrayList<>();
+                    AtomicInteger count = new AtomicInteger();
+                    AtomicInteger notCount = new AtomicInteger();
 
-            } catch (Exception e) {
-                log.error("广场:{},Other数据上传异常", projectId, e);
-            }
-        }));
+
+                    deviceList.forEach(infoDTO -> pushDmpThreadPoolExecutor.execute(() -> {
+                        // 推送数据的逻辑
+                        BigDataDevice bigDataDevice = influxDBPushService.perfectBaseData(infoDTO, projectId, wdProjectid, deviceTypeCodeMap, null);
+                        if (bigDataDevice == null) {
+                            notClassCodeList.add(infoDTO.getClassCode() + "-" + infoDTO.getId());
+                            notCount.getAndIncrement();
+                            return;
+                        }
+                        //查询influxDB数据
+                        InfluxDBQueryParam param = new InfluxDBQueryParam();
+                        param.setProjectId(projectId);
+                        param.setObjectId(infoDTO.getId());
+                        List<Map<String, String>> influxData = influxDBService.queryPushDmpData(param);
+
+                        if (influxData != null && influxData.size() > 0) {
+                            JSONObject jsonData = influxDBPushService.getDmpData(projectId, infoDTO, null, influxData.get(0));
+                            if (jsonData != null && jsonData.size() > 0) {
+                                bigDataDevice.setData(jsonData);
+                                String json;
+                                try {
+                                    json = new ObjectMapper().writeValueAsString(bigDataDevice);
+                                } catch (JsonProcessingException e) {
+                                    throw new RuntimeException(e);
+                                }
+                                JSONObject jsonObject = JSONObject.parseObject(json, Feature.OrderedField);
+                                //kafkaXinkeProducer.send(topics, jsonObject);
+                                kafkaXinkeCloudProducer.send(cloudTopics, jsonObject);
+                                if (finalIsPrint) {
+                                    log.warn("推送DMP syncOther数据:{}", jsonObject);
+                                }
+                                count.getAndIncrement();
+                            }
+                        } else {
+                            notDataList.add(infoDTO.getId());
+                        }
+                    }));
+
+                    double durationSeconds = (System.currentTimeMillis() - l) / 1000.0;
+                    log.warn("广场:{},influxDB数据为空-Other对象:{}", projectId, notDataList);
+                    log.warn("广场:{},设备类型不存在的-Other对象:{}", projectId, notClassCodeList);
+                    log.warn("+++++++++++++++++++广场:{},Other数据上传耗时:{}秒,查询到对象总数:{},设备类型不匹配的对象总数:{},缺少数据总数:{},推送DMP总数:{}+++++++++++++++++++", projectId, durationSeconds, deviceList.size(), notCount, notDataList.size(), count);
+
+                } catch (Exception e) {
+                    log.error("广场:{},Other数据上传异常", projectId, e);
+                }
+            });
+        //});
     }
 
 }

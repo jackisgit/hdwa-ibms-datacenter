@@ -145,7 +145,7 @@ public class InfluxDBPushJobSyncXt extends IJobHandler {
     public void sendXt(String projectId, String wdProjectId, String deviceCode, String msg, String deviceType) {
         // 查询是否打印日志
         boolean isPrint = false;
-      /*  try {
+       /* try {
             String value = redisTemplateString.opsForValue().get("pushDmpData-Ly");
             if (StringUtils.isNotBlank(value)) {
                 isPrint = "true".equals(value);
