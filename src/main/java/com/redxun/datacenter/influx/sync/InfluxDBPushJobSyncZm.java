@@ -103,7 +103,7 @@ public class InfluxDBPushJobSyncZm extends IJobHandler {
         //获取项目id
         Map<String, String> projectMap = configFeignClient.getProjectRelationMap();
 
-        projectMap.forEach((projectId, wdProjectid) -> pushDmpThreadPoolExecutorZm.execute(() -> {
+        projectMap.forEach((projectId, wdProjectid) -> {
             if (!projectIds.contains(projectId)) {
                 return;
             }
@@ -125,7 +125,7 @@ public class InfluxDBPushJobSyncZm extends IJobHandler {
                 AtomicInteger count = new AtomicInteger();
                 AtomicInteger notCount = new AtomicInteger();
 
-                deviceListZm.forEach(infoDTO -> {
+                deviceListZm.forEach(infoDTO -> pushDmpThreadPoolExecutorZm.execute(() -> {
                     // 推送数据的逻辑
                     BigDataDevice bigDataDevice = influxDBPushService.perfectBaseData(infoDTO, projectId, wdProjectid, deviceTypeCodeMap, null);
                     if (bigDataDevice == null) {
@@ -160,7 +160,7 @@ public class InfluxDBPushJobSyncZm extends IJobHandler {
                     } else {
                         notDataList.add(infoDTO.getId());
                     }
-                });
+                }));
                 double durationSeconds = (System.currentTimeMillis() - l) / 1000.0;
                 log.warn("广场:{},influxDB数据为空-Zm对象:{},", projectId, notDataList);
                 log.warn("广场:{},设备类型不存在的-Zm对象:{}", projectId, notClassCodeList);
@@ -168,6 +168,6 @@ public class InfluxDBPushJobSyncZm extends IJobHandler {
             } catch (Exception e) {
                 log.error("广场:{},Zm数据上传异常", projectId, e);
             }
-        }));
+        });
     }
 }
