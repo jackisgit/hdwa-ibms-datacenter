@@ -57,7 +57,7 @@ public class InfluxDBPushJobSyncKt extends IJobHandler {
     private ThreadPoolExecutor dmpThreadPoolExecutor;
 
     @Autowired
-    private ThreadPoolExecutor pushDmpThreadPoolExecutor2;
+    private ThreadPoolExecutor pushDmpThreadPoolExecutor;
 
     @Autowired
     private InfluxDBService influxDBService;
@@ -134,7 +134,7 @@ public class InfluxDBPushJobSyncKt extends IJobHandler {
                     AtomicInteger count = new AtomicInteger();
                     AtomicInteger notCount = new AtomicInteger();
 
-                    deviceListJs.forEach(infoDTO -> pushDmpThreadPoolExecutor2.execute(() -> {
+                    deviceListJs.forEach(infoDTO -> pushDmpThreadPoolExecutor.execute(() -> {
                         // 推送数据的逻辑
                         BigDataDevice bigDataDevice = influxDBPushService.perfectBaseData(infoDTO, projectId, wdProjectid, deviceTypeCodeMap, null);
                         if (bigDataDevice == null) {

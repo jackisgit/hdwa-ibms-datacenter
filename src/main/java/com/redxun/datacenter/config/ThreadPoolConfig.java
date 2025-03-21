@@ -33,9 +33,16 @@ public class ThreadPoolConfig {
     }
 
 
-    @Bean(name = "pushDmpThreadPoolExecutor2")
+    @Bean(name = "pushDmpThreadPoolExecutorLy")
     public ThreadPoolExecutor pushDmpThreadPoolExecutor2() {
         return new ThreadPoolExecutor(30, 60, 350L,
+                TimeUnit.SECONDS, new ArrayBlockingQueue<>(80000), new ThreadPoolExecutor.CallerRunsPolicy());
+    }
+
+
+    @Bean(name = "pushDmpThreadPoolExecutorZm")
+    public ThreadPoolExecutor pushDmpThreadPoolExecutorZm() {
+        return new ThreadPoolExecutor(40, 80, 350L,
                 TimeUnit.SECONDS, new ArrayBlockingQueue<>(80000), new ThreadPoolExecutor.CallerRunsPolicy());
     }
 
