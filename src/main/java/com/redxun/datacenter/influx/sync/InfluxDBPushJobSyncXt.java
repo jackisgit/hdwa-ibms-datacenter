@@ -101,7 +101,7 @@ public class InfluxDBPushJobSyncXt extends IJobHandler {
             try {
                 dmpThreadPoolExecutor.execute(() -> {
                     long startTime = System.currentTimeMillis();
-                    log.warn("------------------广场:{},开始Xt数据上传--------------------", projectId);
+                    log.warn("------------------广场:{},Xt数据上传--------------------", projectId);
                     //给水系统
                     sendXt(projectId, wdProjectid, "WSDW", "慧云给排水系统", "HYWSD");
                     //客流

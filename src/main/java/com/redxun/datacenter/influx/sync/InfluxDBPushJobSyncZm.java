@@ -25,9 +25,7 @@ import org.springframework.stereotype.Component;
 
 import java.util.List;
 import java.util.Map;
-import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.ThreadPoolExecutor;
-import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.Collectors;
 
 
@@ -108,7 +106,7 @@ public class InfluxDBPushJobSyncZm extends IJobHandler {
                 return;
             }
             long l = System.currentTimeMillis();
-            log.warn("------------------广场:{},开始Zm数据上传--------------------", projectId);
+            log.warn("------------------广场:{},Zm数据上传--------------------", projectId);
             try {
                 //获取公共照明、夜景照明下所有设备
                 List<ObjectInfoDTO> deviceListZm = influxDBPushService.queryEquipByClassCode(Constant.GROUP_CODE, projectId, "SELT");
@@ -120,17 +118,11 @@ public class InfluxDBPushJobSyncZm extends IJobHandler {
                     log.warn("广场:{},获取Zm设备数据:{}", projectId, deviceListZm.size());
                 }
 
-                List<String> notDataList = new CopyOnWriteArrayList<>();
-                List<String> notClassCodeList = new CopyOnWriteArrayList<>();
-                AtomicInteger count = new AtomicInteger();
-                AtomicInteger notCount = new AtomicInteger();
-
                 deviceListZm.forEach(infoDTO -> pushDmpThreadPoolExecutorZm.execute(() -> {
                     // 推送数据的逻辑
                     BigDataDevice bigDataDevice = influxDBPushService.perfectBaseData(infoDTO, projectId, wdProjectid, deviceTypeCodeMap, null);
                     if (bigDataDevice == null) {
-                        notClassCodeList.add(infoDTO.getClassCode() + "-" + infoDTO.getId());
-                        notCount.getAndIncrement();
+                        log.warn("广场:{},设备类型不存在的-Zm对象:{}", projectId, infoDTO.getClassCode() + "-" + infoDTO.getId());
                         return;
                     }
                     //查询influxDB数据
@@ -155,16 +147,14 @@ public class InfluxDBPushJobSyncZm extends IJobHandler {
                             if (finalIsPrint) {
                                 log.warn("推送DMP syncZm数据:{}", jsonObject);
                             }
-                            count.getAndIncrement();
                         }
                     } else {
-                        notDataList.add(infoDTO.getId());
+                        log.warn("广场:{},influxDB数据为空-Zm对象:{},", projectId, infoDTO.getId());
+
                     }
                 }));
                 double durationSeconds = (System.currentTimeMillis() - l) / 1000.0;
-                log.warn("广场:{},influxDB数据为空-Zm对象:{},", projectId, notDataList);
-                log.warn("广场:{},设备类型不存在的-Zm对象:{}", projectId, notClassCodeList);
-                log.warn("+++++++++++++++++++广场:{},Zm数据上传耗时:{}秒,查询到对象总数:{},设备类型不匹配的对象总数:{},缺少数据总数:{},推送DMP总数:{}+++++++++++++++++++", projectId, durationSeconds, deviceListZm.size(), notCount, notDataList.size(), count);
+                log.warn("+++++++++++++++++++广场:{},Zm数据上传耗时:{}秒,查询到对象总数:{}+++++++++++++++++++", projectId, durationSeconds, deviceListZm.size());
             } catch (Exception e) {
                 log.error("广场:{},Zm数据上传异常", projectId, e);
             }
