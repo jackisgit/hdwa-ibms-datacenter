@@ -176,7 +176,7 @@ public class InfluxDBPushService {
      * @param deviceType
      * @return
      */
-    public synchronized BigDataDevice perfectBaseData(ObjectInfoDTO info, String projectId, String wdProjectId, Map<String, String> deviceTypeCodeMap, String deviceType) {
+    public BigDataDevice perfectBaseData(ObjectInfoDTO info, String projectId, String wdProjectId, Map<String, String> deviceTypeCodeMap, String deviceType) {
         if (StringUtils.isBlank(deviceType)) {
             //设备类型编码
             String classCode = info.getClassCode();
