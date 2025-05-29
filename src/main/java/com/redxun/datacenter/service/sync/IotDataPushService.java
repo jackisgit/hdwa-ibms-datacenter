@@ -15,6 +15,7 @@ import com.redxun.core.kafka.KafkaXinkeCloudProducer;
 import com.redxun.core.kafka.KafkaXinkeProducer;
 import com.redxun.datacenter.dto.ObjectInfoDTO;
 import com.redxun.datacenter.entity.BigDataDevice;
+import com.redxun.datacenter.influx.config.Constant;
 import com.redxun.datacenter.service.DevicePointRelationService;
 import com.redxun.datacenter.util.ConvertUtil;
 import com.redxun.datacenter.util.IotDBUtil;
@@ -189,10 +190,13 @@ public class IotDataPushService {
                     List<ObjectInfoDTO> deviceListDdc = this.queryEquipByClassCode(groupCode, projectId, "WEBA");
                     List<ObjectInfoDTO> deviceListHjpz = this.queryEquipByClassCode(groupCode, projectId, "WEIE");
                     List<ObjectInfoDTO> deviceListKtmd = this.queryEquipByClassCode(groupCode, projectId, "HVAC");
+                    List<ObjectInfoDTO> deviceListRy = this.queryEquipByClassCode(groupCode, projectId, "ACCH");
+
                     deviceListJs.addAll(deviceListPs);
                     deviceListJs.addAll(deviceListDdc);
                     deviceListJs.addAll(deviceListHjpz);
                     deviceListJs.addAll(deviceListKtmd);
+                    deviceListJs.addAll(deviceListRy);
 
                     log.warn("广场:{},获取Kt设备数据:{}", projectId, JSONObject.toJSONString(deviceListJs.stream().map(ObjectInfoDTO::getId).collect(Collectors.toList())));
 

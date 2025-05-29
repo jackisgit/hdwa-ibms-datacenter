@@ -115,10 +115,12 @@ public class InfluxDBPushJobSyncKt extends IJobHandler {
                 List<ObjectInfoDTO> deviceListDdc = influxDBPushService.queryEquipByClassCode(Constant.GROUP_CODE, projectId, "WEBA");
                 List<ObjectInfoDTO> deviceListHjpz = influxDBPushService.queryEquipByClassCode(Constant.GROUP_CODE, projectId, "WEIE");
                 List<ObjectInfoDTO> deviceListKtmd = influxDBPushService.queryEquipByClassCode(Constant.GROUP_CODE, projectId, "HVAC");
+                List<ObjectInfoDTO> deviceListRy = influxDBPushService.queryEquipByClassCode(Constant.GROUP_CODE, projectId, "ACCH");
                 deviceListJs.addAll(deviceListPs);
                 deviceListJs.addAll(deviceListDdc);
                 deviceListJs.addAll(deviceListHjpz);
                 deviceListJs.addAll(deviceListKtmd);
+                deviceListJs.addAll(deviceListRy);
                 if (finalIsPrint) {
                     log.warn("广场:{},获取Kt设备数据:{}", projectId, JSONObject.toJSONString(deviceListJs.stream().map(ObjectInfoDTO::getId).collect(Collectors.toList())));
                 } else {
