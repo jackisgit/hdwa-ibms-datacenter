@@ -149,7 +149,7 @@ public class InfluxDBPushJobSyncLy extends IJobHandler {
                                 throw new RuntimeException(e);
                             }
                             JSONObject jsonObject = JSONObject.parseObject(json, Feature.OrderedField);
-                            //kafkaXinkeProducer.send(topics, jsonObject);
+                            kafkaXinkeProducer.send(topics, jsonObject);
                             kafkaXinkeCloudProducer.send(cloudTopics, jsonObject);
                             if (finalIsPrint) {
                                 log.warn("推送DMP syncLy数据:{}", jsonObject);
