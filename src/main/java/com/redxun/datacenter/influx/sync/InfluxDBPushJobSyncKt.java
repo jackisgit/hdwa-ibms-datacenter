@@ -151,8 +151,12 @@ public class InfluxDBPushJobSyncKt extends IJobHandler {
                                 throw new RuntimeException(e);
                             }
                             JSONObject jsonObject = JSONObject.parseObject(json, Feature.OrderedField);
-                            kafkaXinkeProducer.send(topics, jsonObject);
                             kafkaXinkeCloudProducer.send(cloudTopics, jsonObject);
+                            try {
+                                kafkaXinkeProducer.send(topics, jsonObject);
+                            } catch (Exception e) {
+                                log.error("推送DMP syncKt数据到慧云总部平台出现异常：{}", e.getMessage());
+                            }
                             if (finalIsPrint) {
                                 log.warn("推送DMP syncKt数据:{}", jsonObject);
                             }
