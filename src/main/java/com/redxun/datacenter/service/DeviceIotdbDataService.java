@@ -148,20 +148,20 @@ public class DeviceIotdbDataService {
             for (DeviceContent content : contentList) {
                 String meter = content.getMeter();
                 if (CommonUtil.containsChinese(meter)) {
-                    log.warn("iotDB-IOT数据入库设备名称包含非法字符 设备名：'{}'", meter);
+                    //log.warn("iotDB-IOT数据入库设备名称包含非法字符 设备名：'{}'", meter);
                     continue;
                 }
                 String time = content.getTime();
                 String paramName = content.getParamName();
                 if (CommonUtil.containsChinese(paramName)) {
-                    log.warn("iotDB-IOT数据入库参数名包含非法字符 参数名：'{}'", paramName);
+                    //log.warn("iotDB-IOT数据入库参数名包含非法字符 参数名：'{}'", paramName);
                     continue;
                 }
                 long timeMillis = ConvertUtil.roundFive(time);
                 String value = content.getValue();
                 //如果值长度大于25位，不合理数据，不保存
                 if (!CommonUtil.checkIsFloat(value) || value.length() > 40) {
-                    log.warn("iotDB-IOT数据入库包含非法数据 项目id:Pj{}, eqid:{},参数名:{}，值为:{}", gcId, meter, paramName, value);
+                    //log.warn("iotDB-IOT数据入库包含非法数据 项目id:Pj{}, eqid:{},参数名:{}，值为:{}", gcId, meter, paramName, value);
                     continue;
                 }
                 JSONObject objJson = jsonObjectMap.get(meter);
