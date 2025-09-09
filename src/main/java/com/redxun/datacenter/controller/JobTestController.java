@@ -8,12 +8,14 @@ import com.redxun.common.constant.HttpMethodConstants;
 import com.redxun.common.utils.ExceptionUtil;
 import com.redxun.core.entity.ProjectDeviceDto;
 import com.redxun.datacenter.job.QueryDmpDataJob;
+import com.redxun.datacenter.service.DeviceDataServiceInfluxDB;
 import com.redxun.datacenter.service.DeviceIotdbDataService;
 import com.redxun.datacenter.service.sync.IotDataPushJobSyncKt;
 import com.redxun.datacenter.service.sync.IotDataPushJobSyncLy;
 import io.swagger.annotations.Api;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -37,6 +39,19 @@ public class JobTestController {
     @Autowired
     private QueryDmpDataJob queryDmpDataJob;
 
+    @Autowired
+    private DeviceIotdbDataService deviceIotdbDataService;
+
+    @Autowired
+    private DeviceDataServiceInfluxDB deviceDataServiceInfluxDB;
+
+    @Value("${iotdb.isUse}")
+    private Boolean isUseIotDB;
+
+    @Value("${influxdb.isUse}")
+    private Boolean isUseInfluxDB;
+
+
 
     @MethodDefine(title = "查询设备点位的实时数据", path = "/test", method = HttpMethodConstants.GET)
     @GetMapping(value = "/test")
@@ -57,7 +72,12 @@ public class JobTestController {
     public JsonResult loadEnvironment() {
         JsonResult jsonResult = JsonResult.getSuccessResult("操作成功!");
         try {
-            queryDmpDataJob.operationEnvironmentObjectData();
+            if (isUseIotDB) {
+                deviceIotdbDataService.queryAllObject();
+            }
+            if (isUseInfluxDB) {
+                deviceDataServiceInfluxDB.queryAllObject();
+            }
         } catch (Exception ex) {
             jsonResult.setSuccess(false);
             log.error(ExceptionUtil.getExceptionMessage(ex));

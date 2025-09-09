@@ -1,10 +1,12 @@
 package com.redxun.datacenter.job;
 
-import com.esotericsoftware.minlog.Log;
+import com.redxun.datacenter.service.DeviceDataServiceInfluxDB;
 import com.redxun.datacenter.service.DeviceIotdbDataService;
-import groovy.util.logging.Slf4j;
+import com.xxl.job.core.handler.IJobHandler;
+import com.xxl.job.core.handler.annotation.XxlJob;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.scheduling.annotation.Scheduled;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
 /**
@@ -14,19 +16,33 @@ import org.springframework.stereotype.Component;
  */
 @Slf4j
 @Component
-public class QueryDmpDataJob {
+public class QueryDmpDataJob extends IJobHandler {
 
     @Autowired
-    private DeviceIotdbDataService dataService;
+    private DeviceIotdbDataService deviceIotdbDataService;
+
+    @Autowired
+    private DeviceDataServiceInfluxDB deviceDataServiceInfluxDB;
+
+    @Value("${iotdb.isUse}")
+    private Boolean isUseIotDB;
+
+    @Value("${influxdb.isUse}")
+    private Boolean isUseInfluxDB;
 
 
     /**
      * 加载环境品质设备数据
      */
-    @Scheduled(cron = "0 0 1 * * ?")
-    public void operationEnvironmentObjectData() {
-        Log.warn("***开始加载环境品质设备");
-        dataService.queryAllObject();
+    @XxlJob("loadEnvironmentJob")
+    @Override
+    public void execute() throws Exception {
+        log.warn("***开始加载环境品质设备");
+        if (isUseIotDB) {
+            deviceIotdbDataService.queryAllObject();
+        }
+        if (isUseInfluxDB) {
+            deviceDataServiceInfluxDB.queryAllObject();
+        }
     }
-
 }

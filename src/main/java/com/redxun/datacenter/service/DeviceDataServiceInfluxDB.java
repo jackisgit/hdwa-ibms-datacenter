@@ -39,7 +39,7 @@ public class DeviceDataServiceInfluxDB {
     @Autowired
     IotdbConfig iotdbConfig;
 
-    private Map<String, JSONObject> jsonObjectMap = new HashMap<>();
+    private static Map<String, JSONObject> jsonObjectMap = new HashMap<>();
 
     @Value("${data.projectId}")
     private String projectId;
