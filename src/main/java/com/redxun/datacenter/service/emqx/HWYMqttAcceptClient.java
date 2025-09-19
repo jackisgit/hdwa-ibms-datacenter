@@ -1,0 +1,103 @@
+package com.redxun.datacenter.service.emqx;//package com.wd.iot.service.emqx;
+
+import com.redxun.datacenter.config.HWYMqttProperties;
+import lombok.extern.slf4j.Slf4j;
+import org.eclipse.paho.client.mqttv3.MqttClient;
+import org.eclipse.paho.client.mqttv3.MqttConnectOptions;
+import org.eclipse.paho.client.mqttv3.MqttException;
+import org.eclipse.paho.client.mqttv3.persist.MemoryPersistence;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Component;
+
+/**
+ * @auther liurs
+ * @Description mqtt接收消息客户端
+ * @Date 2022-05-20
+ */
+@Component
+@Slf4j
+public class HWYMqttAcceptClient {
+
+    @Autowired
+    private HWYMqttAcceptCallback hwymqttAcceptCallback;
+
+    @Autowired
+    private HWYMqttProperties hwymqttProperties;
+
+    public static MqttClient client;
+
+    private static MqttClient getClient() {
+        return client;
+    }
+
+    private static void setClient(MqttClient client) {
+        HWYMqttAcceptClient.client = client;
+    }
+
+    /**
+     * 客户端连接
+     */
+    public void connect() {
+        MqttClient client;
+        try {
+            client = new MqttClient(hwymqttProperties.getHostUrl(), "iot-datacenter-client-0411", new MemoryPersistence());
+            MqttConnectOptions options = new MqttConnectOptions();
+            options.setUserName(hwymqttProperties.getUsername());
+            options.setPassword(hwymqttProperties.getPassword().toCharArray());
+            options.setConnectionTimeout(hwymqttProperties.getTimeout());
+            options.setKeepAliveInterval(hwymqttProperties.getKeepAlive());
+            options.setAutomaticReconnect(hwymqttProperties.getReconnect());
+            options.setCleanSession(hwymqttProperties.getCleanSession());
+            HWYMqttAcceptClient.setClient(client);
+            try {
+                // 设置回调
+                client.setCallback(hwymqttAcceptCallback);
+                client.connect(options);
+            } catch (Exception e) {
+                e.printStackTrace();
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
+
+    /**
+     * 重新连接
+     */
+    public void reconnection() {
+        try {
+            client.connect();
+        } catch (MqttException e) {
+            e.printStackTrace();
+        }
+    }
+
+    /**
+     * 订阅某个主题
+     *
+     * @param topic 主题
+     * @param qos   连接方式
+     */
+    public void subscribe(String topic, int qos) {
+        try {
+            client.subscribe(topic, qos);
+        } catch (MqttException e) {
+            e.printStackTrace();
+        }
+    }
+
+    /**
+     * 取消订阅某个主题
+     *
+     * @param topic
+     */
+    public void unsubscribe(String topic) {
+        log.info("==============开始取消订阅主题==============" + topic);
+        try {
+            client.unsubscribe(topic);
+        } catch (MqttException e) {
+            e.printStackTrace();
+        }
+    }
+}
+
