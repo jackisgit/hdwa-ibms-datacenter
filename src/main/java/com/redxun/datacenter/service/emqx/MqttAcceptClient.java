@@ -42,7 +42,7 @@ public class MqttAcceptClient {
     public void connect() {
         MqttClient client;
         try {
-            client = new MqttClient(mqttProperties.getHostUrl(), "iot-datacenter-client-0411", new MemoryPersistence());
+            client = new MqttClient(mqttProperties.getHostUrl(), "iot-datacenter-client-0412", new MemoryPersistence());
             MqttConnectOptions options = new MqttConnectOptions();
             options.setUserName(mqttProperties.getUsername());
             options.setPassword(mqttProperties.getPassword().toCharArray());

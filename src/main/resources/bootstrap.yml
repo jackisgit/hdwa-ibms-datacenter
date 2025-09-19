@@ -1,11 +1,11 @@
 server:
-  port: 9807
+  port: 9877
   max-http-header-size: 20480
 
 
 spring:
   application:
-    name: hdwa-ibms-datacenter
+    name: hdwa-ibms-datacenter-listen-hwy
 
 
 # 配置 prometheus
