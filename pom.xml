@@ -8,10 +8,10 @@
     </parent>
 
     <packaging>jar</packaging>
-    <artifactId>hdwa-ibms-datacenter</artifactId>
+    <artifactId>hdwa-ibms-datacenter-listen-hwy</artifactId>
     <version>6.7.1-SNAPSHOT</version>
     <description>数据收集服务</description>
-    <name>hdwa-ibms-datacenter</name>
+    <name>hdwa-ibms-datacenter-listen-hwy</name>
 
     <properties>
         <revision>6.7.1-SNAPSHOT</revision>
