@@ -40,7 +40,7 @@ public class HWYMqttAcceptClient {
     public void connect() {
         MqttClient client;
         try {
-            client = new MqttClient(hwymqttProperties.getHostUrl(), "iot-datacenter-client-0411", new MemoryPersistence());
+            client = new MqttClient(hwymqttProperties.getHostUrl(), "iot-datacenter-client-0412", new MemoryPersistence());
             MqttConnectOptions options = new MqttConnectOptions();
             options.setUserName(hwymqttProperties.getUsername());
             options.setPassword(hwymqttProperties.getPassword().toCharArray());
