@@ -243,6 +243,30 @@ public class InfluxDBService {
         return processingData(param, sql);
     }
 
+    /**
+     * 查询停车时长统计
+     *
+     * @param param
+     * @return
+     */
+    public Map<String, String> queryParkTime(InfluxDBQueryParam param) {
+        processingParam(param);
+        // 拼接sql
+        StringBuffer sql = new StringBuffer();
+        sql.append("select sum(isOccupy)*5");
+        sql.append(" from ").append(param.getProjectId()).append("_").append(param.getObjectId());
+
+        if (StringUtils.isNotBlank(param.getStartTime())) {
+            sql.append(" where time>=").append(param.getStartTime());
+        }
+        if (StringUtils.isNotBlank(param.getEndTime())) {
+            sql.append(" and time<=").append(param.getEndTime());
+        }
+        log.warn("操作sql----{}", sql);
+        List<Map<String, String>> res = processingData(param, sql);
+        return res.size() == 0 ? new HashMap<>() : res.get(0);
+    }
+
 
     /**
      * 查询数据操作
