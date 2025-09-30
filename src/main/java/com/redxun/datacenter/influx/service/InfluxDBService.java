@@ -262,7 +262,7 @@ public class InfluxDBService {
         if (StringUtils.isNotBlank(param.getEndTime())) {
             sql.append(" and time<=").append(param.getEndTime());
         }
-        log.warn("操作sql----{}", sql);
+        //log.warn("操作sql----{}", sql);
         List<Map<String, String>> res = processingData(param, sql);
         return res.size() == 0 ? new HashMap<>() : res.get(0);
     }
@@ -289,7 +289,7 @@ public class InfluxDBService {
      */
     private List<Map<String, String>> processingData(InfluxDBQueryParam param, StringBuffer StringBuffer) {
         String sql = StringBuffer.toString();
-        log.warn("操作sql----{}", sql);
+        //log.warn("操作sql----{}", sql);
         List<Map<String, String>> resData = influxDBTemplate.queryData(sql);
         if (resData == null || resData.size() == 0) {
             return new ArrayList<>();
