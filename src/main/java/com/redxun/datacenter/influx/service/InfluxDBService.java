@@ -260,7 +260,7 @@ public class InfluxDBService {
             sql.append(" where time>=").append(param.getStartTime());
         }
         if (StringUtils.isNotBlank(param.getEndTime())) {
-            sql.append(" and time<=").append(param.getEndTime());
+            sql.append(" and time<").append(param.getEndTime());
         }
         //log.warn("操作sql----{}", sql);
         List<Map<String, String>> res = processingData(param, sql);

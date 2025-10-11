@@ -9,6 +9,7 @@ import com.redxun.common.utils.ExceptionUtil;
 import com.redxun.core.entity.ProjectDeviceDto;
 import com.redxun.datacenter.job.QueryDmpDataJob;
 import com.redxun.datacenter.service.CalculateParkService;
+import com.redxun.datacenter.service.CalculateParkStrideDayService;
 import com.redxun.datacenter.service.DeviceDataServiceInfluxDB;
 import com.redxun.datacenter.service.DeviceIotdbDataService;
 import com.redxun.datacenter.service.sync.IotDataPushJobSyncKt;
@@ -55,6 +56,9 @@ public class JobTestController {
     @Autowired
     private CalculateParkService calculateParkService;
 
+    @Autowired
+    private CalculateParkStrideDayService calculateParkStrideDayService;
+
 
     @MethodDefine(title = "查询设备点位的实时数据", path = "/test", method = HttpMethodConstants.GET)
     @GetMapping(value = "/test")
@@ -96,6 +100,20 @@ public class JobTestController {
         JsonResult jsonResult = JsonResult.getSuccessResult("操作成功!");
         try {
             calculateParkService.calculateParkData();
+        } catch (Exception ex) {
+            jsonResult.setSuccess(false);
+            log.error(ExceptionUtil.getExceptionMessage(ex));
+            jsonResult.setMessage(ExceptionUtil.getExceptionMessage(ex));
+        }
+        return jsonResult;
+    }
+
+    @MethodDefine(title = "计算停车数据-跨天", path = "/calculateParkDataStrideDay", method = HttpMethodConstants.GET)
+    @GetMapping(value = "/calculateParkDataStrideDay")
+    public JsonResult calculateParkDataStrideDay() {
+        JsonResult jsonResult = JsonResult.getSuccessResult("操作成功!");
+        try {
+            calculateParkStrideDayService.calculateParkDataStrideDay();
         } catch (Exception ex) {
             jsonResult.setSuccess(false);
             log.error(ExceptionUtil.getExceptionMessage(ex));

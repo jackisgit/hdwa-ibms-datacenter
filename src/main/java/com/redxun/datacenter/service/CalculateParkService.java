@@ -26,6 +26,7 @@ import java.time.ZoneId;
 import java.util.*;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ThreadPoolExecutor;
+import java.util.concurrent.atomic.AtomicReference;
 import java.util.stream.Collectors;
 
 /**
@@ -97,10 +98,19 @@ public class CalculateParkService extends IJobHandler {
             for (ParkTimeConfig parkTimeConfig : parkTimeConfigList) {
 
                 CompletableFuture<Void> projectFuture = CompletableFuture.runAsync(() -> {
-                    // 查询日期
+                    // 开始时间
                     String startTime = localDate + " " + parkTimeConfig.getStartTime();
-                    String endTime = localDate + " " + parkTimeConfig.getEndTime();
-                    log.warn("========广场:{},计算停车数据时段 {} - {} 开始========", projectId, startTime, endTime);
+                    //结束时间
+                    AtomicReference<String> endTime;
+
+                    //如果有跨天的时间段就需要先计算今天的数据，而后在计算
+                    if (parkTimeConfig.getStrideDayFlag() == 1) {
+                        endTime = new AtomicReference<>(localDate + " 23:59");
+                        log.warn("========广场:{},计算停车数据时段-跨天 {} - {} 开始========", projectId, startTime, endTime.get());
+                    } else {
+                        endTime = new AtomicReference<>(localDate + " " + parkTimeConfig.getEndTime());
+                        log.warn("========广场:{},计算停车数据时段 {} - {} 开始========", projectId, startTime, endTime.get());
+                    }
 
                     // 每个设备一个 Future，返回结果对象
                     List<CompletableFuture<ResultDto>> queryDataFutureList = new ArrayList<>();
@@ -112,7 +122,7 @@ public class CalculateParkService extends IJobHandler {
                             param.setProjectId(projectId);
                             param.setObjectId((String) data.get("id"));
                             param.setStartTime(startTime);
-                            param.setEndTime(endTime);
+                            param.setEndTime(endTime.get());
 
                             Map<String, String> mapData = influxDBService.queryParkTime(param);
 
@@ -149,10 +159,17 @@ public class CalculateParkService extends IJobHandler {
                         List<Map<String, String>> tags = results.stream().map(ResultDto::getTags).collect(Collectors.toList());
 
                         influxDBTemplate.insertBatch(measurements, times, tags, fields, values);
-                        log.warn("========广场:{},计算停车数据时段 {} - {} 完成，写入 {} 条========",
-                                projectId, startTime, endTime, results.size());
+
+                        if (parkTimeConfig.getStrideDayFlag() == 1) {
+                            log.warn("========广场:{},计算停车数据时段-跨天 {} - {} 完成，写入 {} 条========",
+                                    projectId, startTime, endTime.get(), results.size());
+                        } else {
+                            log.warn("========广场:{},计算停车数据时段 {} - {} 完成，写入 {} 条========",
+                                    projectId, startTime, endTime.get(), results.size());
+                        }
+
                     } catch (Exception e) {
-                        log.error("广场:{},时段 {} - {} 数据写入失败", projectId, startTime, endTime, e);
+                        log.error("广场:{},时段 {} - {} 数据写入失败", projectId, startTime, endTime.get(), e);
                     }
 
                 }, timeThreadPoolExecutor);

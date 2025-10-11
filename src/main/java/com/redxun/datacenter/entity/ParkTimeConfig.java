@@ -32,6 +32,11 @@ public class ParkTimeConfig {
      */
     private Integer sort;
 
+    /***
+     * 跨天标识 0正常 1跨天
+     */
+    private Integer strideDayFlag;
+
 }
 
 
