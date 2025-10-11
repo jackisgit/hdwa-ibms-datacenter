@@ -5,5 +5,5 @@ import java.util.*;
 
 public class DevicePointContainer {
 
-    public static List<DevicePointRelation> devicePointList = Collections.synchronizedList(new ArrayList());
+    public static List<DevicePointRelation> devicePointList = Collections.synchronizedList(new ArrayList<>());
 }

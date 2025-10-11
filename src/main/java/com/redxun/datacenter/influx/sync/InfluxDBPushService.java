@@ -85,14 +85,14 @@ public class InfluxDBPushService {
     public List<ObjectInfoDTO> queryEquipByClassCode(String groupCode, String projectId, String classCode) {
         // 查询是否打印日志
         boolean isPrint = false;
-        try {
+       /* try {
             String value = redisTemplateString.opsForValue().get("pushDmpData-showDMPData");
             if (StringUtils.isNotBlank(value)) {
                 isPrint = "true".equals(value);
             }
         } catch (Exception e) {
             log.error("查询日志打印状态失败", e);
-        }
+        }*/
         //查询系统
         List<ObjectInfoDTO> result = new ArrayList<>();
         DmpInParam dmpInParam = new DmpInParam();
@@ -176,7 +176,7 @@ public class InfluxDBPushService {
      * @param deviceType
      * @return
      */
-    public synchronized BigDataDevice perfectBaseData(ObjectInfoDTO info, String projectId, String wdProjectId, Map<String, String> deviceTypeCodeMap, String deviceType) {
+    public BigDataDevice perfectBaseData(ObjectInfoDTO info, String projectId, String wdProjectId, Map<String, String> deviceTypeCodeMap, String deviceType) {
         if (StringUtils.isBlank(deviceType)) {
             //设备类型编码
             String classCode = info.getClassCode();
