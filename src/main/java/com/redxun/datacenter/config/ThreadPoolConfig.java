@@ -20,13 +20,13 @@ public class ThreadPoolConfig {
 
     @Bean(name = "timeThreadPoolExecutor")
     public ThreadPoolExecutor timeThreadPoolExecutor() {
-        return new ThreadPoolExecutor(4, 8, 10L,
+        return new ThreadPoolExecutor(2, 4, 10L,
                 TimeUnit.SECONDS, new ArrayBlockingQueue<>(100), new ThreadPoolExecutor.CallerRunsPolicy());
     }
 
     @Bean(name = "queryDataThreadPoolExecutor")
     public ThreadPoolExecutor queryDataThreadPoolExecutor() {
-        return new ThreadPoolExecutor(20, 40, 10L,
+        return new ThreadPoolExecutor(10, 20, 10L,
                 TimeUnit.SECONDS, new ArrayBlockingQueue<>(80000), new ThreadPoolExecutor.CallerRunsPolicy());
     }
 

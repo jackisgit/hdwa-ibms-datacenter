@@ -8,22 +8,19 @@ import com.redxun.common.constant.HttpMethodConstants;
 import com.redxun.common.utils.ExceptionUtil;
 import com.redxun.core.entity.ProjectDeviceDto;
 import com.redxun.datacenter.job.QueryDmpDataJob;
-import com.redxun.datacenter.service.CalculateParkService;
-import com.redxun.datacenter.service.CalculateParkStrideDayService;
-import com.redxun.datacenter.service.DeviceDataServiceInfluxDB;
-import com.redxun.datacenter.service.DeviceIotdbDataService;
+import com.redxun.datacenter.service.*;
 import com.redxun.datacenter.service.sync.IotDataPushJobSyncKt;
 import com.redxun.datacenter.service.sync.IotDataPushJobSyncLy;
 import io.swagger.annotations.Api;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import javax.validation.Valid;
+import java.time.LocalDate;
+import java.util.Map;
 
 @Slf4j
 @RestController
@@ -58,6 +55,12 @@ public class JobTestController {
 
     @Autowired
     private CalculateParkStrideDayService calculateParkStrideDayService;
+
+    @Autowired
+    private CalculateParkDataHistoryService calculateParkDataHistoryService;
+
+    @Value("${data.projectId}")
+    private String projectIds;
 
 
     @MethodDefine(title = "查询设备点位的实时数据", path = "/test", method = HttpMethodConstants.GET)
@@ -114,6 +117,44 @@ public class JobTestController {
         JsonResult jsonResult = JsonResult.getSuccessResult("操作成功!");
         try {
             calculateParkStrideDayService.calculateParkDataStrideDay();
+        } catch (Exception ex) {
+            jsonResult.setSuccess(false);
+            log.error(ExceptionUtil.getExceptionMessage(ex));
+            jsonResult.setMessage(ExceptionUtil.getExceptionMessage(ex));
+        }
+        return jsonResult;
+    }
+
+    @MethodDefine(title = "计算停车数据-历史", path = "/calculateParkDataHistory", method = HttpMethodConstants.GET)
+    @PostMapping(value = "/calculateParkDataHistory")
+    public JsonResult calculateParkDataHistory(@RequestBody Map<String, String> params) {
+        JsonResult jsonResult = JsonResult.getSuccessResult("操作成功!");
+        try {
+            //指定计算广场和时间
+            String projectIdsInPut = params.get("projectIdsInPut");
+            String startTimeInPut = params.get("startTimeInPut");
+            String endTimeInPut = params.get("endTimeInPut");
+
+            if (StringUtils.isEmpty(projectIdsInPut)) {
+                projectIdsInPut = projectIds;
+            }
+
+            if (StringUtils.isNotBlank(startTimeInPut)) {
+                LocalDate startDate = LocalDate.parse(startTimeInPut);
+                LocalDate endDate = LocalDate.parse(endTimeInPut);
+                for (LocalDate date = startDate; !date.isAfter(endDate); date = date.plusDays(1)) {
+                    log.warn("计算当前日期：" + date);
+                    //计算当天
+                    calculateParkDataHistoryService.calculateParkData(projectIdsInPut, date);
+                    //计算跨天数据
+                    calculateParkDataHistoryService.calculateParkDataStrideDay(projectIdsInPut, date.plusDays(1));
+                }
+            } else {
+                // 计算昨天的数据
+                calculateParkDataHistoryService.calculateParkData(projectIdsInPut, LocalDate.now().minusDays(1));
+                //计算昨天跨到今天的数据
+                calculateParkDataHistoryService.calculateParkDataStrideDay(projectIdsInPut, LocalDate.now());
+            }
         } catch (Exception ex) {
             jsonResult.setSuccess(false);
             log.error(ExceptionUtil.getExceptionMessage(ex));
