@@ -143,7 +143,7 @@ public class DeviceDataListenerService implements CommandLineRunner {
                         List<DeviceMessage> listInfluxDB = new ArrayList<>();
                         try {
                             // 减少单次获取的数量，提高响应速度
-                            Queues.drain(blockingQueueInfluxDB, listInfluxDB, 500, 5, TimeUnit.SECONDS);
+                            Queues.drain(blockingQueueInfluxDB, listInfluxDB, 1000, 5, TimeUnit.SECONDS);
                         } catch (InterruptedException e) {
                             log.error("influxDB-读取缓存队列消息异常", e);
                             Thread.currentThread().interrupt();
@@ -153,8 +153,15 @@ public class DeviceDataListenerService implements CommandLineRunner {
                         try {
                             if (!listInfluxDB.isEmpty()) {
                                 deviceDataServiceInfluxDB.batchSaveDeviceDataToInfluxDB(listInfluxDB);
-                                log.info("influxDB-批量从队列读取到的数据量是：{},队列剩余数据是:{},耗时:{}",
-                                        listInfluxDB.size(), blockingQueueInfluxDB.size(), (System.currentTimeMillis() - startTime));
+                                long timeMillis = System.currentTimeMillis() - startTime;
+                                if (timeMillis >= 1000) {
+                                    log.info("influxDB-批量从队列读取到的数据量是：{},队列剩余数据是:{},耗时较长:{}",
+                                            listInfluxDB.size(), blockingQueueInfluxDB.size(), timeMillis);
+                                } else {
+                                    log.info("influxDB-批量从队列读取到的数据量是：{},队列剩余数据是:{},耗时:{}",
+                                            listInfluxDB.size(), blockingQueueInfluxDB.size(), timeMillis);
+                                }
+
                                 mqttStatus = true;
                             }
                         } catch (Exception e) {
