@@ -145,7 +145,7 @@ public class DeviceDataServiceInfluxDB {
             try {
                 double l1 = System.currentTimeMillis();
                 influxDBTemplate.insertBatch(influxFloorMeasurements, influxFloorTimes, influxFloorTags, influxFloorFields, influxFloorValues);
-                log.warn("influxDB-批量插入influxDB-floor成功的数据量是：{}，耗时：{}", influxFloorMeasurements.size());
+                log.warn("influxDB-批量插入influxDB-floor成功的数据量是：{}，耗时：{}", influxFloorMeasurements.size(), (System.currentTimeMillis() - l1));
             } catch (Exception e) {
                 log.error("influxDB-批量插入influxDB-floor失败", e);
             }
