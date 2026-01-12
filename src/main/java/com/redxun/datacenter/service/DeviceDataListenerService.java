@@ -61,7 +61,7 @@ public class DeviceDataListenerService implements CommandLineRunner {
     private ThreadPoolExecutor pool = new ThreadPoolExecutor(1, 1, 60L,
             TimeUnit.MILLISECONDS, new ArrayBlockingQueue<>(80), new ThreadPoolExecutor.AbortPolicy());
 
-    private ThreadPoolExecutor poolInfluxDB = new ThreadPoolExecutor(8, 50, 60L,
+    private ThreadPoolExecutor poolInfluxDB = new ThreadPoolExecutor(8, 10, 60L,
             TimeUnit.MILLISECONDS, new ArrayBlockingQueue<>(80000), new ThreadPoolExecutor.AbortPolicy());
 
     public void listen(MqttMessage mqttMessage) {
