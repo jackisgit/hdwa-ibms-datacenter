@@ -153,9 +153,8 @@ public class DeviceDataListenerService implements CommandLineRunner {
                         try {
                             if (!listInfluxDB.isEmpty()) {
                                 deviceDataServiceInfluxDB.batchSaveDeviceDataToInfluxDB(listInfluxDB);
-                                log.info("influxDB-批量从队列读取到的数据量是：{},队列剩余数据是:{},处理线程:{},耗时:{}",
-                                        listInfluxDB.size(), blockingQueueInfluxDB.size(),
-                                        Thread.currentThread().getName(), (System.currentTimeMillis() - startTime));
+                                log.info("influxDB-批量从队列读取到的数据量是：{},队列剩余数据是:{},耗时:{}",
+                                        listInfluxDB.size(), blockingQueueInfluxDB.size(), (System.currentTimeMillis() - startTime));
                                 mqttStatus = true;
                             }
                         } catch (Exception e) {

@@ -128,14 +128,14 @@ public class DeviceDataServiceInfluxDB {
                 }
             }
         }
-        log.warn("influxDB-组装处理influxDB数据量是：{}，耗时：{}", influxMeasurements.size(), (System.currentTimeMillis() - l0) / 1000.0);
+        log.warn("influxDB-组装处理influxDB数据量是：{}，耗时：{}", influxMeasurements.size(), (System.currentTimeMillis() - l0));
 
         //批量插入influxdb
         if (influxMeasurements.size() > 0) {
             try {
                 double l1 = System.currentTimeMillis();
                 influxDBTemplate.insertBatch(influxMeasurements, influxTimes, influxFields, influxValues);
-                log.warn("influxDB-批量插入influxDB成功的数据量是：{}，耗时：{}", influxMeasurements.size(), (System.currentTimeMillis() - l1) / 1000.0);
+                log.warn("influxDB-批量插入influxDB成功的数据量是：{}，耗时：{}", influxMeasurements.size(), (System.currentTimeMillis() - l1));
             } catch (Exception e) {
                 log.error("influxDB-批量插入influxDB失败", e);
             }
@@ -145,7 +145,7 @@ public class DeviceDataServiceInfluxDB {
             try {
                 double l1 = System.currentTimeMillis();
                 influxDBTemplate.insertBatch(influxFloorMeasurements, influxFloorTimes, influxFloorTags, influxFloorFields, influxFloorValues);
-                log.warn("influxDB-批量插入influxDB-floor成功的数据量是：{}，耗时：{}", influxFloorMeasurements.size(), (System.currentTimeMillis() - l1) / 1000.0);
+                log.warn("influxDB-批量插入influxDB-floor成功的数据量是：{}，耗时：{}", influxFloorMeasurements.size());
             } catch (Exception e) {
                 log.error("influxDB-批量插入influxDB-floor失败", e);
             }
