@@ -136,8 +136,10 @@ public class DeviceDataListenerService implements CommandLineRunner {
 //            });
             // 启动多个消费者线程
             for (int i = 0; i < Runtime.getRuntime().availableProcessors(); i++) {
+                log.info("启用消费线程数:{}", i);
                 CompletableFuture.runAsync(() -> {
                     while (true) {
+                        long startTime = System.currentTimeMillis();
                         List<DeviceMessage> listInfluxDB = new ArrayList<>();
                         try {
                             // 减少单次获取的数量，提高响应速度
@@ -151,9 +153,9 @@ public class DeviceDataListenerService implements CommandLineRunner {
                         try {
                             if (!listInfluxDB.isEmpty()) {
                                 deviceDataServiceInfluxDB.batchSaveDeviceDataToInfluxDB(listInfluxDB);
-                                log.info("influxDB-批量从队列读取到的数据量是：{}，队列剩余数据是:{}，处理线程:{}",
+                                log.info("influxDB-批量从队列读取到的数据量是：{},队列剩余数据是:{},处理线程:{},耗时:{}",
                                         listInfluxDB.size(), blockingQueueInfluxDB.size(),
-                                        Thread.currentThread().getName());
+                                        Thread.currentThread().getName(), (System.currentTimeMillis() - startTime));
                                 mqttStatus = true;
                             }
                         } catch (Exception e) {
