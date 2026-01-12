@@ -50,13 +50,13 @@ public class DeviceDataListenerService implements CommandLineRunner {
     /**
      * 10万条数据内存估算在40M左右
      */
-    private BlockingQueue<DeviceMessage> blockingQueue = new ArrayBlockingQueue<>(1000000, true);
-    private BlockingQueue<DeviceMessage> blockingQueueInfluxDB = new ArrayBlockingQueue<>(1000000, true);
+    private BlockingQueue<DeviceMessage> blockingQueue = new ArrayBlockingQueue<>(10, true);
+    private BlockingQueue<DeviceMessage> blockingQueueInfluxDB = new ArrayBlockingQueue<>(10000000, true);
 
-    private ThreadPoolExecutor pool = new ThreadPoolExecutor(8, 50, 5L,
-            TimeUnit.MILLISECONDS, new ArrayBlockingQueue<>(80000), new ThreadPoolExecutor.CallerRunsPolicy());
+    private ThreadPoolExecutor pool = new ThreadPoolExecutor(1, 1, 5L,
+            TimeUnit.MILLISECONDS, new ArrayBlockingQueue<>(80), new ThreadPoolExecutor.CallerRunsPolicy());
 
-    private ThreadPoolExecutor poolInfluxDB = new ThreadPoolExecutor(8, 50, 5L,
+    private ThreadPoolExecutor poolInfluxDB = new ThreadPoolExecutor(8, 16, 5L,
             TimeUnit.MILLISECONDS, new ArrayBlockingQueue<>(80000), new ThreadPoolExecutor.CallerRunsPolicy());
 
     public void listen(MqttMessage mqttMessage) {
@@ -98,8 +98,8 @@ public class DeviceDataListenerService implements CommandLineRunner {
 
                     try {
                         if (list.size() != 0) {
-                            deviceIotdbDataService.batchSaveDeviceDataToIotdb(list);
                             log.warn("iotDB-批量从队列读取到的数据量是：{}，队列剩余数据是:{}", list.size(), blockingQueue.size());
+                            deviceIotdbDataService.batchSaveDeviceDataToIotdb(list);
                             mqttStatus = true;
                         }
                     } catch (Exception e) {
@@ -120,8 +120,8 @@ public class DeviceDataListenerService implements CommandLineRunner {
 
                     try {
                         if (listInfluxDB.size() != 0) {
-                            deviceDataServiceInfluxDB.batchSaveDeviceDataToInfluxDB(listInfluxDB);
                             log.warn("influxDB-批量从队列读取到的数据量是：{}，队列剩余数据是:{}", listInfluxDB.size(), blockingQueueInfluxDB.size());
+                            deviceDataServiceInfluxDB.batchSaveDeviceDataToInfluxDB(listInfluxDB);
                             mqttStatus = true;
                         }
                     } catch (Exception e) {

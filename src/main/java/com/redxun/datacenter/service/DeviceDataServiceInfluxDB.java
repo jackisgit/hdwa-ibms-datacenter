@@ -55,6 +55,8 @@ public class DeviceDataServiceInfluxDB {
      * @Description:批量插入influxDB
      */
     public void batchSaveDeviceDataToInfluxDB(List<DeviceMessage> list) {
+        double l0 = System.currentTimeMillis();
+
         List<String> influxMeasurements = new ArrayList<>(2000);
         List<Long> influxTimes = new ArrayList<>(2000);
         List<String> influxFields = new ArrayList<>(2000);
@@ -126,12 +128,14 @@ public class DeviceDataServiceInfluxDB {
                 }
             }
         }
+        log.warn("influxDB-组装处理influxDB数据量是：{}，耗时：{}", influxMeasurements.size(), (System.currentTimeMillis() - l0) / 1000.0);
 
         //批量插入influxdb
         if (influxMeasurements.size() > 0) {
             try {
+                double l1 = System.currentTimeMillis();
                 influxDBTemplate.insertBatch(influxMeasurements, influxTimes, influxFields, influxValues);
-                log.warn("influxDB-批量插入influxDB成功的数据量是：{}", influxMeasurements.size());
+                log.warn("influxDB-批量插入influxDB成功的数据量是：{}，耗时：{}", influxMeasurements.size(), (System.currentTimeMillis() - l1) / 1000.0);
             } catch (Exception e) {
                 log.error("influxDB-批量插入influxDB失败", e);
             }
@@ -139,8 +143,9 @@ public class DeviceDataServiceInfluxDB {
         //楼层下的设备环境品质数据
         if (influxFloorMeasurements.size() > 0) {
             try {
+                double l1 = System.currentTimeMillis();
                 influxDBTemplate.insertBatch(influxFloorMeasurements, influxFloorTimes, influxFloorTags, influxFloorFields, influxFloorValues);
-                log.warn("influxDB-批量插入influxDB-floor成功的数据量是：{}", influxFloorMeasurements.size());
+                log.warn("influxDB-批量插入influxDB-floor成功的数据量是：{}，耗时：{}", influxFloorMeasurements.size(), (System.currentTimeMillis() - l1) / 1000.0);
             } catch (Exception e) {
                 log.error("influxDB-批量插入influxDB-floor失败", e);
             }
