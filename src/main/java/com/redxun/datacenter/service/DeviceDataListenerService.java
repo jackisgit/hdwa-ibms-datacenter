@@ -45,19 +45,18 @@ public class DeviceDataListenerService implements CommandLineRunner {
     private Boolean isUseInfluxDB;
 
 
-    boolean mqttStatus = false;
-
+    private volatile boolean mqttStatus = false;
     /**
      * 10万条数据内存估算在40M左右
      */
     private BlockingQueue<DeviceMessage> blockingQueue = new ArrayBlockingQueue<>(10, true);
-    private BlockingQueue<DeviceMessage> blockingQueueInfluxDB = new ArrayBlockingQueue<>(10000000, true);
+    private BlockingQueue<DeviceMessage> blockingQueueInfluxDB = new ArrayBlockingQueue<>(5000000, true);
 
-    private ThreadPoolExecutor pool = new ThreadPoolExecutor(1, 1, 5L,
-            TimeUnit.MILLISECONDS, new ArrayBlockingQueue<>(80), new ThreadPoolExecutor.CallerRunsPolicy());
+    private ThreadPoolExecutor pool = new ThreadPoolExecutor(1, 1, 60L,
+            TimeUnit.MILLISECONDS, new ArrayBlockingQueue<>(80), new ThreadPoolExecutor.AbortPolicy());
 
-    private ThreadPoolExecutor poolInfluxDB = new ThreadPoolExecutor(8, 16, 5L,
-            TimeUnit.MILLISECONDS, new ArrayBlockingQueue<>(80000), new ThreadPoolExecutor.CallerRunsPolicy());
+    private ThreadPoolExecutor poolInfluxDB = new ThreadPoolExecutor(8, 50, 60L,
+            TimeUnit.MILLISECONDS, new ArrayBlockingQueue<>(80000), new ThreadPoolExecutor.AbortPolicy());
 
     public void listen(MqttMessage mqttMessage) {
         if (null != mqttMessage.getPayload() && mqttMessage.getPayload().length > 0) {
