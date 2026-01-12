@@ -53,6 +53,12 @@ public class DeviceDataListenerService implements CommandLineRunner {
     private BlockingQueue<DeviceMessage> blockingQueue = new ArrayBlockingQueue<>(1000000, true);
     private BlockingQueue<DeviceMessage> blockingQueueInfluxDB = new ArrayBlockingQueue<>(1000000, true);
 
+    private final ExecutorService influxDBProcessingPool =
+            Executors.newFixedThreadPool(
+                    8,
+                    r -> new Thread(r, "influxdb-batch-processor")
+            );
+
     private ThreadPoolExecutor pool = new ThreadPoolExecutor(8, 50, 5L,
             TimeUnit.MILLISECONDS, new ArrayBlockingQueue<>(80000), new ThreadPoolExecutor.CallerRunsPolicy());
 
@@ -109,26 +115,54 @@ public class DeviceDataListenerService implements CommandLineRunner {
             });
         }
         if (isUseInfluxDB) {
-            CompletableFuture.runAsync(() -> {
-                while (true) {
-                    List<DeviceMessage> listInfluxDB = new ArrayList<>();
-                    try {
-                        Queues.drain(blockingQueueInfluxDB, listInfluxDB, 2000, 10, TimeUnit.SECONDS);
-                    } catch (InterruptedException e) {
-                        log.error("influxDB-读取缓存队列消息异常", e);
-                    }
-
-                    try {
-                        if (listInfluxDB.size() != 0) {
-                            deviceDataServiceInfluxDB.batchSaveDeviceDataToInfluxDB(listInfluxDB);
-                            log.warn("influxDB-批量从队列读取到的数据量是：{}，队列剩余数据是:{}", listInfluxDB.size(), blockingQueueInfluxDB.size());
-                            mqttStatus = true;
+//            CompletableFuture.runAsync(() -> {
+//                while (true) {
+//                    List<DeviceMessage> listInfluxDB = new ArrayList<>();
+//                    try {
+//                        Queues.drain(blockingQueueInfluxDB, listInfluxDB, 2000, 10, TimeUnit.SECONDS);
+//                    } catch (InterruptedException e) {
+//                        log.error("influxDB-读取缓存队列消息异常", e);
+//                    }
+//
+//                    try {
+//                        if (listInfluxDB.size() != 0) {
+//                            deviceDataServiceInfluxDB.batchSaveDeviceDataToInfluxDB(listInfluxDB);
+//                            log.warn("influxDB-批量从队列读取到的数据量是：{}，队列剩余数据是:{}", listInfluxDB.size(), blockingQueueInfluxDB.size());
+//                            mqttStatus = true;
+//                        }
+//                    } catch (Exception e) {
+//                        log.error("influxDB-缓存队列批量消费异常", e);
+//                    }
+//                }
+//            });
+            // 启动多个消费者线程
+            for (int i = 0; i < Runtime.getRuntime().availableProcessors(); i++) {
+                CompletableFuture.runAsync(() -> {
+                    while (true) {
+                        List<DeviceMessage> listInfluxDB = new ArrayList<>();
+                        try {
+                            // 减少单次获取的数量，提高响应速度
+                            Queues.drain(blockingQueueInfluxDB, listInfluxDB, 500, 5, TimeUnit.SECONDS);
+                        } catch (InterruptedException e) {
+                            log.error("influxDB-读取缓存队列消息异常", e);
+                            Thread.currentThread().interrupt();
+                            break;
                         }
-                    } catch (Exception e) {
-                        log.error("influxDB-缓存队列批量消费异常", e);
+
+                        try {
+                            if (!listInfluxDB.isEmpty()) {
+                                deviceDataServiceInfluxDB.batchSaveDeviceDataToInfluxDB(listInfluxDB);
+                                log.info("influxDB-批量从队列读取到的数据量是：{}，队列剩余数据是:{}，处理线程:{}",
+                                        listInfluxDB.size(), blockingQueueInfluxDB.size(),
+                                        Thread.currentThread().getName());
+                                mqttStatus = true;
+                            }
+                        } catch (Exception e) {
+                            log.error("influxDB-缓存队列批量消费异常", e);
+                        }
                     }
-                }
-            });
+                }, influxDBProcessingPool); // 使用专用线程池
+            }
         }
     }
 
