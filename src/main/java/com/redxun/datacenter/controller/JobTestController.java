@@ -1,12 +1,14 @@
 
 package com.redxun.datacenter.controller;
 
+import com.alibaba.fastjson.JSONObject;
 import com.redxun.common.annotation.ClassDefine;
 import com.redxun.common.annotation.MethodDefine;
 import com.redxun.common.base.entity.JsonResult;
 import com.redxun.common.constant.HttpMethodConstants;
 import com.redxun.common.utils.ExceptionUtil;
 import com.redxun.core.entity.ProjectDeviceDto;
+import com.redxun.datacenter.entity.DeviceMessage;
 import com.redxun.datacenter.job.QueryDmpDataJob;
 import com.redxun.datacenter.service.*;
 import com.redxun.datacenter.service.sync.IotDataPushJobSyncKt;
@@ -19,8 +21,17 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.web.bind.annotation.*;
 
 import javax.validation.Valid;
+import java.io.BufferedReader;
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 @Slf4j
 @RestController
@@ -58,6 +69,9 @@ public class JobTestController {
 
     @Autowired
     private CalculateParkDataHistoryService calculateParkDataHistoryService;
+
+    @Autowired
+    private DeviceDataServiceRedis deviceDataServiceRedis;
 
     @Value("${data.projectId}")
     private String projectIds;
@@ -161,6 +175,52 @@ public class JobTestController {
             jsonResult.setMessage(ExceptionUtil.getExceptionMessage(ex));
         }
         return jsonResult;
+    }
+
+
+    @PostMapping("/loadFromFile")
+    public JsonResult loadDeviceMessageFromFile(@RequestParam("filePath") String filePath) {
+        List<DeviceMessage> result = new ArrayList<>();
+        File file = new File(filePath);
+        if (!file.exists() || !file.isFile()) {
+            throw new IllegalArgumentException("文件不存在：" + filePath);
+        }
+
+        // 提取 mgs【...】 中 JSON 的正则
+        Pattern pattern = Pattern.compile("mgs【(\\{.*?\\})】");
+
+        try (BufferedReader reader = new BufferedReader(
+                new InputStreamReader(new FileInputStream(file), StandardCharsets.UTF_8))) {
+
+            String line;
+            while ((line = reader.readLine()) != null) {
+                try {
+                    Matcher matcher = pattern.matcher(line);
+                    if (!matcher.find()) {
+                        continue;
+                    }
+
+                    String json = matcher.group(1);
+                    DeviceMessage message = JSONObject.parseObject(json, DeviceMessage.class);
+
+                    if (message != null && message.getContent() != null) {
+                        result.add(message);
+                    }
+                } catch (Exception e) {
+                    // 单行解析失败不影响整体
+                    log.warn("解析日志行失败，已忽略：{}", line, e);
+                }
+            }
+        } catch (Exception e) {
+            log.error("读取文件失败", e);
+            throw new RuntimeException("读取文件失败", e);
+        }
+
+        log.info("从文件中解析得到 DeviceMessage 数量：{}", result.size());
+
+        deviceDataServiceRedis.saveLatestDeviceDataToRedis(result);
+
+        return JsonResult.Success();
     }
 
 

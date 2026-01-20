@@ -35,6 +35,9 @@ public class DeviceDataListenerService implements CommandLineRunner {
     private DeviceDataServiceInfluxDB deviceDataServiceInfluxDB;
 
     @Autowired
+    private DeviceDataServiceRedis deviceDataServiceRedis;
+
+    @Autowired
     IotdbConfig iotdbConfig;
 
 
@@ -160,6 +163,18 @@ public class DeviceDataListenerService implements CommandLineRunner {
                                 } else {
                                     log.info("influxDB-批量从队列读取到的数据量是：{},队列剩余数据是:{},耗时:{}",
                                             listInfluxDB.size(), blockingQueueInfluxDB.size(), timeMillis);
+                                }
+
+                                //保存最新的数据到redis
+                                long redisStartTime = System.currentTimeMillis();
+                                deviceDataServiceRedis.saveLatestDeviceDataToRedis(listInfluxDB);
+                                long redisTimeMillis = System.currentTimeMillis() - redisStartTime;
+                                if (redisTimeMillis >= 1000) {
+                                    log.info("redis-批量从队列读取到的数据量是：{},队列剩余数据是:{},耗时较长:{}",
+                                            listInfluxDB.size(), blockingQueueInfluxDB.size(), redisTimeMillis);
+                                } else {
+                                    log.info("redis-批量从队列读取到的数据量是：{},队列剩余数据是:{},耗时:{}",
+                                            listInfluxDB.size(), blockingQueueInfluxDB.size(), redisTimeMillis);
                                 }
 
                                 mqttStatus = true;
