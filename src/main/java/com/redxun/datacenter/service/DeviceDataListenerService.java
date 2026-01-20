@@ -146,7 +146,7 @@ public class DeviceDataListenerService implements CommandLineRunner {
                         List<DeviceMessage> listInfluxDB = new ArrayList<>();
                         try {
                             // 减少单次获取的数量，提高响应速度
-                            Queues.drain(blockingQueueInfluxDB, listInfluxDB, 1000, 5, TimeUnit.SECONDS);
+                            Queues.drain(blockingQueueInfluxDB, listInfluxDB, 2000, 5, TimeUnit.SECONDS);
                         } catch (InterruptedException e) {
                             log.error("influxDB-读取缓存队列消息异常", e);
                             Thread.currentThread().interrupt();
@@ -165,6 +165,7 @@ public class DeviceDataListenerService implements CommandLineRunner {
                                             listInfluxDB.size(), blockingQueueInfluxDB.size(), timeMillis);
                                 }
 
+                                //CompletableFuture.runAsync(() -> {
                                 //保存最新的数据到redis
                                 long redisStartTime = System.currentTimeMillis();
                                 deviceDataServiceRedis.saveLatestDeviceDataToRedis(listInfluxDB);
@@ -176,7 +177,7 @@ public class DeviceDataListenerService implements CommandLineRunner {
                                     log.info("redis-批量从队列读取到的数据量是：{},队列剩余数据是:{},耗时:{}",
                                             listInfluxDB.size(), blockingQueueInfluxDB.size(), redisTimeMillis);
                                 }
-
+                                //});
                                 mqttStatus = true;
                             }
                         } catch (Exception e) {

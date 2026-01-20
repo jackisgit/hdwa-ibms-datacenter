@@ -4,7 +4,6 @@ package com.redxun.datacenter.service;
 import com.redxun.datacenter.entity.DeviceContent;
 import com.redxun.datacenter.entity.DeviceMessage;
 import com.redxun.datacenter.util.CommonUtil;
-import com.redxun.datacenter.util.ConvertUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
@@ -14,12 +13,16 @@ import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.data.redis.serializer.StringRedisSerializer;
 import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
+import org.springframework.util.StringUtils;
 
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 
-
+/**
+ * iot数据写入Redis
+ */
 @Service
 @Slf4j
 @RefreshScope
@@ -28,26 +31,22 @@ public class DeviceDataServiceRedis {
     @Value("${data.projectId}")
     private String projectId;
 
-    @Value("${iot.ttlSeconds:15000}")
-    private long ttlSeconds;
+    @Value("${iot.expirationTime}")
+    private Long expirationTime;
 
     @Autowired
     private RedisTemplate<String, String> redisTemplate;
 
 
     /**
-     * 仅用于 Redis：保存设备最新点位数据
-     * 不涉及 InfluxDB，所有异常吞掉，不影响主流程
+     * 保存设备最新点位数据
      */
     public void saveLatestDeviceDataToRedis(List<DeviceMessage> list) {
         if (CollectionUtils.isEmpty(list)) {
             return;
         }
-
         Map<String, Map<String, String>> redisLatestMap = new HashMap<>(1024);
-
         for (DeviceMessage data : list) {
-
             if (data == null) {
                 continue;
             }
@@ -85,71 +84,60 @@ public class DeviceDataServiceRedis {
                     }
 
                     String deviceId = "Pj" + gcId + ":" + meter;
-                    String redisValue = value + "|" + content.getTime();
-
-                    redisLatestMap
-                            .computeIfAbsent(deviceId, k -> new HashMap<>(8))
+                    String redisValue = content.getTime() + "|" + value;
+                    redisLatestMap.computeIfAbsent(deviceId, k -> new HashMap<>(8))
                             .put(paramName, redisValue);
                 } catch (Exception e) {
-                    log.warn("Redis-组装最新态数据异常，已忽略", e);
+                    log.warn("redis-组装数据异常", e);
                 }
             }
         }
-
         if (!redisLatestMap.isEmpty()) {
             try {
                 batchSaveLatestToRedis(redisLatestMap);
             } catch (Exception e) {
-                log.error("Redis-最新态批量写入异常，已忽略", e);
+                log.error("redis-批量数据写入异常", e);
             }
         }
     }
 
     /**
-     * Redis 最新态批量写入（Hash + Pipeline）
+     * redis批量写入
      */
     private void batchSaveLatestToRedis(Map<String, Map<String, String>> devicePointData) {
+        redisTemplate.executePipelined((RedisCallback<Object>) connection -> {
+            StringRedisSerializer serializer = (StringRedisSerializer) redisTemplate.getStringSerializer();
 
+            devicePointData.forEach((deviceId, pointMap) -> {
+                if (pointMap == null || pointMap.isEmpty()) {
+                    return;
+                }
+                try {
+                    String redisKey = "jd:iot:" + deviceId;
+                    byte[] keyBytes = serializer.serialize(redisKey);
 
-        try {
-            redisTemplate.executePipelined((RedisCallback<Object>) connection -> {
-                StringRedisSerializer serializer =
-                        (StringRedisSerializer) redisTemplate.getStringSerializer();
-
-                devicePointData.forEach((deviceId, pointMap) -> {
-                    if (pointMap == null || pointMap.isEmpty()) {
-                        return;
-                    }
-                    try {
-                        String redisKey = "iot:dev:latest:" + deviceId;
-                        byte[] keyBytes = serializer.serialize(redisKey);
-
-                        pointMap.forEach((pointCode, valueWithTs) -> {
-                            try {
-                                connection.hSet(
-                                        keyBytes,
-                                        serializer.serialize(pointCode),
-                                        serializer.serialize(valueWithTs)
-                                );
-                            } catch (Exception e) {
-                                log.warn("Redis-写入点位失败 deviceId={}, pointCode={}",
-                                        deviceId, pointCode, e);
-                            }
-                        });
-
-                        try {
-                            connection.expire(keyBytes, ttlSeconds);
-                        } catch (Exception e) {
-                            log.warn("Redis-设置TTL失败 deviceId={}", deviceId, e);
+                    //写入iot数据
+                    pointMap.forEach((pointCode, valueWithTs) -> {
+                        if (StringUtils.isEmpty(pointCode)) {
+                            return;
                         }
-                    } catch (Exception e) {
-                        log.warn("Redis-写入设备失败 deviceId={}", deviceId, e);
+                        if (keyBytes != null) {
+                            connection.hSet(
+                                    keyBytes,
+                                    Objects.requireNonNull(serializer.serialize(pointCode)),
+                                    Objects.requireNonNull(serializer.serialize(valueWithTs))
+                            );
+                        }
+                    });
+                    //写入过期时间
+                    if (keyBytes != null) {
+                        connection.expire(keyBytes, expirationTime * 60 * 1000);
                     }
-                });
-                return null;
+                } catch (Exception e) {
+                    log.error("redis-写入设备失败 deviceId={}", deviceId, e);
+                }
             });
-        } catch (Exception e) {
-            log.error("Redis-批量写入最新态异常，已忽略", e);
-        }
+            return null;
+        });
     }
 }
